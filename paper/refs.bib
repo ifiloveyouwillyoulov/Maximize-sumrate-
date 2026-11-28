@@ -1,0 +1,351 @@
+% =====================================================================
+% refs.bib -- GECCO 2027.  Exactly the 19 works cited by main4.tex.
+%
+% Bibliographic fields: Google Scholar "Cite -> BibTeX" (28/11/2026).
+% Three corrections applied on top of Scholar, each noted inline:
+%   (a) Vietnamese names.  Scholar splits them wrongly ("Nguyen, Lam",
+%       "Binh, Huynh").  Restored from the printed ACM Reference Format
+%       block of the PDF and wrapped in braces so BibTeX keeps them whole.
+%   (b) "and others".  Expanded from the PDF; ACM wants full author lists.
+%   (c) Year.  Scholar reports the early-access year; the issue year is
+%       used instead, taken from the PDF page-1 header.
+% DOIs added where the PDF prints one.
+%
+% Every entry here supports one of three things: the SYSTEM, the
+% ALGORITHM, or the ARGUMENT that the method is sound.  Nothing else.
+% =====================================================================
+
+
+% =====================================================================
+% SYSTEM -- the network, the channel, the objective
+% =====================================================================
+
+% Origin of cell-free massive MIMO.
+@inproceedings{ngo2015cellfree,
+  author    = {Ngo, Hien Quoc and Ashikhmin, Alexei and Yang, Hong
+               and Larsson, Erik G. and Marzetta, Thomas L.},
+  title     = {Cell-Free Massive {MIMO}: Uniformly Great Service for
+               Everyone},
+  booktitle = {2015 IEEE 16th International Workshop on Signal Processing
+               Advances in Wireless Communications (SPAWC)},
+  pages     = {201--205},
+  year      = {2015},
+  publisher = {IEEE}
+}
+
+% The user-centric variant: each user served by a subset of the APs.
+@article{ammar2021usercentric,
+  author  = {Ammar, Hussein A. and Adve, Raviraj
+             and Shahbazpanahi, Shahram and Boudreau, Gary
+             and Srinivas, Kothapalli Venkata},
+  title   = {User-Centric Cell-Free Massive {MIMO} Networks: A Survey of
+             Opportunities, Challenges and Solutions},
+  journal = {IEEE Communications Surveys \& Tutorials},
+  volume  = {24},
+  number  = {1},
+  pages   = {611--652},
+  year    = {2021},
+  publisher = {IEEE}
+}
+
+% Why a satellite is added at all.  (b) "and others" expanded.
+@article{azari2022ntn,
+  author  = {Azari, M. Mahdi and Solanki, Sourabh and Chatzinotas, Symeon
+             and Kodheli, Oltjon and Sallouha, Hazem and Colpaert, Achiel
+             and Montoya, Jesus Fabian Mendoza and Pollin, Sofie
+             and Haqiqatnejad, Alireza and Mostaani, Arsham
+             and Lagunas, Eva and Ottersten, Bj{\"o}rn},
+  title   = {Evolution of Non-Terrestrial Networks from {5G} to {6G}:
+             A Survey},
+  journal = {IEEE Communications Surveys \& Tutorials},
+  volume  = {24},
+  number  = {4},
+  pages   = {2633--2672},
+  year    = {2022},
+  publisher = {IEEE}
+}
+
+% THE throughput model this paper builds on.
+% (c) Scholar says 2022 (early access); the issue is 71(2), February 2023.
+@article{chien2023spaceterr,
+  author  = {{Trinh Van Chien} and Lagunas, Eva and Hoang, Tiep M.
+             and Chatzinotas, Symeon and Ottersten, Bj{\"o}rn
+             and Hanzo, Lajos},
+  title   = {Space-Terrestrial Cooperation Over Spatially Correlated
+             Channels Relying on Imperfect Channel Estimates: Uplink
+             Performance Analysis and Optimization},
+  journal = {IEEE Transactions on Communications},
+  volume  = {71},
+  number  = {2},
+  pages   = {773--791},
+  year    = {2023},
+  publisher = {IEEE}
+}
+
+% Precedent for a SUM objective on this system.
+@inproceedings{chien2023globecom,
+  author    = {{Trinh Van Chien} and Le, An Ha and Ngo, Hien Quoc
+               and Chatzinotas, Symeon},
+  title     = {Uplink Sum Throughput Analysis and Maximization for
+               Integrated Satellite-Terrestrial Cell-Free Massive {MIMO}},
+  booktitle = {GLOBECOM 2023 -- 2023 IEEE Global Communications Conference},
+  pages     = {1435--1440},
+  year      = {2023},
+  publisher = {IEEE}
+}
+
+% Precedent for a HARD PER-USER constraint.
+% (c) Scholar says 2022; the issue is 72(1), January 2023.
+@article{chien2023tvt,
+  author  = {{Trinh Van Chien} and Lagunas, Eva and Ta, Tung Hai
+             and Chatzinotas, Symeon and Ottersten, Bj{\"o}rn},
+  title   = {User Scheduling and Power Allocation for Precoded Multi-Beam
+             High Throughput Satellite Systems with Individual Quality of
+             Service Constraints},
+  journal = {IEEE Transactions on Vehicular Technology},
+  volume  = {72},
+  number  = {1},
+  pages   = {907--923},
+  year    = {2023},
+  publisher = {IEEE}
+}
+
+% Sum objective + per-user requirement + infeasible instances, solved
+% with DE.  The closest formulation to ours, on a terrestrial system.
+@article{chien2026twc,
+  author  = {{Trinh Van Chien} and {Bui Trong Duc}
+             and Mohammadi, Mohammadali and Ngo, Hien Quoc
+             and Matthaiou, Michail},
+  title   = {Network-Assisted Full-Duplex Cell-Free Massive {MIMO} Systems
+             Under Infeasible Circumstances},
+  journal = {IEEE Transactions on Wireless Communications},
+  year    = {2026},
+  publisher = {IEEE}
+}
+
+% The fairness objectives we depart from (arithmetic / geometric /
+% max-min), and the power-control encoding we reuse.
+@article{chien2025taes,
+  author  = {{Trinh Van Chien} and {Ngo Tran Anh Thu}
+             and {Nguyen Hoang Lam} and Ngo, Hien Quoc
+             and Chatzinotas, Symeon and {Huynh Thi Thanh Binh}},
+  title   = {Fairness Designs for Load Balancing Optimization in
+             Satellite-Cell-Free Massive {MIMO} Systems},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  year    = {2025},
+  publisher = {IEEE}
+}
+
+% The floor value.  Not on Scholar; fields read off the ITU cover page.
+@techreport{itu2410,
+  author      = {{International Telecommunication Union}},
+  title       = {Minimum Requirements Related to Technical Performance for
+                 {IMT-2020} Radio Interface(s)},
+  institution = {ITU-R},
+  type        = {Report},
+  number      = {ITU-R M.2410-0},
+  year        = {2017}
+}
+
+
+% =====================================================================
+% SOLVERS PREVIOUSLY APPLIED TO THIS SYSTEM -- our baselines
+% =====================================================================
+
+% The GA baseline and the system model we follow.
+% (a) author names restored from the PDF's ACM Reference Format block;
+%     Scholar renders them as "Nguyen, Lam", "Binh, Nguyen", "Binh, Huynh".
+@inproceedings{chien2024gecco,
+  author    = {{Trinh Van Chien} and {Ngo Tran Anh Thu}
+               and {Nguyen Hoang Lam} and {Huynh Thi Thanh Binh}
+               and {Nguyen Thi My Binh}},
+  title     = {On the Performance of User Association in Space-Ground
+               Communications with Integer-Coded Genetic Algorithms},
+  booktitle = {Proceedings of the Genetic and Evolutionary Computation
+               Conference (GECCO '24)},
+  pages     = {1373--1380},
+  year      = {2024},
+  publisher = {ACM},
+  doi       = {10.1145/3638529.3654083}
+}
+
+% Improved DE on the same satellite-cell-free system (energy efficiency).
+% (b) "and others" expanded: Le Duc Anh Vu was dropped by Scholar.
+@article{thu2026tcom,
+  author  = {{Ngo Tran Anh Thu} and {Lo Hai Long} and {Le Duc Anh Vu}
+             and {Trinh Van Chien} and Hanzo, Lajos},
+  title   = {Joint Load Balancing and Transmit Power Control for Energy
+             Efficiency Maximization in the Satellite-Cell-Free Massive
+             {MIMO} Uplink},
+  journal = {IEEE Transactions on Communications},
+  year    = {2026},
+  publisher = {IEEE}
+}
+
+% Current state of the art on exactly our decision problem.
+% (a) names restored from the PDF.
+@inproceedings{thu2026gecco,
+  author    = {{Ngo Tran Anh Thu} and {Trinh Van Chien}},
+  title     = {Quantum-Behaved {PSO-DE} for Ubiquitous Connectivity in
+               Space-Terrestrial Cell-Free Massive {MIMO} Systems},
+  booktitle = {Proceedings of the Genetic and Evolutionary Computation
+               Conference (GECCO '26)},
+  pages     = {1155--1163},
+  year      = {2026},
+  publisher = {ACM},
+  doi       = {10.1145/3795095.3805182}
+}
+
+
+% =====================================================================
+% ALGORITHM -- what we build on, and what makes the argument work
+% =====================================================================
+
+% The configurable DE and the outer loop we replace.
+@article{chen2025metade,
+  author  = {Chen, Minyang and Feng, Chenchen and Cheng, Ran},
+  title   = {{MetaDE}: Evolving Differential Evolution by Differential
+             Evolution},
+  journal = {IEEE Transactions on Evolutionary Computation},
+  volume  = {30},
+  number  = {1},
+  pages   = {141--155},
+  year    = {2025},
+  publisher = {IEEE}
+}
+
+% DE background.  (c) Scholar says 2010; the issue is 15(1), Feb 2011.
+@article{das2011de,
+  author  = {Das, Swagatam and Suganthan, Ponnuthurai Nagaratnam},
+  title   = {Differential Evolution: A Survey of the State-of-the-Art},
+  journal = {IEEE Transactions on Evolutionary Computation},
+  volume  = {15},
+  number  = {1},
+  pages   = {4--31},
+  year    = {2011},
+  publisher = {IEEE}
+}
+
+% Racing: judge configurations on short runs and discard the losers.
+% This is the assumption our horizon-mismatch result contradicts.
+% (b) "and others" dropped -- the four named authors are the full list.
+% Scholar's booktitle "Gecco", volume 2, number 2002 is mangled; the
+% venue is written out here.
+@inproceedings{birattari2002race,
+  author    = {Birattari, Mauro and St{\"u}tzle, Thomas and Paquete, Luis
+               and Varrentrapp, Klaus},
+  title     = {A Racing Algorithm for Configuring Metaheuristics},
+  booktitle = {Proceedings of the Genetic and Evolutionary Computation
+               Conference (GECCO '02)},
+  pages     = {11--18},
+  year      = {2002},
+  publisher = {Morgan Kaufmann}
+}
+
+% Successive halving: small budgets first, promote the survivors.
+% Same short-horizon assumption.
+@article{li2018hyperband,
+  author  = {Li, Lisha and Jamieson, Kevin and DeSalvo, Giulia
+             and Rostamizadeh, Afshin and Talwalkar, Ameet},
+  title   = {Hyperband: A Novel Bandit-Based Approach to Hyperparameter
+             Optimization},
+  journal = {Journal of Machine Learning Research},
+  volume  = {18},
+  number  = {185},
+  pages   = {1--52},
+  year    = {2018}
+}
+
+% Reusing prior tuning knowledge was proposed here -- the reason we do
+% not claim to be first.  (c) Scholar says 2017; the issue is 2(1),
+% February 2018.  Scholar also adds a third author, Liang Feng, which
+% the published version does not list; removed.
+@article{gupta2018insights,
+  author  = {Gupta, Abhishek and Ong, Yew-Soon},
+  title   = {Insights on Transfer Optimization: Because Experience is the
+             Best Teacher},
+  journal = {IEEE Transactions on Emerging Topics in Computational
+             Intelligence},
+  volume  = {2},
+  number  = {1},
+  pages   = {51--64},
+  year    = {2018},
+  publisher = {IEEE}
+}
+
+% The framing: reuse knowledge across related optimisation tasks.
+@article{tan2021eto,
+  author  = {Tan, Kay Chen and Feng, Liang and Jiang, Min},
+  title   = {Evolutionary Transfer Optimization --- A New Frontier in
+             Evolutionary Computation Research},
+  journal = {IEEE Computational Intelligence Magazine},
+  volume  = {16},
+  number  = {1},
+  pages   = {22--33},
+  year    = {2021},
+  publisher = {IEEE},
+  doi      = {10.1109/MCI.2020.3039066}
+}
+
+% The nearest prior idea: pre-compute offline, reuse online.  Cited for
+% its METHOD (multitask pre-optimisation), not for its application.
+% (a) names restored from the PDF.
+@inproceedings{luong2026gecco,
+  author    = {{Ho Viet Duc Luong} and {Tran Le Dung}
+               and {Lang Hong Nguyet Anh} and {Trinh Van Chien}},
+  title     = {Evolutionary Multitask Optimization for Coupled Continuous
+               Decision Spaces: A {GPU}-Accelerated Pre-optimization for
+               Movable-Antenna-and-{RIS}-aided Systems},
+  booktitle = {Proceedings of the Genetic and Evolutionary Computation
+               Conference (GECCO '26)},
+  pages     = {1076--1084},
+  year      = {2026},
+  publisher = {ACM},
+  doi       = {10.1145/3795095.3805153}
+}
+
+
+% =====================================================================
+% NOT CITED YET -- kept because Section 5 will need them.
+% Unused entries do not appear in the printed bibliography.
+% =====================================================================
+
+% Fixed-target runtime and ECDF, for the experimental protocol.
+@article{hansen2021coco,
+  author  = {Hansen, Nikolaus and Auger, Anne and Ros, Raymond
+             and Mersmann, Olaf and Tu{\v{s}}ar, Tea and Brockhoff, Dimo},
+  title   = {{COCO}: A Platform for Comparing Continuous Optimizers in a
+             Black-Box Setting},
+  journal = {Optimization Methods and Software},
+  volume  = {36},
+  number  = {1},
+  pages   = {114--144},
+  year    = {2021},
+  doi     = {10.1080/10556788.2020.1808977}
+}
+
+% Tuned-vs-untuned baselines; the rule we follow for GA and HGA.
+@article{bartz2020benchmarking,
+  author  = {Bartz-Beielstein, Thomas and Doerr, Carola
+             and van den Berg, Daan and Bossek, Jakob
+             and Chandrasekaran, Sowmya and Eftimov, Tome
+             and Fischbach, Andreas and Kerschke, Pascal
+             and La Cava, William and L{\'o}pez-Ib{\'a}{\~n}ez, Manuel
+             and Malan, Katherine M. and Moore, Jason H.},
+  title   = {Benchmarking in Optimization: Best Practice and Open Issues},
+  journal = {arXiv preprint arXiv:2007.03488},
+  year    = {2020}
+}
+
+% Only needed if we restate why we do NOT use a landscape-similarity
+% measure to pick a configuration.
+@article{malan2013landscape,
+  author  = {Malan, Katherine M. and Engelbrecht, Andries P.},
+  title   = {A Survey of Techniques for Characterising Fitness Landscapes
+             and Some Possible Ways Forward},
+  journal = {Information Sciences},
+  volume  = {241},
+  pages   = {148--163},
+  year    = {2013},
+  publisher = {Elsevier}
+}
