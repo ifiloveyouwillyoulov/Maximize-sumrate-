@@ -1,0 +1,8 @@
+# MATLAB / Octave backup & autosave files
+*.asv
+*.m~
+*~
+
+# macOS metadata
+.DS_Store
+._*
