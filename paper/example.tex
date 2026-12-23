@@ -1,0 +1,927 @@
+%=============================================================================
+% GECCO Full Paper Draft (Extended Working Manuscript in ACM sigconf Format)
+%
+% NOTE ON PAGE LIMIT & SUBMISSION PACKAGING:
+%   This manuscript follows the official ACM GECCO sigconf structure in full (including complete proofs and physical channel parameters in Appendices A--B) so that all technical material is reviewed in one cohesive document. When preparing the 8-page GECCO Main Track submission (8 pages excluding references), Sections 1--6 form the core body and Appendices A--B are detached into the separate Supplementary Material PDF.
+% Compile:
+%   pdflatex main.tex
+%   bibtex main
+%   pdflatex main.tex
+%   pdflatex main.tex
+%=============================================================================
+% -----------------------------------------------------------------------------
+% DOCUMENT CLASS
+% -----------------------------------------------------------------------------
+\documentclass[sigconf,review,anonymous]{acmart}
+
+% -----------------------------------------------------------------------------
+% PACKAGES & TIKZ LIBRARIES
+% -----------------------------------------------------------------------------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    shapes.geometric,
+    fit,
+    calc
+}
+
+% -----------------------------------------------------------------------------
+% THEOREM ENVIRONMENTS
+% -----------------------------------------------------------------------------
+% Guard against duplicate theorem definitions across acmart versions.
+\makeatletter
+\@ifundefined{proposition}{%
+    \newtheorem{proposition}{Proposition}%
+}{}
+\@ifundefined{remark}{%
+    \newtheorem{remark}{Remark}%
+}{}
+\makeatother
+
+% -----------------------------------------------------------------------------
+% CONVENIENCE MACROS
+% -----------------------------------------------------------------------------
+\newcommand{\dH}{d_{\mathrm{H}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\SINR}{\operatorname{SINR}}
+\newcommand{\MI}{\mathrm{MI}}
+\newcommand{\NO}{\mathrm{NO}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ficga}{F-ICGA}
+\newcommand{\picga}{P-ICGA}
+
+% -----------------------------------------------------------------------------
+% CONFERENCE & DRAFT METADATA
+% -----------------------------------------------------------------------------
+\setcopyright{none}
+\settopmatter{printacmref=true}
+
+\acmConference[GECCO Draft]
+{Working Full-Paper Manuscript}
+{2026}
+{Double-Blind Review}
+
+\acmBooktitle{Working Full-Paper Manuscript}
+\acmYear{2026}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% FRONT MATTER: TITLE, AUTHORS, ABSTRACT, CCS, KEYWORDS
+% -----------------------------------------------------------------------------
+\title[Elitist Hamming GPSO with Mutation Cooling for Space--Ground Association]{%
+  Elitist Geometric Particle Swarm Optimization for Fair User Association in Space--Ground Cell-Free Massive MIMO%
+}
+
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Submission for Double-Blind Review}
+  \country{}
+}
+\email{anonymous@example.org}
+
+\begin{abstract}
+\end{abstract}
+
+% ACM Computing Classification System (CCS)
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10003752.10003809.10003716.10011136.10011797.10011799</concept_id>
+  <concept_desc>Theory of computation~Evolutionary algorithms</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010147.10010178.10010205.10010209</concept_id>
+  <concept_desc>Computing methodologies~Randomized search</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10003033.10003068.10003073.10003074</concept_id>
+  <concept_desc>Networks~Network resources allocation</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Theory of computation~Evolutionary algorithms}
+\ccsdesc[500]{Computing methodologies~Randomized search}
+\ccsdesc[300]{Networks~Network resources allocation}
+
+\keywords{Geometric Particle Swarm Optimization, User Association, Space--Ground Cell-Free Massive MIMO, Binary Combinatorial Optimization, Mutation Rate Control}
+
+\maketitle
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  SECTION 1: INTRODUCTION   (was sections/introduction.tex)
+% #############################################################################
+% #############################################################################
+\section{Introduction}
+\label{sec:intro}
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  SECTION 2: RELATED WORK 
+% #############################################################################
+% #############################################################################
+\section{Related Work}
+\label{sec:related}
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  SECTION 3: SYSTEM MODEL AND PROBLEM FORMULATION 
+% #############################################################################
+% #############################################################################
+\section{System Model and Problem Formulation}
+\label{sec:model}
+
+\subsection{System Model}
+\label{sec:sysmodel}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig_system_model.pdf}
+\caption{User-centric space--ground cell-free massive MIMO uplink system model. $K$ ground users (UEs) transmit to $N$ terrestrial access points (APs) connected to a central processing unit (CPU) via optical backhaul and to an $M$-antenna LEO satellite connected via a feeder link and gateway for coherent linear combining. Each user's association row in $X = [A, \mathbf{s}]$ selects AP-only service (e.g., UE~1, UE~4, UE~5), satellite-only service (UE~2), or joint terrestrial--satellite service (UE~3).}
+\Description{System diagram of a user-centric space-ground cell-free massive MIMO uplink network showing a LEO satellite with M antennas connected via a feeder link to a gateway, linear combining, and a CPU performing coherent signal processing, alongside N terrestrial access points connected to the CPU via optical backhaul and K ground users served by terrestrial APs, the satellite, or both.}
+\label{fig:system_model}
+\end{figure*}
+
+\subsubsection{Network Architecture and Channel Statistics}
+As illustrated in Fig.~\ref{fig:system_model}, consider an uplink space--ground cell-free massive MIMO network consisting of $K$ single-antenna ground users, $N$ single-antenna terrestrial access points (APs), and one low-Earth-orbit (LEO) satellite equipped with $M$ antennas, all connected to a central processing unit (CPU) via ideal optical backhaul and feeder links~\cite{chien2023tcom,chien2024gecco}.
+Communication operates over quasi-static coherence intervals of $\tau_c$ symbols, divided into $K$ symbols for uplink pilot training and $\tau_c - K$ symbols for uplink data transmission.
+
+For each user $k \in \{1,\dots,K\}$ and AP $n \in \{1,\dots,N\}$, the terrestrial uplink channel follows Rayleigh fading, $g_{kn} \sim \mathcal{CN}(0, \beta_{kn})$, where $\beta_{kn} > 0$ denotes the large-scale fading coefficient.
+The uplink channel between user $k$ and the LEO satellite follows a spatially correlated Rician model, $\mathbf{h}_k \sim \mathcal{CN}(\bar{\mathbf{h}}_k, \mathbf{R}_k)$, where $\bar{\mathbf{h}}_k \in \mathbb{C}^M$ is the deterministic line-of-sight (LoS) component and $\mathbf{R}_k \in \mathbb{C}^{M \times M}$ is the spatial correlation matrix of the non-line-of-sight (NLoS) component.
+Let $p > 0$ denote pilot transmit power, $\rho_k > 0$ denote user $k$'s data transmit power, and $\sigma_a^2, \sigma_s^2 > 0$ denote the AP and satellite thermal noise variances, respectively; small-scale channel realizations $\{g_{kn}\}$, $\{\mathbf{h}_k\}$ and thermal noise realizations across pilot and data phases are mutually independent across users and receivers.
+
+\subsubsection{Uplink Transmission and Closed-Form Ergodic Throughput}
+\label{sec:throughput}
+A candidate user-centric association is represented by a binary matrix $X = [A, \mathbf{s}] \in \{0,1\}^{K \times (N+1)}$, where $A_{kn} \in \{0,1\}$ indicates whether AP $n$ serves user $k$ and $s_k \in \{0,1\}$ indicates whether the LEO satellite serves user $k$; thus, each user may be served by one or more APs, by the LEO satellite alone, or jointly by both tiers (Fig.~\ref{fig:system_model}).
+Flattening $X$ row-wise yields a binary vector $\mathbf{x} \in \{0,1\}^D$ of $D = K(N+1)$ decision variables.
+
+\paragraph{Phase 1: Uplink Pilot Training and MMSE Channel Estimation.}
+During the first $K$ symbols of each coherence interval, all $K$ users simultaneously transmit mutually orthogonal unit-norm pilot sequences $\boldsymbol{\psi}_k \in \mathbb{C}^K$ satisfying $\boldsymbol{\psi}_j^H \boldsymbol{\psi}_k = 1$ if $j = k$ and $0$ otherwise, with transmit power $p$ per pilot symbol (total pilot energy $pK$).
+The received pilot signals at AP $n$ and at the satellite gateway are given by~\cite{chien2023tcom,chien2024gecco}
+\begin{align}
+  \mathbf{y}_{pn}^H &= \sum_{j=1}^K \sqrt{pK}\, A_{jn} g_{jn} \boldsymbol{\psi}_j^H + \mathbf{n}_{pn}^H, \label{eq:pilot_ap}\\
+  \mathbf{Y}_p &= \sum_{j=1}^K \sqrt{pK}\, s_j \mathbf{h}_j \boldsymbol{\psi}_j^H + \mathbf{N}_p, \label{eq:pilot_sat}
+\end{align}
+where $\mathbf{n}_{pn} \sim \mathcal{CN}(\mathbf{0}, \sigma_a^2 \mathbf{I}_K)$ and the entries of $\mathbf{N}_p \in \mathbb{C}^{M \times K}$ are i.i.d.\ $\mathcal{CN}(0, \sigma_s^2)$.
+Projecting~\eqref{eq:pilot_ap}--\eqref{eq:pilot_sat} onto $\boldsymbol{\psi}_k$ eliminates inter-user pilot interference by orthogonality, yielding the separated observations
+\begin{align}
+  r_{kn} &= \mathbf{y}_{pn}^H \boldsymbol{\psi}_k = \sqrt{pK}\, A_{kn} g_{kn} + \eta_{kn}, \label{eq:proj_ap}\\
+  \mathbf{r}_k &= \mathbf{Y}_p \boldsymbol{\psi}_k = \sqrt{pK}\, s_k \mathbf{h}_k + \boldsymbol{\eta}_k, \label{eq:proj_sat}
+\end{align}
+with projected noise $\eta_{kn} = \mathbf{n}_{pn}^H \boldsymbol{\psi}_k \sim \mathcal{CN}(0, \sigma_a^2)$ and $\boldsymbol{\eta}_k = \mathbf{N}_p \boldsymbol{\psi}_k \sim \mathcal{CN}(\mathbf{0}, \sigma_s^2 \mathbf{I}_M)$.
+
+Applying linear minimum mean-square error (MMSE) estimation~\cite{chien2023tcom,chien2024gecco} to~\eqref{eq:proj_ap}--\eqref{eq:proj_sat}, the terrestrial channel estimate for an active link ($A_{kn} = 1$) and the satellite channel estimate for an active link ($s_k = 1$) are
+\begin{align}
+  \hat{g}_{kn} &= \frac{\sqrt{pK}\,\beta_{kn}}{pK\beta_{kn} + \sigma_a^2}\, r_{kn}, \label{eq:mmse_ap}\\
+  \hat{\mathbf{h}}_k &= \bar{\mathbf{h}}_k + \sqrt{pK}\,\mathbf{R}_k \boldsymbol{\Psi}_k \big(\mathbf{r}_k - \sqrt{pK}\,\bar{\mathbf{h}}_k\big), \label{eq:mmse_sat}
+\end{align}
+where $\boldsymbol{\Psi}_k = (pK\mathbf{R}_k + \sigma_s^2 \mathbf{I}_M)^{-1}$; for inactive links ($A_{kn} = 0$ or $s_k = 0$), the corresponding estimates are set to zero ($\hat{g}_{kn} = 0$ or $\hat{\mathbf{h}}_k = \mathbf{0}$).
+Defining the association-independent statistics
+\begin{align}
+  c_{kn} &= \frac{pK\beta_{kn}^2}{pK\beta_{kn} + \sigma_a^2}, &
+  \boldsymbol{\Theta}_k &= \mathbf{R}_k \boldsymbol{\Psi}_k \mathbf{R}_k, \label{eq:est_stats}\\
+  \gamma_k &= \|\bar{\mathbf{h}}_k\|^2 + pK\,\operatorname{tr}(\boldsymbol{\Theta}_k), \label{eq:sat_gain}
+\end{align}
+active links satisfy $\hat{g}_{kn} \sim \mathcal{CN}(0, c_{kn})$ and $\hat{\mathbf{h}}_k \sim \mathcal{CN}(\bar{\mathbf{h}}_k,\allowbreak pK\boldsymbol{\Theta}_k)$, with $\mathbb{E}[\|\hat{\mathbf{h}}_k\|^2] = \gamma_k$.
+Moreover, the channel estimation errors $e_{kn} = g_{kn} - \hat{g}_{kn} \sim \mathcal{CN}(0, \beta_{kn} - c_{kn})$ and $\mathbf{e}_k = \mathbf{h}_k - \hat{\mathbf{h}}_k \sim \mathcal{CN}(\mathbf{0}, \mathbf{R}_k - pK\boldsymbol{\Theta}_k)$ are statistically independent of $\hat{g}_{kn}$ and $\hat{\mathbf{h}}_k$, respectively.
+
+\paragraph{Phase 2: Uplink Data Transmission, MRC Combining, and UatF Bound.}
+Over the remaining $\tau_c - K$ symbols of each coherence interval, each user $j \in \{1,\dots,K\}$ transmits a zero-mean unit-variance data symbol $u_j$ ($\mathbb{E}[|u_j|^2] = 1$, independent across users) with transmit power $\rho_j > 0$.
+Under the user-centric processing model, the effective received signals at AP $n$ and at the satellite gateway are~\cite{chien2023tcom,chien2024gecco}
+\begin{align}
+  y_n &= \sum_{j=1}^K A_{jn}\sqrt{\rho_j}\, g_{jn} u_j + v_n, &
+  \mathbf{y} &= \sum_{j=1}^K s_j\sqrt{\rho_j}\, \mathbf{h}_j u_j + \mathbf{v},
+  \label{eq:data_rx}
+\end{align}
+where $v_n \sim \mathcal{CN}(0, \sigma_a^2)$ and $\mathbf{v} \sim \mathcal{CN}(\mathbf{0}, \sigma_s^2 \mathbf{I}_M)$ are additive thermal noise terms.
+To decode $u_k$ coherently at the CPU via maximum-ratio combining (MRC), each serving AP applies the local combining weight $\hat{g}_{kn}^*$ and the satellite gateway applies $\hat{\mathbf{h}}_k^H$, yielding
+\begin{equation}
+  \hat{u}_k = \sum_{n=1}^N A_{kn} \hat{g}_{kn}^* y_n + s_k \hat{\mathbf{h}}_k^H \mathbf{y}.
+  \label{eq:mrc}
+\end{equation}
+Letting $o_{kj} = \sum_{n=1}^N A_{kn} A_{jn} \hat{g}_{kn}^* g_{jn} + s_k s_j \hat{\mathbf{h}}_k^H \mathbf{h}_j$ denote the effective combined channel and $\tilde{v}_k = \sum_{n=1}^N A_{kn}\hat{g}_{kn}^* v_n + s_k \hat{\mathbf{h}}_k^H \mathbf{v}$ the combined noise, we expand~\eqref{eq:mrc} using the use-and-then-forget (UatF) capacity-bounding decomposition~\cite{chien2023tcom}:
+\begin{align}
+  \hat{u}_k &= \underbrace{\sqrt{\rho_k}\,\mathbb{E}[o_{kk}]\, u_k}_{\text{Desired signal}}
+    + \underbrace{\sqrt{\rho_k}\big(o_{kk} - \mathbb{E}[o_{kk}]\big) u_k}_{\text{Beamforming uncertainty}} \notag\\
+    &\quad + \underbrace{\sum_{j \ne k} \sqrt{\rho_j}\, o_{kj} u_j}_{\text{Mutual interference}}
+    + \underbrace{\tilde{v}_k}_{\text{Combined noise}}.
+  \label{eq:uatf}
+\end{align}
+Treating the last three uncorrelated zero-mean terms in~\eqref{eq:uatf} as worst-case Gaussian effective noise gives an achievable uplink ergodic throughput (in bits/s) for user $k$:
+\begin{equation}
+  R_k(X) = B\!\left(1 - \frac{K}{\tau_c}\right)\log_2\!\big(1 + \operatorname{SINR}_k(X)\big),
+  \label{eq:rate}
+\end{equation}
+where $B$ is the system bandwidth, $(1 - K/\tau_c)$ accounts for pilot overhead, and the effective signal-to-interference-plus-noise ratio (SINR) is~\cite{chien2023tcom}
+\begin{equation}
+  \operatorname{SINR}_k(X) =
+  \frac{\rho_k\,|\mathbb{E}[o_{kk}]|^2}
+  {\sum_{j=1}^K \rho_j\,\mathbb{E}[|o_{kj}|^2] - \rho_k\,|\mathbb{E}[o_{kk}]|^2 + \mathbb{E}[|\tilde{v}_k|^2]}.
+  \label{eq:sinr_generic}
+\end{equation}
+
+\paragraph{Closed-Form Effective SINR\@.}
+Using the independence between MMSE estimates and estimation errors from Phase~1 together with channel independence across users (see~\cite{chien2023tcom}, Appendix~B), every expectation in~\eqref{eq:sinr_generic} evaluates in closed form without Monte Carlo fading simulation.
+Let $d_k = \sum_{n=1}^N A_{kn} c_{kn}$ denote user $k$'s aggregate terrestrial combining gain and $t_n = \sum_{j=1}^K A_{jn} \rho_j \beta_{jn}$ denote the active received power at AP $n$.
+Then:
+\begin{itemize}
+  \item \textbf{Desired signal power:}
+    $\rho_k |\mathbb{E}[o_{kk}]|^2 = \rho_k (d_k + s_k \gamma_k)^2$.
+  \item \textbf{Combined noise power:}
+    $\mathrm{NO}_k(X) = \mathbb{E}[|\tilde{v}_k|^2] = \sigma_a^2 d_k + s_k \sigma_s^2 \gamma_k$.
+  \item \textbf{Ground interference and beamforming uncertainty:}
+    \begin{equation}
+      I_k^{\mathrm{AP}}(X) = \sum_{n=1}^N A_{kn} c_{kn} t_n
+      = \sum_{n=1}^N A_{kn} c_{kn} \sum_{j=1}^K A_{jn} \rho_j \beta_{jn},
+      \label{eq:i_ap}
+    \end{equation}
+    where the $j = k$ term equals the terrestrial beamforming uncertainty $\rho_k \sum_{n=1}^N A_{kn} c_{kn}\beta_{kn}$ after cancellation of $\pm c_{kn}^2$ between $\operatorname{Var}(|\hat{g}_{kn}|^2)$ and $\mathbb{E}[|\hat{g}_{kn}^* e_{kn}|^2]$.
+  \item \textbf{Satellite interference and beamforming uncertainty:}
+    \begin{equation}
+      I_k^{\mathrm{SAT}}(X) = s_k \sum_{j=1}^K s_j W_{kj},
+      \label{eq:i_sat}
+    \end{equation}
+    where the precomputed pairwise matrix $W \in \mathbb{R}_{\ge 0}^{K \times K}$ has entries
+    \begin{align}
+      W_{kj} &= \rho_j \Big( \mathbf{1}_{j \ne k}\,|\bar{\mathbf{h}}_k^H \bar{\mathbf{h}}_j|^2
+        + pK\,\bar{\mathbf{h}}_j^H \boldsymbol{\Theta}_k \bar{\mathbf{h}}_j \notag\\
+        &\qquad\quad + \bar{\mathbf{h}}_k^H \mathbf{R}_j \bar{\mathbf{h}}_k
+        + pK\,\operatorname{tr}(\mathbf{R}_j \boldsymbol{\Theta}_k) \Big),
+      \label{eq:sat_W}
+    \end{align}
+    with $\mathbf{1}_{j \ne k} = 1$ if $j \ne k$ and $0$ otherwise; the $j = k$ diagonal retains the three NLoS and estimation-error terms forming the satellite beamforming uncertainty.
+\end{itemize}
+Substituting these closed-form terms into~\eqref{eq:sinr_generic} yields
+\begin{equation}
+  \operatorname{SINR}_k(X) = \frac{\rho_k (d_k + s_k \gamma_k)^2}{I_k^{\mathrm{AP}}(X) + I_k^{\mathrm{SAT}}(X) + \mathrm{NO}_k(X)},
+  \label{eq:sinr_closed}
+\end{equation}
+with $R_k(X) = 0$ whenever $d_k + s_k \gamma_k = 0$ (i.e., user $k$ is unserved).
+
+\begin{remark}[Terrestrial Interference Gating]
+\label{rem:gating}
+In~\cite{chien2024gecco}, the received AP signal (Eq.~(6)) gates each transmitter $j$ by its association bit $A_{jn}$, whereas the printed ground interference sum (Eq.~(15)) omits $A_{jn}$ explicitly.
+Consistent with Eq.~(6) of~\cite{chien2024gecco}, the explicit dual-gating structure of~\cite{chien2025load}, and the original authors' MATLAB implementation, Eq.~\eqref{eq:i_ap} retains the active-transmitter gating factor $A_{jn}$ inside $t_n$ (referred to as the \emph{filtered-ground} convention) throughout our formulation and experiments.
+\end{remark}
+
+\subsection{Problem Formulation}
+\label{sec:problem}
+
+\subsubsection{Proportional-Fairness Objective and Log-Sum Reformulation}
+Following~\cite{chien2024gecco,chien2025load}, we formulate user-centric association to maximize proportional fairness, measured by the geometric mean of per-user uplink ergodic throughputs:
+\begin{equation}
+  \max_{X = [A, \mathbf{s}] \in \{0,1\}^{K \times (N+1)}} \;
+  \bar{R}(X) = \left(\prod_{k=1}^K R_k(X)\right)^{1/K}.
+  \label{eq:geom_obj}
+\end{equation}
+The geometric-mean objective balances aggregate spectral efficiency (arithmetic sum-rate, which can starve weak users) against strict worst-user fairness (max--min throughput, which can sacrifice overall network capacity)~\cite{chien2024gecco,chien2025load}.
+Maximizing $\bar{R}(X)$ is equivalent to maximizing the raw product $\prod_{k=1}^K R_k(X)$ used in~\cite{chien2024gecco}.
+
+When $K$ is large, directly multiplying $R_k(X)$ in bits/s overflows IEEE~754 double-precision arithmetic (for instance, at $K = 70$ with $R_k \sim 10^7$~bits/s, the product reaches $\sim 10^{490} \gg 10^{308}$).
+Because the natural logarithm is strictly increasing on $(0, \infty)$, we instead maximize the equivalent log-sum objective
+\begin{equation}
+  \max_{X \in \{0,1\}^{K \times (N+1)}} \;
+  F(X) = \sum_{k=1}^K \ln R_k(X),
+  \label{eq:objective}
+\end{equation}
+with $F(X) = -\infty$ whenever any user receives zero throughput.
+When reporting results, we map each finite objective value back to the interpretable per-user geometric-mean throughput $\bar{R}(X) = \exp(F(X)/K)$ (converted from bits/s to Mbps).
+Accordingly, for any two feasible associations $X_A$ and $X_B$ on the same $K$-user topology ($F(X_A), F(X_B) > -\infty$) with log-score difference $\Delta F = F(X_A) - F(X_B)$, the exact relative percentage change in $\bar{R}$ is
+\begin{equation}
+  \delta_{\%}(\Delta F, K)
+  = 100\,\frac{\bar{R}(X_A) - \bar{R}(X_B)}{\bar{R}(X_B)}
+  = 100\big(\exp(\Delta F / K) - 1\big).
+  \label{eq:pct_conv}
+\end{equation}
+
+\subsubsection{Structural Properties and Evaluation Complexity}
+Structurally,~\eqref{eq:objective} combines an exponentially large binary search space with cross-user interference coupling and efficient candidate evaluation.
+The domain $\{0,1\}^{K \times (N+1)}$ contains $D = K(N+1)$ binary decision variables and $2^D$ candidate associations (exceeding $10^{1074}$ at $K = 70, N = 50$); every bitstring can be evaluated directly without a repair operator, while assigning $F(X) = -\infty$ to any all-zero row implicitly enforces user coverage.
+At the same time, the objective is nonmonotone and coupled across users: toggling $A_{kn}$ shifts AP~$n$'s active load $t_n$ by $\pm \rho_k \beta_{kn}$ and alters $I_j^{\mathrm{AP}}(X)$ for every user $j$ served by AP~$n$, whereas toggling $s_k$ shifts $I_j^{\mathrm{SAT}}(X)$ by $\pm W_{jk}$ for every other satellite-served user.
+Because activating a link raises desired signal power at the expense of added noise and cross-user interference, user rows cannot be optimized independently and the all-ones association is generally suboptimal.
+Computationally, because $c_{kn}$, $\boldsymbol{\Theta}_k$, $\gamma_k$, and $W_{kj}$ in~\eqref{eq:est_stats}--\eqref{eq:sat_gain} and~\eqref{eq:sat_W} do not depend on $X$, they are precomputed once per topology in $O(KN + KM^3 + K^2 M^2)$ time: $O(KN)$ for $\{c_{kn}\}$, $O(KM^3)$ for the $K$ matrix inversions and products forming $\{\boldsymbol{\Theta}_k, \gamma_k\}$, and $O(K^2 M^2)$ for the $K \times K$ pairwise entries $\{W_{kj}\}$.
+During the search, aggregating the AP loads $t_n$ in $O(KN)$ avoids evaluating the nested sum in~\eqref{eq:i_ap} directly in $O(K^2 N)$; computing $d_k$ and $I_k^{\mathrm{AP}}(X)$ then takes $O(KN)$, computing $I_k^{\mathrm{SAT}}(X)$ via $W$ takes $O(K^2)$, and evaluating $\mathrm{NO}_k(X)$, $\operatorname{SINR}_k(X)$, $R_k(X)$, and $F(X)$ takes $O(K)$.
+Consequently, each evaluation of $F(X)$ requires only $O(KN + K^2)$ arithmetic operations, independent of the satellite antenna count $M$ and without matrix inversions.
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  SECTION 4: PROPOSED METHOD 
+% #############################################################################
+% #############################################################################
+\section{Proposed Method: Elitist Hamming GPSO with Mutation Cooling}
+\label{sec:method}
+
+\subsection{Hamming GPSO, Elitist Selection, and Peer Mating}
+\label{sec:gpso_e}
+Following Geometric PSO in Hamming space~\cite{moraglio2007gpso,dichio2007gecco}, we flatten each binary association matrix $X \in \{0,1\}^{K \times (N+1)}$ row-wise into a vector $\mathbf{x} \in \{0,1\}^D$ with $D = K(N+1)$, and write $F(\mathbf{x})$ for its log-sum objective~\eqref{eq:objective}.
+At generation $g \in \{0,\dots,G-1\}$, the swarm consists of $Q \ge 2$ particles indexed by $i \in \{0,\dots,Q-1\}$: each particle maintains a current position $\mathbf{x}_i^{(g)} \in \{0,1\}^D$ with fitness $F_i^{(g)} = F(\mathbf{x}_i^{(g)})$ and a personal-best solution $\mathbf{p}_i^{(g)} \in \{0,1\}^D$ with fitness $F_i^{\mathrm{p},(g)} = F(\mathbf{p}_i^{(g)})$.
+All $Q$ candidate offspring in generation $g$ are constructed from this generation-$g$ state before any particle or personal-best vector is updated.
+Each particle $i$ selects its social guide $j_i$ as the highest-scoring personal-best vector within its three-particle ring neighborhood $\mathcal{N}_i = \{(i-1)\bmod Q,\; i,\; (i+1)\bmod Q\}$:
+\begin{equation}
+  j_i = \arg\max_{u \in \mathcal{N}_i} F_u^{\mathrm{p},(g)},
+  \label{eq:ring_guide}
+\end{equation}
+breaking exact ties toward the lowest index.
+
+In canonical Hamming \textbf{GPSO}~\cite{moraglio2007gpso,dichio2007gecco}, particle $i$ produces a candidate offspring $\mathbf{z}_i^{(g)} \in \{0,1\}^D$ in two steps: bit-wise three-parent recombination followed by independent bit-flip mutation.
+First, each bit $d \in \{1,\dots,D\}$ of the pre-mutation vector $\mathbf{y}_i^{(g)}$ is copied independently from the three parents $\big(\mathbf{x}_i^{(g)}, \mathbf{p}_i^{(g)}, \mathbf{p}_{j_i}^{(g)}\big)$ using equal, untuned convex weights $(w_1, w_2, w_3) = (1/3, 1/3, 1/3)$:
+\begin{equation}
+  y_{i,d}^{(g)} =
+  \begin{cases}
+    x_{i,d}^{(g)}, & \text{with prob.\ } w_1 = 1/3, \\
+    p_{i,d}^{(g)}, & \text{with prob.\ } w_2 = 1/3, \\
+    p_{j_i,d}^{(g)}, & \text{with prob.\ } w_3 = 1/3.
+  \end{cases}
+  \label{eq:hamming_recomb}
+\end{equation}
+Second, each bit is flipped independently with probability $\mu \in [0,1]$:
+\begin{equation}
+  z_{i,d}^{(g)} = y_{i,d}^{(g)} \oplus \xi_{i,d}^{(g)},
+  \qquad
+  \xi_{i,d}^{(g)} \stackrel{\text{i.i.d.}}{\sim} \mathrm{Bernoulli}(\mu),
+  \label{eq:bitflip_mut}
+\end{equation}
+where $\oplus$ denotes bitwise XOR.
+To match the baseline bit-flip rate of F-ICGA~\cite{chien2024gecco} without parameter tuning, canonical GPSO uses $\mu_0 = 0.05$.
+Each offspring $\mathbf{z}_i^{(g)}$ unconditionally replaces $\mathbf{x}_i^{(g)}$, while the personal best updates only on strict improvement: $\mathbf{p}_i^{(g+1)} = \mathbf{z}_i^{(g)}$ if $F(\mathbf{z}_i^{(g)}) > F_i^{\mathrm{p},(g)}$, and $\mathbf{p}_i^{(g+1)} = \mathbf{p}_i^{(g)}$ otherwise.
+As shown in Section~\ref{sec:results}, canonical GPSO outperforms P-ICGA across the benchmark suite but trails F-ICGA by 4.75\% overall (13.96\% at \(D=3{,}570\)), as the absence of survivor selection prevents improvements from being consistently retained across generations.
+To eliminate this early progress loss, \textbf{GPSO-E} augments canonical GPSO with two mechanisms~\cite{angeline1998selection,lovbjerg2001hybrid}:
+\begin{enumerate}
+  \item \textbf{Top-$Q$ Elitist Survivor Selection:} After evaluating all $Q$ offspring $\mathbf{z}_0^{(g)},\dots,\mathbf{z}_{Q-1}^{(g)}$, the current population and offspring are merged and stably sorted in descending order of fitness; the top $Q$ individuals form the next generation's current population $\mathbf{x}_0^{(g+1)},\dots,\mathbf{x}_{Q-1}^{(g+1)}$, breaking exact ties in favor of current particles.
+  Each index $i \in \{0,\dots,Q-1\}$ then compares its new current fitness $F_i^{(g+1)}$ against its previously stored personal-best fitness $F_i^{\mathrm{p},(g)}$, setting $\mathbf{p}_i^{(g+1)} = \mathbf{x}_i^{(g+1)}$ only on strict improvement ($F_i^{(g+1)} > F_i^{\mathrm{p},(g)}$) and retaining $\mathbf{p}_i^{(g)}$ otherwise.
+  Because sorting reorders the population by fitness, $\mathbf{p}_i^{(g)}$ retains the best solution ever placed at rank $i$ rather than tracking a fixed particle lineage, and survivor selection requires no extra fitness evaluations.
+  \item \textbf{Diversified Peer Mating:} In~\eqref{eq:hamming_recomb}, particle $i$'s own current bit $x_{i,d}^{(g)}$ is replaced by $x_{\pi_i,d}^{(g)}$, where $\pi_i \sim \mathrm{Unif}(\{0,\dots,Q-1\} \setminus \{i\})$ is a distinct peer sampled once per offspring and shared across all $D$ bits of that offspring.
+\end{enumerate}
+
+\subsection{Dimension-Scaled Mutation Cooling (GPSO-M)}
+\label{sec:gpso_m}
+Although GPSO-E closes the gap to F-ICGA overall, its fixed bit-flip rate $\mu_0 = 0.05$ scales poorly with problem dimension: at $D = 20$, $D\mu_0 = 1.0$ expected flip per offspring, whereas at $D = 3{,}570$, $D\mu_0 = 178.5$ expected flips per offspring.
+As Section~\ref{sec:theory} proves, flipping on the order of $178$ bits during late-stage search severely disrupts local refinement even under elitist survivor selection.
+
+To resolve this scaling mismatch without adding per-instance tuning parameters, \textbf{GPSO-M} retains the elitist selection and peer-mating backbone of GPSO-E while cooling the mutation probability $\mu(g)$ across generations $g \in \{0,\dots,G-1\}$ from an exploration ceiling $\mu_{\mathrm{hi}} = \max(\mu_0, 1/D)$ down to the inverse-dimension local-refinement floor $\mu_{\mathrm{lo}} = 1/D$~\cite{eiben1999parameter,droste2002ea,doerr2020control}.
+Let $t = g / \max(G - 1, 1) \in [0, 1]$ denote normalized generation progress.
+We study three primary cooling schedules for GPSO-M---two deterministic generation-based schedules that use the total generation count $G$, and one adaptive feedback-driven rule that operates without knowing $G$---alongside two reference schedules:
+\begin{itemize}
+  \item \textbf{Step} \emph{(deterministic two-phase schedule)}:
+  \begin{equation}
+    \mu_{\mathrm{step}}(g) = \begin{cases}
+      \mu_{\mathrm{hi}}, & g < \lfloor G/2 \rfloor, \\
+      \mu_{\mathrm{lo}} = 1/D, & g \ge \lfloor G/2 \rfloor,
+    \end{cases}
+    \label{eq:step_sched}
+  \end{equation}
+  explicitly separating first-half global exploration at $\mu_{\mathrm{hi}}$ from second-half single-bit refinement at $\mu_{\mathrm{lo}} = 1/D$.
+  \item \textbf{LogCool} \emph{(deterministic geometric schedule)}:
+  \begin{equation}
+    \mu_{\mathrm{log}}(g) = \mu_{\mathrm{hi}}^{1-t}\,\mu_{\mathrm{lo}}^{t},
+    \label{eq:logcool}
+  \end{equation}
+  which reduces $\mu$ by a constant multiplicative factor per generation, naturally spanning the multi-order ratio $\mu_{\mathrm{hi}} / \mu_{\mathrm{lo}} = 178.5$ at $D = 3{,}570$ without an abrupt midpoint switch.
+  \item \textbf{Rec15} \emph{(adaptive $1/5$-style survival rule)}: initialized at $\mu(0) = \mu_{\mathrm{hi}}$ without requiring $G$, updating $\mu$ after each top-$Q$ truncation from the offspring survival rate $\eta_g \in [0, 1]$---the fraction of the $Q$ offspring that survive into generation $g + 1$:
+  \begin{equation}
+    \mu(g+1) = \begin{cases}
+      \max\!\big(\mu_{\mathrm{lo}},\, 0.965\,\mu(g)\big), & \eta_g < 0.20, \\
+      \min\!\big(\mu_{\mathrm{hi}},\, \mu(g)/0.985\big), & \eta_g > 0.35, \\
+      \mu(g), & \text{otherwise},
+    \end{cases}
+    \label{eq:rec15}
+  \end{equation}
+  cooling $\mu$ when fewer than $20\%$ of offspring survive and raising it when more than $35\%$ survive.
+  \item \textbf{Reference schedules (for ablation and cross-algorithm comparison):} static inverse-dimension rate \textbf{1/D} ($\mu(g) = 1/D$) and deterministic \textbf{Cosine} annealing ($\mu_{\mathrm{cos}}(g) = \mu_{\mathrm{lo}} + \frac{1}{2}(\mu_{\mathrm{hi}} - \mu_{\mathrm{lo}})(1 + \cos(\pi t))$).
+\end{itemize}
+Notably, when $D \le 20$ ($1/D \ge \mu_0$), $\mu_{\mathrm{hi}} = \mu_{\mathrm{lo}} = 1/D$ so all cooling schedules coincide automatically with single-bit mutation.
+All cooling schedules require zero extra fitness evaluations and plug directly into GPSO-M, F-ICGA (per-bit mutation rate), and P-ICGA (per-gene polynomial mutation rate), enabling the controlled cross-algorithm study in Section~\ref{sec:cross_algo}.
+Algorithm~\ref{alg:gpsom} summarizes the execution flow of GPSO-M.
+
+Each generation incurs $O(QD + Q\log Q)$ variation and selection overhead plus $O(Q(KN+K^2))$ fitness evaluation cost (following the per-topology precomputation in Section~\ref{sec:problem}); since $D = K(N+1)$, the overall per-generation complexity is $O(Q(KN+K^2) + Q\log Q)$, independent of $M$.
+Relative to F-ICGA, per-bit GPSO-M generates two $(Q, D)$ uniform random arrays (parent selections and bit-flip masks) per generation, accounting for its modest constant-factor runtime overhead at large $D$ analyzed in Section~\ref{sec:timing}.
+
+\begin{algorithm}[t]
+\caption{Elitist Hamming GPSO with Mutation Cooling (GPSO-M)}
+\label{alg:gpsom}
+\begin{algorithmic}[1]
+\Require Fitness evaluator $F$ with dimension $D = K(N+1)$, swarm size $Q \ge 2$, generations $G$, initial rate $\mu_0 = 0.05$, cooling schedule (e.g., Step, LogCool, or Rec15)
+\Ensure Best association $\mathbf{x}^\star \in \{0,1\}^D$
+\State Initialize $\mathbf{x}_0^{(0)} \gets \mathbf{1}_D$,\; $\mathbf{x}_i^{(0)} \sim \mathrm{Unif}(\{0,1\}^D)$ for $i = 1,\dots,{Q-1}$
+\State Evaluate $F_i^{(0)} \gets F(\mathbf{x}_i^{(0)})$ for $i = 0,\dots,Q-1$
+\State Set $\mathbf{p}_i^{(0)} \gets \mathbf{x}_i^{(0)}$,\; $F_i^{\mathrm{p},(0)} \gets F_i^{(0)}$ for all $i$
+\State Set $i^\star \gets \arg\max_i F_i^{(0)}$,\; $\mathbf{x}^\star \gets \mathbf{x}_{i^\star}^{(0)}$,\; $F^\star \gets F_{i^\star}^{(0)}$
+\State Initialize $\mu \gets \max(\mu_0, 1/D)$
+\For{$g = 0, 1, \dots, G-1$}
+  \State If deterministic schedule, compute $\mu \gets \mu(g)$ (e.g.,~\eqref{eq:logcool})
+  \For{$i = 0, \dots, Q-1$}
+    \State Sample peer $\pi_i \sim \mathrm{Unif}(\{0,\dots,Q-1\} \setminus \{i\})$
+    \State Select guide $j_i \gets \arg\max_{u \in \mathcal{N}_i} F_u^{\mathrm{p},(g)}$ \Comment{ties $\to$ min $u$}
+    \For{$d = 1, \dots, D$}
+      \State Copy $y_{i,d}^{(g)}$ uniformly from $\{x_{\pi_i,d}^{(g)},\; p_{i,d}^{(g)},\; p_{j_i,d}^{(g)}\}$
+      \State Draw $\xi_{i,d}^{(g)} \sim \mathrm{Bernoulli}(\mu)$ and set $z_{i,d}^{(g)} \gets y_{i,d}^{(g)} \oplus \xi_{i,d}^{(g)}$
+    \EndFor
+  \EndFor
+  \State Evaluate offspring fitness $F(\mathbf{z}_i^{(g)})$ for $i = 0,\dots,Q-1$
+  \State Merge $\{(\mathbf{x}_i^{(g)}, F_i^{(g)})\}$ and $\{(\mathbf{z}_i^{(g)}, F(\mathbf{z}_i^{(g)}))\}$; stably sort descending (current particles win exact ties); keep top $Q$ as $\{(\mathbf{x}_i^{(g+1)}, F_i^{(g+1)})\}_{i=0}^{Q-1}$
+  \State If adaptive schedule (Rec15), compute offspring survival rate $\eta_g$ and update $\mu$ via~\eqref{eq:rec15}
+  \For{$i = 0, \dots, Q-1$}
+    \If{$F_i^{(g+1)} > F_i^{\mathrm{p},(g)}$}
+      \State $\mathbf{p}_i^{(g+1)} \gets \mathbf{x}_i^{(g+1)}$,\; $F_i^{\mathrm{p},(g+1)} \gets F_i^{(g+1)}$
+    \Else
+      \State $\mathbf{p}_i^{(g+1)} \gets \mathbf{p}_i^{(g)}$,\; $F_i^{\mathrm{p},(g+1)} \gets F_i^{\mathrm{p},(g)}$
+    \EndIf
+  \EndFor
+  \State Let $b \gets \arg\max_i F(\mathbf{z}_i^{(g)})$; if $F(\mathbf{z}_b^{(g)}) > F^\star$, set $\mathbf{x}^\star \gets \mathbf{z}_b^{(g)}$, $F^\star \gets F(\mathbf{z}_b^{(g)})$
+\EndFor
+\State \Return $\mathbf{x}^\star$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Exact Operator Analysis in Hamming Space}
+\label{sec:theory}
+We establish three exact properties of the variation and selection operators in Algorithm~\ref{alg:gpsom}, where $d_{\mathrm{H}}(\mathbf{u}, \mathbf{v}) = \sum_{d=1}^D \mathbf{1}[u_d \ne v_d]$ denotes Hamming distance on $\{0,1\}^D$ (complete proofs appear in Appendix~\ref{app:proofs}).
+
+\begin{proposition}[Conditional Hamming Step Law]
+\label{prop:distance}
+Fix a parent $\mathbf{x} \in \{0,1\}^D$ and a pre-mutation recombined offspring $\mathbf{y} \in \{0,1\}^D$ with inherited Hamming distance $h = d_{\mathrm{H}}(\mathbf{x}, \mathbf{y})$.
+Let $\mathbf{z} \in \{0,1\}^D$ be obtained by flipping each bit of $\mathbf{y}$ independently with probability $\mu \in [0, 1]$.
+Then
+\begin{equation}
+  d_{\mathrm{H}}(\mathbf{x}, \mathbf{z}) = h + U - V,
+  \label{eq:step_decomp}
+\end{equation}
+where $U \sim \mathrm{Bin}(D-h, \mu)$ and $V \sim \mathrm{Bin}(h, \mu)$ are independent, and consequently
+\begin{align}
+  \mathbb{E}[d_{\mathrm{H}}(\mathbf{x}, \mathbf{z}) \mid \mathbf{x}, \mathbf{y}] &= h + \mu(D - 2h), \label{eq:exp_dist}\\
+  \operatorname{Var}[d_{\mathrm{H}}(\mathbf{x}, \mathbf{z}) \mid \mathbf{x}, \mathbf{y}] &= D\mu(1-\mu). \label{eq:var_dist}
+\end{align}
+\end{proposition}
+
+Rewriting~\eqref{eq:exp_dist} as $h + 2\mu(D/2 - h)$ shows that bit-flip cancellation ($-V$) pulls the expected net distance toward $D/2$ rather than adding the full $D\mu$ raw flips.
+Because the variance $D\mu(1-\mu)$ is independent of $h$, fixed $\mu_0 = 0.05$ imposes an irreducible disruption floor: even under complete recombination convergence ($h = 0$), an offspring at $D = 3{,}570$ still lands $178.5 \pm 13.0$ bits from $\mathbf{x}$, precluding fine local search (Section~\ref{sec:diag}).
+Cooling to $\mu = 1/D$ bounds both the expected net shift $|1 - 2h/D| \le 1$ and variance $1 - 1/D < 1$ uniformly in $D$ and $h$, confining mutation to $O(1)$-bit local steps while leaving macro-scale movement to recombination.
+
+\begin{proposition}[Optimal Rate for Single-Bit Local Refinement]
+\label{prop:onebit}
+Fix a pre-mutation vector $\mathbf{y} \in \{0,1\}^D$ with $D \ge 2$, and let $\mathcal{S}_1(\mathbf{y}) = \{\mathbf{z} \in \{0,1\}^D : d_{\mathrm{H}}(\mathbf{y}, \mathbf{z}) = 1,\; F(\mathbf{z}) > F(\mathbf{y})\}$ denote its set of strictly improving single-bit neighbors, with cardinality $s = |\mathcal{S}_1(\mathbf{y})| > 0$.
+Under independent bit-flip mutation with rate $\mu \in [0, 1]$, the probability that $\mathbf{z} \in \mathcal{S}_1(\mathbf{y})$ is
+\begin{equation}
+  P_1(\mu) = s\,\mu(1-\mu)^{D-1},
+  \label{eq:onebit}
+\end{equation}
+which attains its unique global maximum on $[0, 1]$ at $\mu^\star = 1/D$.
+\end{proposition}
+
+At $\mu^\star = 1/D$, the probability of flipping \emph{exactly one} bit satisfies $D\mu^\star(1-\mu^\star)^{D-1} = (1 - 1/D)^{D-1} > e^{-1} \approx 0.368$ for all $D \ge 2$, keeping single-link adjustments accessible at any network scale; under fixed $\mu_0 = 0.05$, it decays exponentially in $D$, collapsing to $3{,}570 \times 0.05 \times 0.95^{3{,}569} \approx 5.59 \times 10^{-78}$ at $D = 3{,}570$.
+Because Proposition~\ref{prop:onebit} optimizes single-bit refinement rather than multi-bit jumps needed early in the search, cooling $\mu(g)$ from $\mu_0$ down to $1/D$ outperforms static $1/D$; once the three donors agree on an elite particle ($\mathbf{y} = \mathbf{x}$), any $\mathbf{z} \in \mathcal{S}_1(\mathbf{y})$ strictly improves $\mathbf{x}$ and is guaranteed to survive top-$Q$ truncation.
+
+\begin{proposition}[Rank-Wise Monotonicity]
+\label{prop:monotone}
+Let $F_{(1)}^{(g)} \ge F_{(2)}^{(g)} \ge \dots \ge F_{(Q)}^{(g)}$ denote the fitness values of the $Q$ particles at the end of generation $g$ of Algorithm~\ref{alg:gpsom} sorted in descending order (with $g = 0$ denoting the initial swarm).
+Then for every rank $r \in \{1, \dots, Q\}$ and every generation $g \in \{0, \dots, G-1\}$,
+\begin{equation}
+  F_{(r)}^{(g+1)} \ge F_{(r)}^{(g)}.
+  \label{eq:rank_monotone}
+\end{equation}
+\end{proposition}
+
+Stronger than best-only elitism,~\eqref{eq:rank_monotone} protects every population rank---including the worst survivor $F_{(Q)}^{(g)}$---ensuring that high early mutation ($\mu_0 = 0.05$) and uniform peer mating explore aggressively without eroding the donor pool.
+Furthermore, because current particles win exact ties in top-$Q$ truncation, an offspring survives only if $F(\mathbf{z}) > F_{(Q)}^{(g)}$; as $F_{(Q)}^{(g)}$ rises monotonically, disruptive large-step mutations clear this threshold increasingly rarely, naturally lowering $\eta_g$ and driving Rec15's adaptive cooling without requiring $G$.
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  SECTION 5: EXPERIMENTAL EVALUATION AND DISCUSSION
+% #############################################################################
+% #############################################################################
+\section{Experimental Evaluation and Discussion}
+\label{sec:results}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Unified Benchmark and Evaluation Budget.}
+All algorithms are evaluated on a single unified benchmark of \textbf{$90$ physical network topologies} spanning eight scales from $D = 20$ to $D = 3{,}570$:
+three small-scale tiers matching Section~6 of~\cite{chien2024gecco} with $K = 5$ and $N \in \{3, 4, 5\}$ ($D \in \{20, 25, 30\}$, $10$ topologies per tier), followed by five medium-to-large tiers $(K, N) \in \{(10,10),\allowbreak (10,30),\allowbreak (30,10),\allowbreak (24,30),\allowbreak (70,50)\}$ ($D \in \{110, 310, 330, 744, 3{,}570\}$, $12$ topologies per tier; $(24,30)$ and $(70,50)$ also match~\cite{chien2024gecco}).
+All topologies use pre-generated channel realizations from the space--ground model of~\cite{chien2023tcom} ($M = 100$; parameters in Appendix~\ref{app:preset}) under the terrestrial gating convention of Remark~\ref{rem:gating}.
+Every algorithm runs for $10$ independent seeds per topology (\textbf{$900$ runs per algorithm}) with population size $Q = 50$ and $G = 400$ generations ($20{,}050$ objective evaluations per run including initialization), starting from the identical per-seed initial population ($Q - 1$ uniform random bitstrings plus $\mathbf{1}_D$, or $0.9 \cdot \mathbf{1}_D$ in $[0,1]^D$ for P-ICGA), with no local search and no per-instance hyperparameter tuning.
+
+\paragraph{Algorithms, Statistical Protocol, and Timing Environment.}
+We compare the two GECCO~'24 baselines---\textbf{P-ICGA} (real-coded $[0,1]^D$ binarized at $0.5$, SBX $\eta_c = 20$~\cite{deb1995sbx}, polynomial mutation $\eta_m = 5$ at native default rate $1/D$~\cite{deb1996geneas}, top-$Q$ truncation) and \textbf{F-ICGA} (adaptive one-point, two-point, and uniform crossovers, bit-flip mutation at native default rate $\mu = 0.05$, top-$Q$ truncation)~\cite{chien2024gecco}---against canonical \textbf{GPSO} ($\mu = 0.05$), \textbf{GPSO-E} (top-$Q$ elitism and peer mating at $\mu = 0.05$), and our proposed \textbf{GPSO-M} with two-phase decay (\textbf{Step}, $0.05 \to 1/D$ at $g = \lfloor G/2 \rfloor$), smooth geometric cooling (\textbf{LogCool}), and budget-independent survival-based adaptation (\textbf{Rec15}), alongside reference schedules (\textbf{1/D}, \textbf{Cosine}) and scheduled versions of F-ICGA and P-ICGA.
+Marginal summaries and convergence plots report sample medians of $\bar{R}(X)$ (Mbps).
+For every paired comparison $(\mathcal{M}_1, \mathcal{M}_2)$ on topology $\ell$ with $K_\ell$ users, we compute the seed-paired median log-objective difference
+\begin{equation}
+  \Delta_\ell = \operatorname{median}_{s \in \{0,\dots,9\}}\!\big(F(\mathcal{M}_1, \ell, s) - F(\mathcal{M}_2, \ell, s)\big),
+  \label{eq:inst_delta}
+\end{equation}
+and map it via~\eqref{eq:pct_conv} to the topology-level percentage gain $g_\ell = \delta_{\%}(\Delta_\ell, K_\ell)$ in $\bar{R}$.
+Uniformly across all tables, we report the mean (and median where shown) of $\{g_\ell\}$ over the $90$ topologies, winning topologies ($\Delta_\ell > 10^{-9}$, out of $90$), seed-paired win/loss/tie counts (W/L/T over $900$ pairs, tie tolerance $|\Delta F| \le 10^{-9}$), and two-sided Wilcoxon signed-rank $p$-values over the $90$ topology-level gains $\{g_\ell\}$.
+All experiments ran in Python with NumPy on a 13th Gen Intel Core i7-13700HX workstation ($16$ cores, $16$~GB RAM, Windows~11 Pro); all wall-clock runtimes in Section~\ref{sec:timing} were collected under strictly single-process, single-BLAS-thread interleaved serial execution across all $90$ topologies ($900$ runs per algorithm).
+
+% -----------------------------------------------------------------------------
+\subsection{Performance Comparison Across All Network Scales}
+\label{sec:main_results}
+
+Table~\ref{tab:main} summarizes median per-user geometric-mean throughput and paired gains over default F-ICGA across all $8$ tiers and all $90$ topologies (complete per-topology medians for all $90$ instances appear in Appendix~\ref{app:per_topo}, Tables~\ref{tab:app_topos_1}--\ref{tab:app_topos_2}), while Figure~\ref{fig:main} displays representative convergence trajectories and final gains across all $8$ scales.
+
+\begin{table*}[t]
+\centering
+\caption{Per-tier performance across all \textbf{$90$ topologies} ($8$ tiers, $10$ seeds/topology $= 900$ runs/algorithm, $Q = 50$, $G = 400$). Top block: median geometric-mean throughput (Mbps) per tier. Bottom block: mean topology-level gain (\%) vs.\ default F-ICGA per tier and across all $90$ topologies (with winning topologies out of $90$, paired W/L/T out of $900$, and two-sided Wilcoxon $p$).}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Algorithm} & $5{\times}3$ & $5{\times}4$ & $5{\times}5$ & $10{\times}10$ & $10{\times}30$ & $30{\times}10$ & $24{\times}30$ & $70{\times}50$ & \textbf{Overall (90 Topologies)} \\
+ & ($D=20$) & ($D=25$) & ($D=30$) & ($D=110$) & ($D=310$) & ($D=330$) & ($D=744$) & ($D=3{,}570$) & Mean \% (Cases, W/L/T, $p$) \\
+\midrule
+\multicolumn{10}{l}{\textit{Median Geometric-Mean Throughput (Mbps)}} \\
+P-ICGA (default $1/D$) & $120.60$ & $152.71$ & $157.81$ & $117.94$ & $176.01$ & $32.32$ & $80.75$ & $32.87$ & --- \\
+F-ICGA (default $0.05$) & $123.73$ & $154.14$ & $166.66$ & $126.25$ & $200.55$ & $39.00$ & $101.79$ & $53.12$ & --- \\
+GPSO (canonical, $0.05$) & $\mathbf{124.59}$ & $\mathbf{154.53}$ & $\mathbf{167.51}$ & $123.47$ & $190.99$ & $36.11$ & $91.87$ & $46.10$ & --- \\
+GPSO-E (elitist, $0.05$) & $123.73$ & $153.76$ & $165.77$ & $126.26$ & $198.91$ & $38.65$ & $102.36$ & $54.83$ & --- \\
+F-ICGA (LogCool) & $123.73$ & $154.13$ & $166.39$ & $126.29$ & $\mathbf{205.50}$ & $\mathbf{41.04}$ & $115.28$ & $68.69$ & --- \\
+F-ICGA (Rec15) & $123.73$ & $154.35$ & $167.04$ & $126.29$ & $205.10$ & $40.83$ & $\mathbf{116.25}$ & $68.66$ & --- \\
+\textbf{GPSO-M (Step)} & $123.73$ & $153.76$ & $165.77$ & $126.29$ & $202.40$ & $40.67$ & $115.33$ & $68.01$ & --- \\
+\textbf{GPSO-M (Rec15)} & $123.73$ & $154.25$ & $165.50$ & $126.29$ & $201.87$ & $40.50$ & $115.68$ & $69.64$ & --- \\
+\textbf{GPSO-M (LogCool)} & $123.73$ & $154.44$ & $165.57$ & $\mathbf{126.46}$ & $201.81$ & $40.51$ & $115.82$ & $\mathbf{69.96}$ & --- \\
+\midrule
+\multicolumn{10}{l}{\textit{Mean Per-Topology Gain vs.\ Default F-ICGA (\%)}} \\
+P-ICGA (default $1/D$) & $-4.16$ & $-0.74$ & $-2.80$ & $-7.15$ & $-11.79$ & $-17.71$ & $-19.93$ & $-38.34$ & $-13.51\%$ ($0/90$, $51/782/67$, $1.17\times 10^{-15}$) \\
+GPSO (canonical, $0.05$) & $+0.25$ & $+0.29$ & $+1.47$ & $-2.11$ & $-5.03$ & $-6.98$ & $-9.23$ & $-13.96$ & $-4.75\%$ ($20/90$, $188/587/125$, $2.18\times 10^{-10}$) \\
+GPSO-E (elitist, $0.05$) & $+0.00$ & $+0.00$ & $-0.24$ & $-0.40$ & $-0.72$ & $-0.51$ & $+0.58$ & $+2.88$ & $+0.22\%$ ($38/90$, $423/312/165$, $1.47\times 10^{-1}$) \\
+F-ICGA (LogCool) & $+0.00$ & $+0.00$ & $+0.00$ & $+0.21$ & $\mathbf{+2.29}$ & $\mathbf{+5.33}$ & $+14.41$ & $+29.28$ & $+6.87\%$ ($57/90$, $561/101/238$, $4.66\times 10^{-11}$) \\
+F-ICGA (Rec15) & $+0.00$ & $+0.01$ & $+0.00$ & $\mathbf{+0.22}$ & $+1.69$ & $+5.21$ & $\mathbf{+15.56}$ & $+29.46$ & $\mathbf{+6.95\%}$ ($59/90$, $545/95/260$, $2.33\times 10^{-11}$) \\
+\textbf{GPSO-M (Step)} & $+0.00$ & $+0.00$ & $-0.24$ & $+0.03$ & $+1.17$ & $+3.81$ & $+14.25$ & $+27.95$ & $+6.27\%$ ($55/90$, $559/175/166$, $1.31\times 10^{-9}$) \\
+\textbf{GPSO-M (Rec15)} & $+0.00$ & $+0.01$ & $-0.31$ & $+0.05$ & $+0.96$ & $+4.00$ & $+15.30$ & $+31.47$ & $+6.87\%$ ($53/90$, $549/188/163$, $2.88\times 10^{-9}$) \\
+\textbf{GPSO-M (LogCool)} & $+0.00$ & $\mathbf{+0.03}$ & $-0.51$ & $+0.19$ & $+0.53$ & $+4.15$ & $+15.43$ & $\mathbf{+31.78}$ & $+6.89\%$ ($54/90$, $556/179/165$, $6.90\times 10^{-9}$) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_main_comparison.pdf}
+\caption{Performance across the unified $90$-topology benchmark ($Q = 50$, $G = 400$, $10$ seeds/topology). (a)--(e)~Median throughput convergence trajectories on five representative scales from $D = 30$ to $D = 3{,}570$; GPSO-M (Step) jumps sharply after switching from $0.05$ to $1/D$ at $g = 200$, while LogCool and Rec15 accelerate smoothly from early generations. (f)~Final mean topology-level gain versus default F-ICGA across all eight tiers ($D = 20 \to 3{,}570$), reaching $+27.95\%$ for GPSO-M (Step) and $+31.78\%$ for GPSO-M (LogCool) at $D = 3{,}570$.}
+\Description{Six-panel GECCO figure: panels (a) through (e) show median geometric-mean throughput convergence curves over 400 generations on five scales from D=30 to D=3,570 including GPSO-M (Step), GPSO-M (Rec15), and GPSO-M (LogCool); panel (f) shows final mean percentage gains versus default F-ICGA across all eight tiers.}
+\label{fig:main}
+\end{figure*}
+
+Across the full eight-tier ladder, a clear dimensional progression emerges.
+At the smallest scales ($D \in \{20, 25, 30\}$, matching Section~6 of~\cite{chien2024gecco}), $\mu_{\mathrm{lo}} = 1/D$ is already close to $\mu_0 = 0.05$ (and coincides identically at $D = 20$); consequently, GPSO-M (Step), GPSO-M (LogCool), GPSO-M (Rec15), and F-ICGA all achieve virtual parity around $123.7$, $154.3$, and $166$~Mbps (while P-ICGA already trails by $-0.74\%$ to $-4.16\%$).
+As problem dimension increases beyond $D = 110$, fixed-rate algorithms stall: canonical GPSO falls steadily behind default F-ICGA ($-13.96\%$ at $D = 3{,}570$; $-4.75\%$ overall), and GPSO-E only restores rough parity ($+0.22\%$ overall, $p = 0.147$).
+By contrast, cooling the mutation rate from $0.05$ toward $1/D$ delivers dramatic, dimension-amplified gains across all three GPSO-M schedules: even the simple two-phase switch \textbf{GPSO-M (Step)} lifts throughput over default F-ICGA by $+6.27\%$ overall ($55/90$ topologies, $559/175/166$ pairs, $p = 1.31 \times 10^{-9}$) and by $+27.95\%$ at $D = 3{,}570$ ($68.01$ vs.\ $53.12$~Mbps).
+Replacing the abrupt midpoint switch with smooth geometric cooling in \textbf{GPSO-M (LogCool)} further increases the gain to $\mathbf{+6.89\%}$ across all $90$ topologies ($54/90$ topologies, $556/179/165$ pairs, $p = 6.90 \times 10^{-9}$), scaling from $+0.19\%$ ($D = 110$) and $+4.15\%$ ($D = 330$) to $+15.43\%$ ($D = 744$) and $\mathbf{+31.78\%}$ ($D = 3{,}570$), while outperforming P-ICGA by $+28.77\%$ overall ($85/90$ topologies, $p = 1.18 \times 10^{-15}$) and $+116.15\%$ at $D = 3{,}570$.
+Without requiring the generation budget $G$ in advance, \textbf{GPSO-M (Rec15)} tracks LogCool closely ($+6.87\%$ overall, $+31.47\%$ at $D = 3{,}570$).
+
+Figures~\ref{fig:main}(a)--(e) illustrate why continuous cooling outperforms the abrupt Step switch: while GPSO-M (Step) tracks fixed-rate GPSO-E during $g < 200$ and surges immediately once $\mu$ drops to $1/D$ at $g = 200$, both LogCool and Rec15 eliminate that first-half plateau, surpass default F-ICGA's final $g = 400$ throughput before generation $100$ at $D = 744$ and $D = 3{,}570$, and maintain a clear margin over F-ICGA (LogCool) at $D = 3{,}570$ throughout the run.
+Moreover, $100\%$ ($120/120$ runs) of GPSO-M (LogCool), GPSO-M (Rec15), and F-ICGA (LogCool) runs continue to strictly improve during the final $50$ generations ($g \in (350, 400]$) on both $24{\times}30$ and $70{\times}50$ (compared with $71.7\%$--$75.0\%$ for default F-ICGA), showing that the $G = 400$ horizon is right-censored at high dimension and that larger budgets would widen the separation further.
+
+% -----------------------------------------------------------------------------
+\subsection{Component Ablation and Hamming Step Verification}
+\label{sec:ablations}
+\label{sec:diag}
+
+Table~\ref{tab:ablations} decomposes every architectural ingredient of GPSO-M across all $90$ topologies ($900$ paired runs per contrast), complemented by the contrast distributions in Figure~\ref{fig:ablation}(a).
+Three successive layers account for the performance of GPSO-M:
+\begin{enumerate}
+  \item \textbf{Memory and social guidance in canonical GPSO:} Removing personal-best memory collapses throughput by $-26.09\%$ ($89/90$ topologies, $p = 2.55 \times 10^{-16}$), while removing the social ring ($+5.05\%$) and replacing fitness-based guides with random ring neighbors ($+2.44\%$) also degrade performance consistently.
+  \item \textbf{Top-$Q$ elitism and peer mating (GPSO $\to$ GPSO-E):} Adding top-$Q$ survivor selection alone raises throughput by $+5.44\%$ ($59/90$ topologies, $p = 5.74 \times 10^{-10}$), and diversified peer mating adds $+0.77\%$ ($p = 1.02 \times 10^{-3}$); combining both in GPSO-E yields $+5.57\%$ over canonical GPSO ($562/210/128$ pairs), bringing fixed-rate GPSO to parity with F-ICGA.
+  \item \textbf{Dimension-scaled mutation cooling (GPSO-E $\to$ GPSO-M):} Lowering $\mu$ from fixed $0.05$ to static $1/D$ adds $+4.85\%$ overall ($p = 7.54 \times 10^{-7}$), but sacrifices early exploration; two-phase Step decay improves on GPSO-E by $+5.86\%$ ($60/90$ topologies, $p = 1.63 \times 10^{-11}$). Replacing the abrupt switch with smooth geometric cooling (\textbf{LogCool}) or survival-based adaptation (\textbf{Rec15}) raises the total cooling gain to $\mathbf{+6.57\%}$ and $+6.39\%$ over GPSO-E, significantly outperforming both static $1/D$ ($+1.57\%$ for LogCool, $p = 9.25 \times 10^{-10}$) and two-phase Step ($+0.55\%$, $p = 3.02 \times 10^{-4}$ for LogCool; $+0.41\%$, $p = 6.47 \times 10^{-3}$ for Rec15).
+\end{enumerate}
+
+\begin{table*}[tp]
+\centering
+\caption{Controlled component ablations across all \textbf{$90$ topologies} ($10$ seeds/topology $= 900$ paired runs). Mean and median report topology-level percentage gains~\eqref{eq:pct_conv},~\eqref{eq:inst_delta}; Wilcoxon $p$-values are two-sided over the $90$ topology-level gains.}
+\label{tab:ablations}
+\scriptsize
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Layer} & \textbf{Contrast ($\mathcal{M}_1 - \mathcal{M}_2$)} & \textbf{Mean (\%)} & \textbf{Med.\ (\%)} & \textbf{Cases $>0$} & \textbf{W/L/T ($900$)} & \textbf{Wilcoxon $p$} \\
+\midrule
+\multirow{3}{*}{GPSO core}
+ & GPSO $-$ no memory & $+26.09$ & $+30.87$ & $89/90$ & $868/3/29$ & $2.55\times 10^{-16}$ \\
+ & GPSO $-$ no social ring & $+5.05$ & $+5.47$ & $61/90$ & $606/87/207$ & $2.99\times 10^{-12}$ \\
+ & GPSO $-$ random guide & $+2.44$ & $+2.38$ & $60/90$ & $562/123/215$ & $4.82\times 10^{-12}$ \\
+\midrule
+\multirow{3}{*}{Selection \& mating}
+ & Elitism only $-$ GPSO & $+5.44$ & $+4.61$ & $59/90$ & $575/204/121$ & $5.74\times 10^{-10}$ \\
+ & Peer mating only $-$ GPSO & $+0.77$ & $+0.25$ & $46/90$ & $434/289/177$ & $1.02\times 10^{-3}$ \\
+ & GPSO-E (both) $-$ GPSO & $+5.57$ & $+3.56$ & $59/90$ & $562/210/128$ & $5.76\times 10^{-10}$ \\
+\midrule
+\multirow{6}{*}{Mutation cooling}
+ & GPSO-M ($1/D$) $-$ GPSO-E ($0.05$) & $+4.85$ & $+0.02$ & $46/90$ & $478/190/232$ & $7.54\times 10^{-7}$ \\
+ & GPSO-M (Step) $-$ GPSO-E ($0.05$) & $+5.86$ & $+1.46$ & $60/90$ & $588/18/294$ & $1.63\times 10^{-11}$ \\
+ & \textbf{GPSO-M (LogCool) $-$ GPSO-E ($0.05$)} & $\mathbf{+6.57}$ & $\mathbf{+1.56}$ & $57/90$ & $539/99/262$ & $5.15\times 10^{-11}$ \\
+ & GPSO-M (Rec15) $-$ GPSO-E ($0.05$) & $+6.39$ & $+1.46$ & $58/90$ & $551/86/263$ & $3.64\times 10^{-11}$ \\
+ & \textbf{GPSO-M (LogCool) $-$ GPSO-M (Step)} & $\mathbf{+0.55}$ & $0.00$ & $\mathbf{36/90}$ & $\mathbf{366/239/295}$ & $\mathbf{3.02\times 10^{-4}}$ \\
+ & GPSO-M (Rec15) $-$ GPSO-M (Step) & $+0.41$ & $0.00$ & $35/90$ & $350/235/315$ & $6.47\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_ablation_hamming.pdf}
+\caption{(a)~Distribution of topology-level percentage gains across all $90$ topologies for the main ablation contrasts; diamonds mark $90$-topology means. (b)~Realized late-phase Hamming geometry ($g \in [200, 399]$, $3$ seeds) at $K = 70, N = 50$ ($D = 3{,}570$), directly confirming Proposition~\ref{prop:distance}: fixed $\mu = 0.05$ injects $178.4$ disruptive flips onto $h = 888.8$ bits, static $1/D$ collapses diversity prematurely ($h = 21.5$), whereas LogCool and Rec15 taper mutation smoothly ($4.8$--$11.0$ flips on average) while preserving rich recombination diversity.}
+\Description{Two-panel GECCO figure: panel (a) shows boxplots of six core ablation contrasts over 90 topologies; panel (b) shows grouped bars of realized late-phase Hamming distances at D=3,570 for 0.05, 1/D, Step, LogCool, and Rec15.}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{table}[tb]
+\centering
+\caption{Realized Hamming geometry ($3$-seed means) on $10{\times}10$-1 ($D = 110$) and $70{\times}50$-1 ($D = 3{,}570$) in the late generation block ($g \in [200, 399]$). Observed net steps match Proposition~\ref{prop:distance} closely across all five schedules.}
+\label{tab:diagnostics}
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Case ($D$)} & \textbf{Schedule} & Mean $\mu$ & \textbf{Flips} & \textbf{Inh.\ $h$} & \textbf{Step $d_{\mathrm{H}}(\mathbf{x},\mathbf{z})$} & \textbf{Clone} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{$10\times 10$-1\\($D=110$)}}
+ & $0.05$ (GPSO-E) & $0.0500$ & $5.5$ & $9.5$ & $14.0$ & $0.000$ \\
+ & $1/D$ (static) & $0.0091$ & $1.0$ & $0.0$ & $1.0$ & $0.365$ \\
+ & Step & $0.0091$ & $1.0$ & $1.0$ & $2.0$ & $0.293$ \\
+ & \textbf{LogCool} & $\mathbf{0.0143}$ & $\mathbf{1.6}$ & $\mathbf{0.6}$ & $\mathbf{2.1}$ & $\mathbf{0.190}$ \\
+ & Rec15 & $0.0091$ & $1.0$ & $0.0$ & $1.0$ & $0.365$ \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{$70\times 50$-1\\($D=3{,}570$)}}
+ & $0.05$ (GPSO-E) & $0.0500$ & $178.4$ & $888.8$ & $978.3$ & $0.000$ \\
+ & $1/D$ (static) & $0.0003$ & $1.0$ & $21.5$ & $22.5$ & $0.000$ \\
+ & Step & $0.0003$ & $1.0$ & $175.5$ & $176.4$ & $0.000$ \\
+ & \textbf{LogCool} & $\mathbf{0.0013}$ & $\mathbf{4.8}$ & $\mathbf{154.3}$ & $\mathbf{158.5}$ & $\mathbf{0.000}$ \\
+ & Rec15 & $0.0031$ & $11.0$ & $232.0$ & $241.4$ & $0.000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To verify Propositions~\ref{prop:distance} and~\ref{prop:onebit} directly on realized trajectories without perturbing the RNG stream, Table~\ref{tab:diagnostics} and Figure~\ref{fig:ablation}(b) report late-phase ($g \in [200, 399]$, $3$ seeds) inherited distance $h = d_{\mathrm{H}}(\mathbf{x}, \mathbf{y})$, mutation flips $d_{\mathrm{H}}(\mathbf{y}, \mathbf{z})$, net step length $d_{\mathrm{H}}(\mathbf{x}, \mathbf{z})$, and exact parent-clone fraction on $10{\times}10$-1 ($D = 110$) and $70{\times}50$-1 ($D = 3{,}570$).
+The observed net steps match~\eqref{eq:exp_dist} almost identically: at $D = 3{,}570$, fixed $\mu = 0.05$ gives $h = 888.8$ and predicted step $888.8 + 0.05(3{,}570 - 2 \times 888.8) = 978.4$~bits (observed $978.3$); LogCool yields mean $\mu = 0.0013$ (tapering smoothly to $1/D$ at $g = 399$) with $h = 154.3$ and predicted step $158.5$~bits (observed $158.5$); and Rec15 maintains mean $\mu = 0.0031$ with $h = 232.0$ and predicted step $241.6$~bits (observed $241.4$).
+In contrast, static $1/D$ collapses inherited diversity early ($h = 21.5$ at $D = 3{,}570$ and $36.5\%$ exact clones at $D = 110$), whereas LogCool maintains healthy recombination diversity at high $D$ while cutting clones at $D = 110$ to $19.0\%$.
+
+% -----------------------------------------------------------------------------
+\subsection{Cross-Algorithm Generalization of Mutation Cooling}
+\label{sec:cross_algo}
+
+To test whether dimension-scaled mutation cooling transfers beyond Hamming GPSO, we applied the exact same four cooling schedules (\textbf{Step}, \textbf{Cosine}, \textbf{LogCool}, and \textbf{Rec15}) to all three algorithm families (\textbf{GPSO-M}, \textbf{F-ICGA}, and \textbf{P-ICGA}) across all $90$ topologies ($900$ paired runs per configuration).
+Table~\ref{tab:cross_algo} reports within-algorithm contrasts against both each algorithm's native default and Step decay, while Figure~\ref{fig:cross_algo} compares the four mutation-rate cooling trajectories at $D = 3{,}570$ alongside their symmetric gains across all three algorithm families.
+
+\begin{table*}[tp]
+\centering
+\caption{Cross-algorithm evaluation of the four cooling schedules across all \textbf{$90$ topologies} ($900$ paired runs/config, $Q = 50$, $G = 400$). Within each algorithm, \textbf{vs.\ Def.} reports mean topology-level gain over its native baseline ($0.05$ for GPSO-M/F-ICGA; $1/D$ for P-ICGA); \textbf{vs.\ Step} reports mean gain, winning topologies (out of $90$), paired W/L/T (out of $900$), two-sided Wilcoxon $p$, and mean gain on the five medium-to-large tiers (all schedules tie within $\pm 0.01\%$ on the three small tiers $D \le 30$).}
+\label{tab:cross_algo}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+\textbf{Algorithm} & \textbf{Schedule} & \textbf{vs.\ Def.\ (\%)} & \textbf{vs.\ Step (\%)} & \textbf{Cases $>0$} & \textbf{W/L/T ($900$)} & \textbf{Wilcoxon $p$} & $10{\times}10$ & $10{\times}30$ & $30{\times}10$ & $24{\times}30$ & $70{\times}50$ \\
+\midrule
+\multirow{4}{*}{GPSO-M}
+ & Step & $+5.86$ & $0.00$ & --- & --- & --- & $0.00$ & $0.00$ & $0.00$ & $0.00$ & $0.00$ \\
+ & Cosine & $+6.23$ & $+0.23$ & $30/90$ & $301/256/343$ & $4.51\times 10^{-3}$ & $+0.04$ & $\mathbf{+0.29}$ & $\mathbf{+0.44}$ & $-0.39$ & $+1.36$ \\
+ & \textbf{LogCool} & $\mathbf{+6.57}$ & $\mathbf{+0.55}$ & $\mathbf{36/90}$ & $\mathbf{366/239/295}$ & $\mathbf{3.02\times 10^{-4}}$ & $\mathbf{+0.23}$ & $+0.04$ & $-0.06$ & $\mathbf{+0.95}$ & $\mathbf{+2.95}$ \\
+ & Rec15 & $+6.39$ & $+0.41$ & $35/90$ & $350/235/315$ & $6.47\times 10^{-3}$ & $+0.02$ & $-0.24$ & $-0.10$ & $+0.65$ & $+2.74$ \\
+\midrule
+\multirow{4}{*}{F-ICGA}
+ & Step & $+6.26$ & $0.00$ & --- & --- & --- & $0.00$ & $0.00$ & $0.00$ & $0.00$ & $0.00$ \\
+ & Cosine & $+6.73$ & $+0.38$ & $\mathbf{39/90}$ & $347/244/309$ & $\mathbf{1.02\times 10^{-3}}$ & $\mathbf{+0.02}$ & $\mathbf{+0.26}$ & $\mathbf{+0.61}$ & $+0.14$ & $+1.86$ \\
+ & \textbf{LogCool} & $+6.87$ & $\mathbf{+0.65}$ & $31/90$ & $\mathbf{375/259/266}$ & $1.31\times 10^{-2}$ & $-0.15$ & $-0.29$ & $-0.13$ & $+1.02$ & $\mathbf{+4.44}$ \\
+ & Rec15 & $\mathbf{+6.95}$ & $+0.54$ & $32/90$ & $359/251/290$ & $6.83\times 10^{-2}$ & $-0.04$ & $-0.91$ & $-0.32$ & $\mathbf{+1.03}$ & $+4.29$ \\
+\midrule
+\multirow{4}{*}{P-ICGA}
+ & Step & $+13.51$ & $0.00$ & --- & --- & --- & $0.00$ & $0.00$ & $0.00$ & $0.00$ & $0.00$ \\
+ & Cosine & $+16.31$ & $+1.85$ & $50/90$ & $446/168/286$ & $9.35\times 10^{-9}$ & $+0.09$ & $+0.78$ & $+1.37$ & $+2.96$ & $+8.66$ \\
+ & LogCool & $+12.47$ & $-0.53$ & $17/90$ & $272/358/270$ & $2.33\times 10^{-4}$ & $+0.15$ & $-0.80$ & $-0.39$ & $-1.22$ & $-1.71$ \\
+ & \textbf{Rec15} & $\mathbf{+18.00}$ & $\mathbf{+3.03}$ & $\mathbf{60/90}$ & $\mathbf{566/62/272}$ & $\mathbf{1.63\times 10^{-11}}$ & $\mathbf{+0.21}$ & $\mathbf{+1.59}$ & $\mathbf{+3.15}$ & $\mathbf{+6.19}$ & $\mathbf{+11.59}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_cross_algorithm.pdf}
+\caption{Cross-algorithm mutation schedule dynamics and gains across all $90$ topologies ($Q = 50$, $G = 400$). (a)~Mutation-rate trajectories $\mu(g)$ (left axis, log scale) and expected bit flips $D\mu(g)$ (right axis) at $D = 3{,}570$: Step stays flat at $\mu_0 = 0.05$ ($178.5$~flips) until $g = 200$, Cosine remains elevated through mid-search ($89.4$~flips at $g = 200$), LogCool cools smoothly to $\mu^\star = 1/D$ ($1$~flip), and budget-independent Rec15 ($3$-seed mean on $70{\times}50$-1) tracks LogCool automatically from survival feedback without knowing $G$. (b)~Symmetric mean topology-level gain (\%) of Cosine, LogCool, and Rec15 over Step across all $90$ topologies for all three algorithm families.}
+\Description{Two-panel GECCO figure: panel (a) plots log-scale mutation-rate trajectories mu(g) and expected bit flips D*mu(g) over 400 generations at D=3,570 for Step, Cosine, LogCool, and empirical adaptive Rec15 on GPSO-M; panel (b) shows symmetric grouped bars of mean gain over Step across all 90 topologies for GPSO-M, F-ICGA, and P-ICGA.}
+\label{fig:cross_algo}
+\end{figure*}
+
+Two key cross-algorithm insights emerge.
+First, dimension-scaled cooling is broadly effective across evolutionary operators: relative to native defaults, cooling lifts GPSO-M by up to $+6.57\%$ ($+27.60\%$ at $D = 3{,}570$), F-ICGA by up to $+6.95\%$ ($+29.46\%$ at $D = 3{,}570$), and P-ICGA by up to $+18.00\%$ ($+74.52\%$ at $D = 3{,}570$, all $p \le 5.15 \times 10^{-11}$).
+Within both binary algorithms, LogCool and Rec15 dominate at large $D$ ($+2.95\%$ and $+2.74\%$ over Step for GPSO-M; $+4.44\%$ and $+4.29\%$ for F-ICGA at $D = 3{,}570$), because continuous log-scale cooling enters the low-disruption regime ($D\mu \lesssim 20$~flips) well before $g = 200$---unlike Step and Cosine, which still flip $178.5$ and $89.4$~bits at midpoint (Figure~\ref{fig:cross_algo}(a)), causing Step's first-half plateau seen in Figure~\ref{fig:main}(e).
+By contrast, P-ICGA perturbs continuous vectors in $[0, 1]^D$ before $0.5$-threshold binarization, so a bit flips only when polynomial mutation crosses $0.5$: its effective bit-flip rate is much lower than $p_m$, making fast exponential cooling (LogCool) cool prematurely ($-0.53\%$ vs.\ Step).
+Because \textbf{Rec15} tracks offspring survival directly without knowing $G$ (Figure~\ref{fig:cross_algo}(a)), it is the sole schedule that improves all three algorithm families simultaneously (Figure~\ref{fig:cross_algo}(b))---boosting P-ICGA by $+3.03\%$ over Step ($60/90$ topologies, $p = 1.63 \times 10^{-11}$; $0$ losses on medium-to-large topologies), though P-ICGA (Rec15) still trails GPSO-M (LogCool) by $-6.30\%$ overall ($-18.81\%$ at $D = 3{,}570$, $0/90$ topologies).
+
+Second, matched-schedule head-to-head comparisons clarify where Hamming GPSO-M retains its structural advantage over F-ICGA.
+Once F-ICGA is also equipped with LogCool or Rec15, the aggregate $90$-topology difference narrows to statistical parity: GPSO-M (LogCool) vs.\ F-ICGA (LogCool) is $+0.01\%$ ($34/90$ topologies, $382/333/185$ pairs, $p = 0.360$), and vs.\ F-ICGA (Rec15) is $-0.10\%$ ($27/90$, $352/357/191$, $p = 0.430$).
+However, a clear dimensional separation persists (Table~\ref{tab:main}): F-ICGA holds a modest edge on medium tiers ($D = 310, 330$), whereas \textbf{GPSO-M (LogCool) leads decisively at the largest scale $D = 3{,}570$} ($+1.87\%$ over F-ICGA (LogCool) and $+1.55\%$ over F-ICGA (Rec15)), confirming that Hamming-space swarm recombination scales more effectively than crossover-based GA at high dimension once mutation is properly cooled.
+
+% -----------------------------------------------------------------------------
+\subsection{Runtime Analysis}
+\label{sec:timing}
+
+Table~\ref{tab:timing} and Figure~\ref{fig:timing} report strictly single-process, single-BLAS-thread interleaved serial wall-clock runtimes across all $90$ topologies ($900$ runs per algorithm).
+
+\begin{table}[!htb]
+\centering
+\caption{Single-thread interleaved serial wall-clock runtime across all \textbf{$90$ topologies} ($900$ runs/algorithm, $Q = 50$, $G = 400$). Total time sums all $900$ runs; per-tier columns show median seconds/run.}
+\label{tab:timing}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Algorithm} & \textbf{Total (s)} & \textbf{vs.\ F} & $5{\times}5$ & $10{\times}10$ & $24{\times}30$ & $70{\times}50$ \\
+\midrule
+F-ICGA (default) & $198.0$ & $1.00\times$ & $0.073$ & $0.089$ & $0.183$ & $0.914$ \\
+F-ICGA (LogCool) & $199.4$ & $1.01\times$ & $0.074$ & $0.089$ & $0.185$ & $0.915$ \\
+P-ICGA (default) & $940.5$ & $4.75\times$ & $0.081$ & $0.157$ & $0.737$ & $5.869$ \\
+GPSO-E ($0.05$) & $231.5$ & $1.17\times$ & $0.056$ & $0.075$ & $0.199$ & $1.217$ \\
+\textbf{GPSO-M (Step)} & $231.9$ & $1.17\times$ & $0.055$ & $0.074$ & $0.200$ & $1.219$ \\
+\textbf{GPSO-M (LogCool)} & $\mathbf{232.7}$ & $\mathbf{1.17\times}$ & $\mathbf{0.057}$ & $\mathbf{0.075}$ & $\mathbf{0.202}$ & $\mathbf{1.220}$ \\
+\textbf{GPSO-M (Rec15)} & $238.6$ & $1.21\times$ & $0.061$ & $0.081$ & $0.210$ & $1.234$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_runtime_tradeoff.pdf}
+\caption{Single-thread serial runtime across all $90$ topologies ($900$ runs/algorithm, $Q = 50$, $G = 400$). (a)~Median runtime ratio relative to default F-ICGA across all eight tiers ($D = 20 \to 3{,}570$); GPSO-M (Step) and GPSO-M (LogCool) are $16\%$--$27\%$ faster than F-ICGA at small $D$ ($D \le 110$) and $1.33\times$--$1.34\times$ at $D = 3{,}570$ (P-ICGA reaches $6.42\times$ at $D = 3{,}570$ and is omitted for scale). (b)~Runtime--throughput tradeoff at $D = 3{,}570$ ($120$ runs/point), placing GPSO-M (LogCool) and GPSO-M (Rec15) at the top of the Pareto frontier above GPSO-M (Step) and F-ICGA (LogCool).}
+\Description{Two-panel single-column GECCO figure stacked vertically: panel (a) shows median serial runtime ratio relative to default F-ICGA across all eight tiers; panel (b) shows median serial runtime per run versus median throughput at D=3,570.}
+\label{fig:timing}
+\end{figure}
+
+Over all $900$ runs, GPSO-M (Step) and GPSO-M (LogCool) require $231.9$~s and $232.7$~s versus $198.0$~s for default F-ICGA ($1.17\times$ total), while computing the scalar schedule $\mu(g)$ itself adds virtually zero cost ($199.4$ vs.\ $198.0$~s on F-ICGA; $231.9$--$232.7$ vs.\ $231.5$~s on GPSO-M vs.\ GPSO-E, and $238.6$~s or $1.21\times$ for Rec15).
+As Figure~\ref{fig:timing}(a) shows, GPSO-M (Step) and GPSO-M (LogCool) run $16\%$--$27\%$ \emph{faster} than F-ICGA on small tiers ($D \le 110$, avoiding adaptive crossover dispatch), match F-ICGA near $D = 310\text{--}330$ ($0.96\times$--$0.98\times$), and reach $1.33\times$--$1.34\times$ at $D = 3{,}570$ ($1.219$--$1.220$ vs.\ $0.914$~s/run) because per-bit GPSO draws two $(Q, D)$ uniform random arrays per generation---an overhead that geometric skip-sampling for sparse $1/D$ bit flips could readily reduce.
+Meanwhile, continuous SBX and polynomial mutation make P-ICGA $4.75\times$ slower overall ($5.869$~s/run at $D = 3{,}570$, $6.42\times$ slower than F-ICGA).
+Figure~\ref{fig:timing}(b) summarizes the resulting runtime--throughput tradeoff at $D = 3{,}570$: GPSO-M (LogCool) achieves the highest median throughput ($69.96$~Mbps, $+31.78\%$ over default F-ICGA and $+1.87\%$ over F-ICGA (LogCool)) at $1.22$~s per run, with GPSO-M (Rec15) ($69.64$~Mbps, $1.23$~s) and GPSO-M (Step) ($68.01$~Mbps, $1.22$~s) just below it at virtually identical runtime.
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  SECTION 6: LIMITATIONS AND CONCLUSION   
+% #############################################################################
+% #############################################################################
+\section{Limitations and Conclusion}
+\label{sec:threats}
+
+\subsection{Limitations and Threats to Validity}
+Three methodological boundaries should be kept in mind when interpreting our results:
+\begin{enumerate}
+  \item \textbf{Generation Budget ($G = 400$):} Although our evaluation spans $90$ topologies ($8$ tiers) and removes explicit budget dependence via self-adjusting Rec15, all runs are capped at $G = 400$ generations. Because $100\%$ of cooled GPSO-M and F-ICGA runs are still actively improving during $g \in (350, 400]$ at $D = 744$ and $D = 3{,}570$, examining longer horizons (e.g., $G = 1{,}600$) remains an important next step.
+  \item \textbf{Channel Model and Power Allocation:} All experiments lock the terrestrial gating convention of Remark~\ref{rem:gating}, fixed transmit power, and the physical channel parameters of~\cite{chien2023tcom} (Appendix~\ref{app:preset}). Extending GPSO-M to joint user-association and power-control formulations or multi-satellite constellations is left to future work.
+  \item \textbf{Pure Population Operators Without Local Search:} We intentionally excluded auxiliary local search to isolate population variation, selection, and mutation cooling under identical $Q = 50$, $G = 400$ budgets. Hybridizing GPSO-M with a shared local-search refinement pass against an identically hybridized F-ICGA is an orthogonal direction.
+\end{enumerate}
+
+\subsection{Conclusion}
+We systematically analyzed the variation, selection, and mutation-scaling dynamics of Hamming-space geometric particle swarm optimization for fair user association in space--ground cell-free massive MIMO ($D \in [20, 3{,}570]$).
+Adding top-$Q$ elitist survival selection and diversified peer mating (GPSO-E) eliminates canonical GPSO's early compounding loss ($+5.57\%$ over canonical GPSO), restoring parity with F-ICGA.
+Pairing elitist Hamming recombination with parameter-free dimension-scaled mutation cooling from $\mu_0 = 0.05$ toward the single-bit local-refinement optimum $\mu^\star = 1/D$ (Proposition~\ref{prop:onebit}) via two-phase midpoint decay (\textbf{Step}), smooth geometric cooling (\textbf{LogCool}), or budget-independent survival-based control (\textbf{Rec15}) resolves the high-dimensional disruption predicted by the conditional Hamming step law (Proposition~\ref{prop:distance}) and matches realized trajectory geometry closely.
+
+Evaluated uniformly across $90$ topologies ($8$ scales, $900$ runs per algorithm), all three GPSO-M schedules maintain parity with F-ICGA on small networks ($D \le 30$) while scaling strongly with dimension: \textbf{GPSO-M (Step)} improves geometric-mean per-user throughput by $+6.27\%$ overall ($+27.95\%$ at $D = 3{,}570$), \textbf{GPSO-M (LogCool)} reaches $+6.89\%$ overall ($p = 6.90 \times 10^{-9}$) and $+31.78\%$ at $D = 3{,}570$ over default F-ICGA ($+28.77\%$ overall and $+116.15\%$ at $D = 3{,}570$ over P-ICGA), and budget-independent \textbf{GPSO-M (Rec15)} closely tracks LogCool ($+6.87\%$ overall, $+31.47\%$ at $D = 3{,}570$), all at a modest $1.17\times$--$1.21\times$ total serial runtime.
+Applying the same cooling schedules across all three algorithm families confirms that dimension-scaled cooling generalizes broadly---lifting F-ICGA by up to $+6.95\%$ and P-ICGA by $+18.00\%$ via Rec15---while GPSO-M (LogCool) retains a decisive $+1.55\%$--$+1.87\%$ advantage over scheduled F-ICGA at $D = 3{,}570$.
+Future work will investigate longer generation budgets ($G = 1{,}600$), geometric skip-sampling for sparse $1/D$ bit flips to eliminate large-$D$ RNG overhead, and joint user association with power control.
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  REFERENCES
+% #############################################################################
+% #############################################################################
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+
+
+% -----------------------------------------------------------------------------
+% APPENDICES SETUP
+% -----------------------------------------------------------------------------
+\clearpage
+\appendix
+\makeatletter\@ACM@balancefalse\makeatother
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  APPENDIX A: COMPLETE PROOFS   
+% #############################################################################
+% #############################################################################
+\section{Complete Proofs}
+\label{app:proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:distance}]
+Partition the index set $\{1, \dots, D\}$ into the $h = d_{\mathrm{H}}(\mathbf{x}, \mathbf{y})$ mismatch positions $\mathcal{M} = \{d : x_d \ne y_d\}$ and the $D - h$ matching positions $\mathcal{C} = \{d : x_d = y_d\}$.
+Let $U = \sum_{d \in \mathcal{C}} \mathbf{1}[z_d \ne y_d]$ be the number of flips in $\mathcal{C}$ and $V = \sum_{d \in \mathcal{M}} \mathbf{1}[z_d \ne y_d]$ be the number of flips in $\mathcal{M}$.
+Flipping a bit in $\mathcal{C}$ creates a new mismatch with $\mathbf{x}$, whereas flipping a bit in $\mathcal{M}$ removes an existing mismatch with $\mathbf{x}$.
+Hence $d_{\mathrm{H}}(\mathbf{x}, \mathbf{z}) = h + U - V$.
+Because coordinate flips are mutually independent $\mathrm{Bernoulli}(\mu)$ trials and $\mathcal{C} \cap \mathcal{M} = \emptyset$, the random variables $U \sim \mathrm{Bin}(D - h, \mu)$ and $V \sim \mathrm{Bin}(h, \mu)$ are independent.
+Therefore,
+\begin{align*}
+  \mathbb{E}[d_{\mathrm{H}}(\mathbf{x}, \mathbf{z}) \mid \mathbf{x}, \mathbf{y}]
+  &= h + (D - h)\mu - h\mu = h + \mu(D - 2h), \\
+  \operatorname{Var}[d_{\mathrm{H}}(\mathbf{x}, \mathbf{z}) \mid \mathbf{x}, \mathbf{y}]
+  &= \operatorname{Var}(U) + \operatorname{Var}(V) \\
+  &= (D - h)\mu(1 - \mu) + h\mu(1 - \mu) = D\mu(1 - \mu).
+\end{align*}
+Note that if one additionally averages over the three-parent recombination step~\eqref{eq:hamming_recomb} conditioned on fixed parent vectors $(\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3)$ with weights $(w_1, w_2, w_3)$, linearity of expectation gives $\mathbb{E}[h \mid \mathbf{x}, \mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3] = \sum_{m=1}^{3} w_m\, d_{\mathrm{H}}(\mathbf{x}, \mathbf{u}_m)$, although coordinates are not unconditionally independent prior to drawing the shared peer index.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:onebit}]
+Each element $\mathbf{z} \in \mathcal{S}_1(\mathbf{y})$ differs from $\mathbf{y}$ at one unique coordinate and matches $\mathbf{y}$ on the remaining $D - 1$ coordinates, so $\Pr(\mathbf{Z} = \mathbf{z} \mid \mathbf{y}) = \mu(1 - \mu)^{D-1}$.
+Because the $s = |\mathcal{S}_1(\mathbf{y})|$ singleton events are mutually disjoint, $P_1(\mu) = s\,\mu(1 - \mu)^{D-1}$.
+Differentiating on $(0, 1)$ with respect to $\mu$ yields
+\begin{equation*}
+  P_1'(\mu) = s(1 - \mu)^{D-2}(1 - D\mu).
+\end{equation*}
+Since $s > 0$ and $(1 - \mu)^{D-2} > 0$ on $(0, 1)$, we have $P_1'(\mu) > 0$ for $\mu \in (0, 1/D)$, $P_1'(1/D) = 0$, and $P_1'(\mu) < 0$ for $\mu \in (1/D, 1)$.
+At the boundaries, $P_1(0) = P_1(1) = 0$ for $D \ge 2$.
+Thus $\mu^\star = 1/D$ is the unique global maximizer on $[0, 1]$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:monotone}]
+In generation $g \in \{0, \dots, G-1\}$, the candidate multiset entering top-$Q$ survival selection is
+\begin{equation*}
+  \mathcal{U} = \big\{F_{(1)}^{(g)}, \dots, F_{(Q)}^{(g)}\big\} \cup \big\{F(\mathbf{z}_0^{(g)}), \dots, F(\mathbf{z}_{Q-1}^{(g)})\big\}
+\end{equation*}
+of cardinality $2Q$.
+Fix any rank $r \in \{1, \dots, Q\}$.
+The current population alone already contributes $r$ elements of $\mathcal{U}$ with fitness at least $F_{(r)}^{(g)}$, namely $F_{(1)}^{(g)}, \dots, F_{(r)}^{(g)}$.
+Consequently, at least $r$ elements of $\mathcal{U}$ satisfy $u \ge F_{(r)}^{(g)}$, which implies that the $r$-th largest element of $\mathcal{U}$, namely $F_{(r)}^{(g+1)}$, satisfies $F_{(r)}^{(g+1)} \ge F_{(r)}^{(g)}$.
+Preferring current particles over offspring on exact fitness ties affects only survivor identity without altering the order-statistic inequality~\eqref{eq:rank_monotone}.
+\end{proof}
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  APPENDIX B: PHYSICAL CHANNEL PARAMETERS   
+% #############################################################################
+% #############################################################################
+\section{Physical Channel Parameters}
+\label{app:preset}
+
+Table~\ref{tab:preset} lists the physical channel parameters from~\cite{chien2023tcom} used to generate all $90$ physical network topologies across the eight scales.
+All compared algorithms evaluate the exact same pre-generated channel realizations.
+
+\begin{table}[H]
+\centering
+\caption{Physical channel parameters adopted from~\cite{chien2023tcom}, with provenance tags: [P]~stated in~\cite{chien2023tcom}, [U]~documented engineering assumption, [D]~derived.}
+\label{tab:preset}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lp{3.85cm}l@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Deployment area & Square, side $\sqrt{N / (2\,\text{APs}\cdot\text{km}^{-2})}$ & [P]/[U] \\
+LEO satellite position & $(300, 300, 400)$~km, $10{\times}10$ array ($M = 100$) & [P] \\
+Carrier / BW / $\tau_c$ & $20$~GHz / $100$~MHz / $10{,}000$ symbols & [P] \\
+Data \& pilot power & $20$~dBW (fixed, equal pilot and data) & [P]/[U] \\
+Thermal noise & $k_{\mathrm{B}} T B \cdot \mathrm{NF}$, $T = 290$~K, NF $7$~dB (AP) / $1.2$~dB (Sat) & [P] \\
+Antenna gains & $10$~dBi (AP, user); $26.9$~dBi (Sat, aperture radius $5.28$~cm) & [P]/[D] \\
+Terrestrial shadowing & Log-normal, $\sigma = 8$~dB & [P] \\
+Satellite shadowing & Log-normal, $\sigma = 4$~dB (3GPP TR 38.811 Ka LoS) & [U] \\
+Rician $K$-factor ($\kappa$) & $10$~dB & [U] \\
+Spatial correlation & Kronecker AR-1, $\mathbf{R}_V \otimes \mathbf{R}_H$, factor $0.5$, spacing $\lambda/2$ & [U] \\
+Antenna heights & AP $15$~m, user $1.5$~m & [U] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+% #############################################################################
+% #############################################################################
+% ##  APPENDIX C: PER-TOPOLOGY RESULTS ACROSS ALL 90 TOPOLOGIES
+% #############################################################################
+% #############################################################################
+\section{Per-Topology Results Across All 90 Topologies}
+\label{app:per_topo}
+
+For detailed per-instance inspection, Tables~\ref{tab:app_topos_1} and~\ref{tab:app_topos_2} report the median per-user geometric-mean throughput (Mbps) on each of the $90$ physical topologies summarized by tier in Table~\ref{tab:main}.
+
+\input{appendix_90_table}
+
+
+
+\end{document}

@@ -1,0 +1,219 @@
+{
+ "M": 5,
+ "K": 5,
+ "pool_size": 59,
+ "top3": [
+  32,
+  45,
+  18
+ ],
+ "top3_theta": [
+  [
+   0.654,
+   0.179,
+   3.0,
+   2.0,
+   1.0,
+   1.0
+  ],
+  [
+   0.576,
+   0.461,
+   3.0,
+   1.0,
+   3.0,
+   1.0
+  ],
+  [
+   0.921,
+   0.296,
+   1.0,
+   2.0,
+   1.0,
+   1.0
+  ]
+ ],
+ "top3_in_library": [
+  false,
+  false,
+  false
+ ],
+ "frace_pick": 32,
+ "frace_offline_calls": 1775900,
+ "full_offline_calls": 1775900,
+ "lib5_pick": 4,
+ "spearman_src_vs_tgt_lib5": 0.7,
+ "feasible": {
+  "fresh": 20,
+  "GA": 17,
+  "HGA": 17
+ },
+ "ref_mean": {
+  "fresh": 285.63601896301964,
+  "GA": 216.46152080971666,
+  "HGA": 237.74483530542284
+ },
+ "arms": {
+  "V0 guard": {
+   "calls": 8500,
+   "feasible": 20,
+   "mean": 280.63423470770067,
+   "vs_GA": {
+    "wins": 18,
+    "p": 8.20159912109375e-05,
+    "verdict": "win",
+    "mean_diff": 64.17271389798401
+   },
+   "vs_HGA": {
+    "wins": 18,
+    "p": 4.76837158203125e-05,
+    "verdict": "win",
+    "mean_diff": 42.889399402277874
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.03623390197753906,
+    "verdict": "loss",
+    "mean_diff": -5.001784255319
+   }
+  },
+  "V1 lib5-src": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 276.07319715488836,
+   "vs_GA": {
+    "wins": 17,
+    "p": 0.0019855499267578125,
+    "verdict": "win",
+    "mean_diff": 59.61167634517178
+   },
+   "vs_HGA": {
+    "wins": 15,
+    "p": 0.01531219482421875,
+    "verdict": "win",
+    "mean_diff": 38.32836184946566
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.01923370361328125,
+    "verdict": "loss",
+    "mean_diff": -9.562821808131217
+   }
+  },
+  "V2 pool-src": {
+   "calls": 6020,
+   "feasible": 18,
+   "mean": 244.6274639801612,
+   "vs_GA": {
+    "wins": 16,
+    "p": 0.009435653686523438,
+    "verdict": "win",
+    "mean_diff": 28.165943170444585
+   },
+   "vs_HGA": {
+    "wins": 14,
+    "p": 0.14290618896484375,
+    "verdict": "tie",
+    "mean_diff": 6.882628674738446
+   },
+   "vs_fresh": {
+    "wins": 2,
+    "p": 0.000133514404296875,
+    "verdict": "loss",
+    "mean_diff": -41.00855498285843
+   }
+  },
+  "V3 pool-frace": {
+   "calls": 6020,
+   "feasible": 18,
+   "mean": 244.6274639801612,
+   "vs_GA": {
+    "wins": 16,
+    "p": 0.009435653686523438,
+    "verdict": "win",
+    "mean_diff": 28.165943170444585
+   },
+   "vs_HGA": {
+    "wins": 14,
+    "p": 0.14290618896484375,
+    "verdict": "tie",
+    "mean_diff": 6.882628674738446
+   },
+   "vs_fresh": {
+    "wins": 2,
+    "p": 0.000133514404296875,
+    "verdict": "loss",
+    "mean_diff": -41.00855498285843
+   }
+  },
+  "V4 top2-150": {
+   "calls": 9040,
+   "feasible": 20,
+   "mean": 283.16270391231944,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 66.70118310260274
+   },
+   "vs_HGA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 45.417868606896604
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.04420843852469711,
+    "verdict": "loss",
+    "mean_diff": -2.4733150507002706
+   }
+  },
+  "V5 top3-60-150": {
+   "calls": 10260,
+   "feasible": 20,
+   "mean": 283.1851582694661,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 66.72363745974943
+   },
+   "vs_HGA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 45.44032296404329
+   },
+   "vs_fresh": {
+    "wins": 6,
+    "p": 0.24320097107575667,
+    "verdict": "tie",
+    "mean_diff": -2.4508606935535866
+   }
+  },
+  "V6 top3-guarded": {
+   "calls": 10260,
+   "feasible": 20,
+   "mean": 283.14271691953223,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 66.68119610981559
+   },
+   "vs_HGA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 45.39788161410945
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.02180173863525491,
+    "verdict": "loss",
+    "mean_diff": -2.4933020434874265
+   }
+  }
+ }
+}

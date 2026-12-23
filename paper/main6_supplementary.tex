@@ -1,0 +1,186 @@
+\documentclass[dvipsnames,format=sigconf,anonymous=true,review=true]{acmart}
+
+\setcopyright{none}
+\settopmatter{printacmref=false}
+
+\begin{document}
+
+\title[Supplementary Material: OPS-DE]{Supplementary Material: Differential
+       Evolution with Offline Parameter Selection for User Association and
+       Power Control in Satellite--Terrestrial Cell-Free Massive MIMO}
+
+\author{Anonymous}
+\affiliation{
+  \institution{Anonymous}
+  \city{Anonymous}
+  \country{Anonymous}
+}
+
+\maketitle
+
+%---------------------------------------------------------------------
+\section{Notation Used Below}
+
+For user $u$ with satellite switch $z_u$, AP switches $y_{au}$ and power
+$q_u = \eta_u q_{\max}$, the throughput is
+$\mathcal{R}_u = B(1 - \ell_p/\ell_c)\log_2(1 + \Gamma_u)$ with
+\begin{equation*}
+\Gamma_u = \frac{q_u S_u^{2}}{\sum_{u'} q_{u'} I_{uu'} + N_u},\quad
+S_u = z_u\alpha_u + W\sum_a y_{au}\kappa_{au},
+\end{equation*}
+\begin{equation*}
+I_{uu'} = z_u z_{u'}\beta_{uu'} + W\sum_a y_{au}y_{au'}\kappa_{au}\omega_{au'},\quad
+N_u = \nu_{\mathrm s} z_u\alpha_u + \nu_{\mathrm g} W\sum_a y_{au}\kappa_{au}.
+\end{equation*}
+The score is $J = \sum_u \mathcal{R}_u$ if $\mathcal{R}_u \ge r_{\min}$ for
+all $u$, and $J = -\sum_u \max(0, r_{\min} - \mathcal{R}_u)$ otherwise. The
+AP load is $L_a = \sum_{u'} q_{u'} y_{au'} \omega_{au'}$. Throughout,
+$r_{\min} > 0$ and $\nu_{\mathrm s}, \nu_{\mathrm g} > 0$.
+
+%---------------------------------------------------------------------
+\section{Complete Statements and Proofs}
+
+\begin{proof}[Proof of Proposition 3.1 (Score)]
+\emph{(a)} If a decision is feasible, $\mathcal{R}_u \ge r_{\min}$ for all
+$u$, so $J = \sum_u \mathcal{R}_u \ge U r_{\min} > 0$. If it is infeasible,
+some user has $\mathcal{R}_u < r_{\min}$. The total shortfall is then
+positive and $J < 0$.
+\emph{(b)} Let $d^\star$ be optimal for the constrained problem. For a
+feasible decision $d$,
+$J(d) = \sum_u \mathcal{R}_u(d) \le \sum_u \mathcal{R}_u(d^\star) = J(d^\star)$.
+For an infeasible $d$, $J(d) < 0 < J(d^\star)$ by (a). So $d^\star$
+maximizes $J$. Conversely, if $d$ maximizes $J$, then
+$J(d) \ge J(d^\star) > 0$, so $d$ is feasible by (a). Then
+$\sum_u \mathcal{R}_u(d) = J(d) \ge J(d^\star) = \sum_u \mathcal{R}_u(d^\star)$,
+so $d$ is optimal.
+\emph{(c)} If every decision is infeasible, $J$ is minus the total shortfall
+for every decision.
+\end{proof}
+
+\begin{proof}[Proof of Lemma 3.2 (score in $O(UA + U^2)$)]
+By the definition of $I_{uu'}$,
+$\sum_{u'} q_{u'} I_{uu'} = z_u\sum_{u'} q_{u'} z_{u'}\beta_{uu'}
+ + W\sum_{u'}\sum_{a} q_{u'}\,y_{au}\,y_{au'}\,\kappa_{au}\,\omega_{au'}$.
+We exchange the two finite sums in the second term. The factor
+$y_{au}\kappa_{au}$ does not depend on $u'$, so it leaves the inner sum, which
+gives $W\sum_a y_{au}\kappa_{au}\sum_{u'} q_{u'}y_{au'}\omega_{au'} =
+W\sum_a y_{au}\kappa_{au}L_a$.
+Cost: decoding the $D = U(A+2)$ entries is $O(UA)$. $S_u$ and $N_u$ cost
+$O(A)$ per user, and the loads $L_a$ cost $O(U)$ per AP. Given the loads, the
+AP part of the identity costs $O(A)$ per user and the satellite part $O(U)$
+per user. $\Gamma_u$, $\mathcal{R}_u$ and $J$ cost $O(U)$. The sum is
+$O(UA + U^2)$. Every channel number used is precomputed, so $N$ does not
+appear.
+\end{proof}
+
+\begin{proof}[Proof of Proposition 3.3 (cost over $R$ channels)]
+Since $\Phi_{\mathrm{MD}} > \Phi_{\mathrm{new}}$, the inequality
+$\Phi_{\mathrm{sel}} + R\,\Phi_{\mathrm{new}} < R\,\Phi_{\mathrm{MD}}$ is
+the same as $R(\Phi_{\mathrm{MD}} - \Phi_{\mathrm{new}}) > \Phi_{\mathrm{sel}}$,
+that is, $R > R^\star$. Write
+$\rho(R) = \Phi_{\mathrm{MD}} / (\Phi_{\mathrm{sel}}/R + \Phi_{\mathrm{new}})$.
+The denominator decreases strictly in $R$ because $\Phi_{\mathrm{sel}} > 0$,
+and it tends to $\Phi_{\mathrm{new}}$.
+\end{proof}
+
+\paragraph{Proposition 3.4, complete statement.}
+With the notation of the paper (candidates $\Theta$ of size $C$, expected
+rank $r_G$, best setting $\boldsymbol{\theta}^{\circ}$, choice
+$\hat{\boldsymbol{\theta}}_G$ from $S$ training channels), let the test cases
+$\xi_1,\dots,\xi_S$ be independent, drawn from the same distribution as new
+channels, and independent of $\Theta$. Then for every $\varepsilon > 0$,
+\begin{equation}
+\Pr\bigl[r_G(\hat{\boldsymbol{\theta}}_G) - r_G(\boldsymbol{\theta}^{\circ}) \ge \varepsilon\bigr]
+ \le 2C\exp\!\Bigl(-\frac{S\varepsilon^{2}}{2(C-1)^{2}}\Bigr).
+\label{eq:selbound}
+\end{equation}
+If $\boldsymbol{\theta}^{\circ}$ is the unique minimizer of $r_G$ with margin
+$\delta = \min_{\boldsymbol{\theta}\ne\boldsymbol{\theta}^{\circ}} r_G(\boldsymbol{\theta}) - r_G(\boldsymbol{\theta}^{\circ}) > 0$,
+then $\Pr[\hat{\boldsymbol{\theta}}_G \ne \boldsymbol{\theta}^{\circ}]
+ \le 2C\exp\bigl(-S\delta^{2}/(2(C-1)^{2})\bigr)$.
+
+\begin{proof}[Proof of Proposition 3.4]
+Fix a candidate $\boldsymbol{\theta}_j$. Given $\Theta$, the $S$ ranks
+$\pi^{G}_{\xi_s}(\boldsymbol{\theta}_j)$ are independent and identically
+distributed, because the test cases are, and they are independent of
+$\Theta$. Each lies in $[1, C]$ and has mean $r_G(\boldsymbol{\theta}_j)$.
+Hoeffding's inequality gives, for $t > 0$,
+\begin{equation*}
+\Pr\bigl[\,|\hat r_G(\boldsymbol{\theta}_j) - r_G(\boldsymbol{\theta}_j)| \ge t\,\bigr]
+ \le 2\exp\!\Bigl(-\frac{2St^{2}}{(C-1)^{2}}\Bigr).
+\end{equation*}
+Take $t = \varepsilon/2$. Let $E$ be the event that
+$|\hat r_G(\boldsymbol{\theta}_j) - r_G(\boldsymbol{\theta}_j)| < \varepsilon/2$
+for all $j$. By the union bound over the $C$ candidates,
+$\Pr[E^{c}] \le 2C\exp(-S\varepsilon^{2}/(2(C-1)^{2}))$. On $E$, since
+$\hat{\boldsymbol{\theta}}_G$ minimizes $\hat r_G$ (whatever the tie rule),
+\begin{equation*}
+r_G(\hat{\boldsymbol{\theta}}_G) < \hat r_G(\hat{\boldsymbol{\theta}}_G) + \tfrac{\varepsilon}{2}
+ \le \hat r_G(\boldsymbol{\theta}^{\circ}) + \tfrac{\varepsilon}{2}
+ < r_G(\boldsymbol{\theta}^{\circ}) + \varepsilon .
+\end{equation*}
+So the event in~\eqref{eq:selbound} lies in $E^{c}$, which proves the bound.
+For the second statement take $\varepsilon = \delta$. On $E$,
+$r_G(\hat{\boldsymbol{\theta}}_G) - r_G(\boldsymbol{\theta}^{\circ}) < \delta$,
+and by the definition of $\delta$ this is only possible for
+$\hat{\boldsymbol{\theta}}_G = \boldsymbol{\theta}^{\circ}$.
+\end{proof}
+
+\paragraph{Corollary 3.5, complete statement.}
+Let $H < G$, and let $r_H$ have a unique minimizer $\boldsymbol{\theta}'$
+with margin $\delta' > 0$. Under the assumptions of Proposition 3.4,
+$\Pr[\hat{\boldsymbol{\theta}}_H \ne \boldsymbol{\theta}'] \le
+2C\exp\bigl(-S\delta'^{2}/(2(C-1)^{2})\bigr)$. So
+$r_G(\hat{\boldsymbol{\theta}}_H) \to r_G(\boldsymbol{\theta}')$ in
+probability as $S \to \infty$. The excess
+$r_G(\boldsymbol{\theta}') - r_G(\boldsymbol{\theta}^{\circ}) \ge 0$ does not
+depend on $S$, and it is zero only if $\boldsymbol{\theta}'$ also minimizes
+$r_G$.
+
+\begin{proof}[Proof of Corollary 3.5]
+The proof of Proposition 3.4 does not use the run length, so it holds with $H$
+in place of $G$ and $\boldsymbol{\theta}'$ in place of
+$\boldsymbol{\theta}^{\circ}$, which gives the bound. The bound tends to 0 as
+$S \to \infty$. Outside this event of vanishing probability,
+$r_G(\hat{\boldsymbol{\theta}}_H) = r_G(\boldsymbol{\theta}')$, which is
+convergence in probability. The excess
+$r_G(\boldsymbol{\theta}') - r_G(\boldsymbol{\theta}^{\circ})$ is
+non-negative by the definition of $\boldsymbol{\theta}^{\circ}$. It is fixed
+by $r_G$ and $\boldsymbol{\theta}'$ alone, and it is zero exactly when
+$\boldsymbol{\theta}' \in \arg\min r_G$.
+\end{proof}
+
+\paragraph{Proposition 3.6, explicit bound.}
+Every score satisfies
+\begin{equation}
+J \le B\Bigl(1 - \frac{\ell_p}{\ell_c}\Bigr)\sum_{u=1}^{U}
+ \log_2\!\Bigl(1 + \frac{q_{\max}}{\min(\nu_{\mathrm s}, \nu_{\mathrm g})}
+ \Bigl(\alpha_u + W\sum_{a=1}^{A}\kappa_{au}\Bigr)\Bigr).
+\label{eq:jbound}
+\end{equation}
+
+\begin{proof}[Proof of Proposition 3.6]
+\emph{Monotonicity.} In each generation, the trial vector of member $i$
+replaces it only if its score is at least as high. So
+$J_i^{(g+1)} \ge J_i^{(g)}$ for every member $i$. Fix a rank $k$. The $k$
+members with the highest scores after generation $g$ all have scores of at
+least $J^{(g)}_{(k)}$ after generation $g+1$. So at least $k$ members after
+generation $g+1$ have a score of at least $J^{(g)}_{(k)}$, and
+$J^{(g+1)}_{(k)} \ge J^{(g)}_{(k)}$.
+
+\emph{Bound.} The right side of~\eqref{eq:jbound} is non-negative, so the
+bound holds for infeasible decisions, whose score is negative. For a
+feasible decision, $J = \sum_u \mathcal{R}_u$. If $S_u = 0$ then
+$\Gamma_u = 0$. Otherwise, all channel numbers, switches and powers are
+non-negative, so the interference is non-negative and
+$\Gamma_u \le q_u S_u^{2}/N_u$. From the definitions of $N_u$ and $S_u$,
+$N_u \ge \min(\nu_{\mathrm s},\nu_{\mathrm g})\,S_u$. So
+$\Gamma_u \le q_{\max} S_u / \min(\nu_{\mathrm s},\nu_{\mathrm g})$, and
+$S_u \le \alpha_u + W\sum_a \kappa_{au}$ because all switches are at most 1.
+Since $\log_2(1+x)$ increases, summing over $u$ gives~\eqref{eq:jbound}.
+
+\emph{Convergence.} Each sequence $(J^{(g)}_{(k)})_{g\ge0}$ is
+non-decreasing and bounded above, so it converges.
+\end{proof}
+
+\end{document}

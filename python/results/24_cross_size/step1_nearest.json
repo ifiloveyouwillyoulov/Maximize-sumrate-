@@ -1,0 +1,422 @@
+[
+ {
+  "fam": "floor45small",
+  "size": "3/5",
+  "donor": "4/5",
+  "diff_vs_own": 4.521806929396436,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "3/5",
+  "donor": "5/5",
+  "diff_vs_own": 2.3531990301380263,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "4/5",
+  "donor": "5/5",
+  "diff_vs_own": -10.498467828270575,
+  "HMT": "loss",
+  "GA": "tie",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "4/5",
+  "donor": "3/5",
+  "diff_vs_own": -15.27311826084607,
+  "HMT": "loss",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "5/5",
+  "donor": "4/5",
+  "diff_vs_own": 0.8157268343698789,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "5/5",
+  "donor": "3/5",
+  "diff_vs_own": -5.225558315164454,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "15/15",
+  "donor": "5/5",
+  "diff_vs_own": -90.05440194472587,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45small",
+  "size": "15/15",
+  "donor": "4/5",
+  "diff_vs_own": -94.95478486707177,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "10/10",
+  "donor": "20/20",
+  "diff_vs_own": 68.78027022538967,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45",
+  "size": "10/10",
+  "donor": "30/24",
+  "diff_vs_own": 26.05876333144145,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45",
+  "size": "20/20",
+  "donor": "30/24",
+  "diff_vs_own": 46.126160117552274,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "20/20",
+  "donor": "30/30",
+  "diff_vs_own": 88.39847766118497,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "30/30",
+  "donor": "30/24",
+  "diff_vs_own": -30.8048376967706,
+  "HMT": "loss",
+  "GA": "win",
+  "HGA": "tie",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "30/30",
+  "donor": "40/40",
+  "diff_vs_own": -9.289544790646238,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "40/40",
+  "donor": "50/50",
+  "diff_vs_own": -67.90183671533063,
+  "HMT": "loss",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "40/40",
+  "donor": "30/30",
+  "diff_vs_own": -45.251210182187805,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "50/50",
+  "donor": "40/40",
+  "diff_vs_own": 274.7247702041001,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "50/50",
+  "donor": "50/70",
+  "diff_vs_own": 188.32759449486326,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "70/70",
+  "donor": "50/70",
+  "diff_vs_own": 67.5921731641126,
+  "HMT": "win",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "70/70",
+  "donor": "70/50",
+  "diff_vs_own": 56.37442142494783,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "100/100",
+  "donor": "70/70",
+  "diff_vs_own": 60.09145899372616,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "100/100",
+  "donor": "70/150",
+  "diff_vs_own": 90.55343105462252,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "30/24",
+  "donor": "30/30",
+  "diff_vs_own": 53.2930594162947,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "30/24",
+  "donor": "20/20",
+  "diff_vs_own": -63.54924255010834,
+  "HMT": "loss",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "loss"
+ },
+ {
+  "fam": "floor45",
+  "size": "30/60",
+  "donor": "40/40",
+  "diff_vs_own": 543.2236237561693,
+  "HMT": "win",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "30/60",
+  "donor": "50/70",
+  "diff_vs_own": 694.921054831742,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "50/70",
+  "donor": "50/50",
+  "diff_vs_own": -5.063168382030017,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "50/70",
+  "donor": "70/70",
+  "diff_vs_own": -8.912670417416212,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "tie",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "70/50",
+  "donor": "50/50",
+  "diff_vs_own": -19.689778260931554,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "70/50",
+  "donor": "70/70",
+  "diff_vs_own": -24.79158650033123,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "50/100",
+  "donor": "60/125",
+  "diff_vs_own": 575.1552079050509,
+  "HMT": "tie",
+  "GA": "tie",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "50/100",
+  "donor": "50/70",
+  "diff_vs_own": 1167.7653543657013,
+  "HMT": "win",
+  "GA": "tie",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "70/150",
+  "donor": "60/125",
+  "diff_vs_own": -201.5460420665642,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "70/150",
+  "donor": "80/200",
+  "diff_vs_own": 196.54602663472306,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "60/125",
+  "donor": "70/150",
+  "diff_vs_own": 164.57290283028073,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "60/125",
+  "donor": "50/100",
+  "diff_vs_own": -664.4056530887198,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "80/200",
+  "donor": "90/250",
+  "diff_vs_own": 886.4582076754562,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "80/200",
+  "donor": "70/150",
+  "diff_vs_own": 797.0204111514106,
+  "HMT": "win",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "90/250",
+  "donor": "100/300",
+  "diff_vs_own": -1976.1853898220484,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "90/250",
+  "donor": "80/200",
+  "diff_vs_own": -2164.881758785403,
+  "HMT": "loss",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "tie"
+ },
+ {
+  "fam": "floor45",
+  "size": "100/300",
+  "donor": "90/250",
+  "diff_vs_own": -507.76393586133406,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ },
+ {
+  "fam": "floor45",
+  "size": "100/300",
+  "donor": "80/200",
+  "diff_vs_own": 1321.3236847091325,
+  "HMT": "tie",
+  "GA": "win",
+  "HGA": "win",
+  "fresh": "win"
+ }
+]

@@ -1,0 +1,219 @@
+{
+ "M": 70,
+ "K": 150,
+ "pool_size": 60,
+ "top3": [
+  4,
+  36,
+  52
+ ],
+ "top3_theta": [
+  [
+   0.3,
+   0.449,
+   1.0,
+   3.0,
+   3.0,
+   1.0
+  ],
+  [
+   0.043,
+   0.335,
+   1.0,
+   3.0,
+   4.0,
+   1.0
+  ],
+  [
+   0.037,
+   0.239,
+   1.0,
+   3.0,
+   1.0,
+   1.0
+  ]
+ ],
+ "top3_in_library": [
+  true,
+  false,
+  false
+ ],
+ "frace_pick": 4,
+ "frace_offline_calls": 1787940,
+ "full_offline_calls": 1806000,
+ "lib5_pick": 4,
+ "spearman_src_vs_tgt_lib5": 0.7,
+ "feasible": {
+  "fresh": 17,
+  "GA": 12,
+  "HGA": 9
+ },
+ "ref_mean": {
+  "fresh": 7553.248347601957,
+  "GA": 4984.819704198236,
+  "HGA": 3943.916141951525
+ },
+ "arms": {
+  "V0 guard": {
+   "calls": 8500,
+   "feasible": 18,
+   "mean": 8113.013709305473,
+   "vs_GA": {
+    "wins": 17,
+    "p": 0.0001049041748046875,
+    "verdict": "win",
+    "mean_diff": 3128.1940051072347
+   },
+   "vs_HGA": {
+    "wins": 17,
+    "p": 0.0001678466796875,
+    "verdict": "win",
+    "mean_diff": 4169.097567353945
+   },
+   "vs_fresh": {
+    "wins": 12,
+    "p": 0.40909767150878906,
+    "verdict": "tie",
+    "mean_diff": 559.7653617035138
+   }
+  },
+  "V1 lib5-src": {
+   "calls": 6020,
+   "feasible": 18,
+   "mean": 8305.2843463481,
+   "vs_GA": {
+    "wins": 18,
+    "p": 1.9073486328125e-05,
+    "verdict": "win",
+    "mean_diff": 3320.4646421498646
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.0001678466796875,
+    "verdict": "win",
+    "mean_diff": 4361.368204396576
+   },
+   "vs_fresh": {
+    "wins": 15,
+    "p": 0.01531219482421875,
+    "verdict": "win",
+    "mean_diff": 752.0359987461445
+   }
+  },
+  "V2 pool-src": {
+   "calls": 6020,
+   "feasible": 18,
+   "mean": 8305.2843463481,
+   "vs_GA": {
+    "wins": 18,
+    "p": 1.9073486328125e-05,
+    "verdict": "win",
+    "mean_diff": 3320.4646421498646
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.0001678466796875,
+    "verdict": "win",
+    "mean_diff": 4361.368204396576
+   },
+   "vs_fresh": {
+    "wins": 15,
+    "p": 0.01531219482421875,
+    "verdict": "win",
+    "mean_diff": 752.0359987461445
+   }
+  },
+  "V3 pool-frace": {
+   "calls": 6020,
+   "feasible": 18,
+   "mean": 8305.2843463481,
+   "vs_GA": {
+    "wins": 18,
+    "p": 1.9073486328125e-05,
+    "verdict": "win",
+    "mean_diff": 3320.4646421498646
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.0001678466796875,
+    "verdict": "win",
+    "mean_diff": 4361.368204396576
+   },
+   "vs_fresh": {
+    "wins": 15,
+    "p": 0.01531219482421875,
+    "verdict": "win",
+    "mean_diff": 752.0359987461445
+   }
+  },
+  "V4 top2-150": {
+   "calls": 9040,
+   "feasible": 17,
+   "mean": 7816.276010057134,
+   "vs_GA": {
+    "wins": 16,
+    "p": 0.000850677490234375,
+    "verdict": "win",
+    "mean_diff": 2831.456305858898
+   },
+   "vs_HGA": {
+    "wins": 15,
+    "p": 0.0019855499267578125,
+    "verdict": "win",
+    "mean_diff": 3872.359868105608
+   },
+   "vs_fresh": {
+    "wins": 14,
+    "p": 0.10539817810058594,
+    "verdict": "tie",
+    "mean_diff": 263.02766245517734
+   }
+  },
+  "V5 top3-60-150": {
+   "calls": 10260,
+   "feasible": 19,
+   "mean": 8758.326142974815,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 3773.506438776577
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.0003223419189453125,
+    "verdict": "win",
+    "mean_diff": 4814.410001023289
+   },
+   "vs_fresh": {
+    "wins": 16,
+    "p": 0.0072956085205078125,
+    "verdict": "win",
+    "mean_diff": 1205.077795372857
+   }
+  },
+  "V6 top3-guarded": {
+   "calls": 10260,
+   "feasible": 19,
+   "mean": 8788.3813428037,
+   "vs_GA": {
+    "wins": 19,
+    "p": 3.814697265625e-06,
+    "verdict": "win",
+    "mean_diff": 3803.5616386054608
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.000209808349609375,
+    "verdict": "win",
+    "mean_diff": 4844.465200852172
+   },
+   "vs_fresh": {
+    "wins": 16,
+    "p": 0.00485992431640625,
+    "verdict": "win",
+    "mean_diff": 1235.1329952017402
+   }
+  }
+ }
+}

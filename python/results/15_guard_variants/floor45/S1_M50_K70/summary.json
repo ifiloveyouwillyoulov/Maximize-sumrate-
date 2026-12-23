@@ -1,0 +1,219 @@
+{
+ "M": 50,
+ "K": 70,
+ "pool_size": 59,
+ "top3": [
+  30,
+  31,
+  38
+ ],
+ "top3_theta": [
+  [
+   0.0,
+   0.135,
+   1.0,
+   3.0,
+   2.0,
+   1.0
+  ],
+  [
+   0.0,
+   0.055,
+   1.0,
+   3.0,
+   2.0,
+   1.0
+  ],
+  [
+   0.409,
+   0.542,
+   3.0,
+   1.0,
+   2.0,
+   1.0
+  ]
+ ],
+ "top3_in_library": [
+  false,
+  false,
+  false
+ ],
+ "frace_pick": 30,
+ "frace_offline_calls": 1745800,
+ "full_offline_calls": 1775900,
+ "lib5_pick": 2,
+ "spearman_src_vs_tgt_lib5": 0.8999999999999998,
+ "feasible": {
+  "fresh": 18,
+  "GA": 15,
+  "HGA": 18
+ },
+ "ref_mean": {
+  "fresh": 4483.984258881477,
+  "GA": 3968.83127942114,
+  "HGA": 4589.575054125902
+ },
+ "arms": {
+  "V0 guard": {
+   "calls": 8500,
+   "feasible": 20,
+   "mean": 4922.534203948393,
+   "vs_GA": {
+    "wins": 7,
+    "p": 0.9854354858398438,
+    "verdict": "tie",
+    "mean_diff": 953.7029245272539
+   },
+   "vs_HGA": {
+    "wins": 6,
+    "p": 0.40909767150878906,
+    "verdict": "tie",
+    "mean_diff": 332.9591498224915
+   },
+   "vs_fresh": {
+    "wins": 11,
+    "p": 0.8123550415039062,
+    "verdict": "tie",
+    "mean_diff": 438.5499450669164
+   }
+  },
+  "V1 lib5-src": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 5208.314244233789,
+   "vs_GA": {
+    "wins": 11,
+    "p": 0.1893482208251953,
+    "verdict": "tie",
+    "mean_diff": 1239.4829648126506
+   },
+   "vs_HGA": {
+    "wins": 11,
+    "p": 0.2773551940917969,
+    "verdict": "tie",
+    "mean_diff": 618.7391901078884
+   },
+   "vs_fresh": {
+    "wins": 15,
+    "p": 0.0023250579833984375,
+    "verdict": "win",
+    "mean_diff": 724.3299853523133
+   }
+  },
+  "V2 pool-src": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 5260.763404917519,
+   "vs_GA": {
+    "wins": 12,
+    "p": 0.09730720520019531,
+    "verdict": "tie",
+    "mean_diff": 1291.9321254963804
+   },
+   "vs_HGA": {
+    "wins": 11,
+    "p": 0.20244979858398438,
+    "verdict": "tie",
+    "mean_diff": 671.1883507916182
+   },
+   "vs_fresh": {
+    "wins": 17,
+    "p": 0.0010166168212890625,
+    "verdict": "win",
+    "mean_diff": 776.7791460360431
+   }
+  },
+  "V3 pool-frace": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 5260.763404917519,
+   "vs_GA": {
+    "wins": 12,
+    "p": 0.09730720520019531,
+    "verdict": "tie",
+    "mean_diff": 1291.9321254963804
+   },
+   "vs_HGA": {
+    "wins": 11,
+    "p": 0.20244979858398438,
+    "verdict": "tie",
+    "mean_diff": 671.1883507916182
+   },
+   "vs_fresh": {
+    "wins": 17,
+    "p": 0.0010166168212890625,
+    "verdict": "win",
+    "mean_diff": 776.7791460360431
+   }
+  },
+  "V4 top2-150": {
+   "calls": 9040,
+   "feasible": 20,
+   "mean": 5238.1666444819975,
+   "vs_GA": {
+    "wins": 12,
+    "p": 0.15364646911621094,
+    "verdict": "tie",
+    "mean_diff": 1269.3353650608574
+   },
+   "vs_HGA": {
+    "wins": 11,
+    "p": 0.26109886169433594,
+    "verdict": "tie",
+    "mean_diff": 648.5915903560947
+   },
+   "vs_fresh": {
+    "wins": 17,
+    "p": 0.0010166168212890625,
+    "verdict": "win",
+    "mean_diff": 754.1823856005196
+   }
+  },
+  "V5 top3-60-150": {
+   "calls": 10260,
+   "feasible": 20,
+   "mean": 5025.4452763268255,
+   "vs_GA": {
+    "wins": 8,
+    "p": 0.8983173370361328,
+    "verdict": "tie",
+    "mean_diff": 1056.6139969056858
+   },
+   "vs_HGA": {
+    "wins": 8,
+    "p": 1.0,
+    "verdict": "tie",
+    "mean_diff": 435.8702222009239
+   },
+   "vs_fresh": {
+    "wins": 12,
+    "p": 0.2942523956298828,
+    "verdict": "tie",
+    "mean_diff": 541.4610174453485
+   }
+  },
+  "V6 top3-guarded": {
+   "calls": 10260,
+   "feasible": 20,
+   "mean": 5025.4452763268255,
+   "vs_GA": {
+    "wins": 8,
+    "p": 0.8983173370361328,
+    "verdict": "tie",
+    "mean_diff": 1056.6139969056858
+   },
+   "vs_HGA": {
+    "wins": 8,
+    "p": 1.0,
+    "verdict": "tie",
+    "mean_diff": 435.8702222009239
+   },
+   "vs_fresh": {
+    "wins": 12,
+    "p": 0.2942523956298828,
+    "verdict": "tie",
+    "mean_diff": 541.4610174453485
+   }
+  }
+ }
+}

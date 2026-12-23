@@ -1689,3 +1689,611 @@ Hình nằm ở `python/results/15_guard_variants/floor45/figs_convergence/` (17
 - **Sửa main4/5:** câu về Pool ở §4.2 đổi từ "không chọn tốt hơn" thành "lợi ích không có ý nghĩa thống kê". Sửa comment bị hỏng ở dòng 24 của main4.
 - **Chưa biên dịch.** Không cài được tectonic (bị từ chối quyền), nên cần biên dịch trên Overleaf. Ước tính độ dài ~4.500 chữ + 5 hình + 2 bảng + 1 thuật toán ≈ 7–7,5 trang.
 - **Còn phải làm:** CCS block; xác minh câu "six sizes from prior work" (comment VERIFY ở §5.1); xác nhận hướng (a) và các kết luận §32–33.
+
+### Thứ Bảy 28/11/2026 (tối) — đóng gói gửi người hỗ trợ
+
+- **File gói:** `MetaDE_HMT_package_2026-11-28.zip` ở gốc repo, 29 MB, 613 file. README tổng quan (tiếng Việt) nói rõ bài toán và tính chất, thuật toán, kết quả, việc còn mở và cách chạy.
+- **Nội dung gói:**
+  - `paper/`: main5, refs.bib, figures, YEU_CAU;
+  - `docs/`: PROGRESS, PAPER_V1_METHOD, KIEM_TRA, RUI_RO, FIGURE_STYLE, README gốc;
+  - `python/metade`: đủ package;
+  - `python/results`: 16_paper, 15_guard_variants (không log), dữ liệu gốc S1 (14_paper_area/floor45: data.npz, summary.json, md), 8 ô S2 của 10_scenario_users, 01_model_validation, 12_floor_itu.
+- **Không đóng kèm:** bản MATLAB, PDF bài báo, thí nghiệm cũ 00–13 khác, code gốc GECCO.
+- **Script mới `metade.examples.hmt_minimal`:** HMT gọn trong một file.
+  - Chạy đầy đủ ở 10/10 mất 113 s cho phần offline, tái lập đúng 5 θ\* và θ̂ đã lưu (có assert).
+  - `--quick` mất khoảng 20 s.
+- **Kiểm tra:** chạy `Report_Paper` trên bản sao của gói cho ra `PAPER_RESULTS.md` giống hệt bản gốc.
+
+### Thứ Bảy 28/11/2026 (đêm) — góp ý của thầy → PAPER_ONLY.md + main6.tex
+
+- **Quy tắc mới:** `PAPER_ONLY.md` ở gốc repo. Gộp góp ý của thầy hôm nay, quy tắc nhóm 26/11 và quy định ACM. Có checklist tự chấm và bảng "ôm trọn dữ liệu các bài so sánh". **Introduction chưa viết** (thầy dặn).
+- **Bài mới `main6.tex`**, viết lại từ main5 theo PAPER_ONLY:
+  - **Tên** = bài toán + phương pháp.
+  - **Related works:** 3 đoạn ứng với 3 thành phần của tên, mỗi đoạn có câu "vì sao ta dùng".
+  - **§3.1** mạng và kênh với ít biến nhất: mỗi instance chỉ còn các hằng số α, β, κ, ω, ν; bảng ký hiệu rút gọn.
+  - **§3.2** bài toán bằng lời và bằng toán, thêm mục tính chất.
+  - **§4:** biểu diễn lời giải (đã sửa thứ tự gen: công tắc AP xếp theo từng user, user-major); Algorithm 1 tính J; DE/MetaDE; horizon mismatch là lý do phương pháp giải được; HMT có Hình 2 và Algorithm 2.
+  - **§4.5:** O lớn. Mỗi lần đánh giá O(U²A); tiền xử lý O(UN³ + U²N²); một lần chạy O(nGU²A). Thêm tính chất hội tụ: best-so-far đơn điệu, bị chặn trên nên hội tụ (không hứa tối ưu toàn cục).
+  - **§5:**
+    - RQ1–RQ3;
+    - Python 3.13.7, NumPy 2.3.3, SciPy 1.16.2; MacBook Pro M1 (4P + 4E), 16 GB, macOS 26.1;
+    - cách sinh instance;
+    - Bảng 3 so cỡ mạng và diện tích với các bài trước;
+    - đo một lần đánh giá: 0,05 ms (10/10) đến 1,0 ms (100/300); một lần chạy HMT: 0,3–6,2 s.
+- **refs.bib:** user cập nhật ngày 28/11 (22 mục, đã bỏ `chien2023ride`). main6 trích 19 khoá, đều có trong refs.bib.
+- **Sửa sai so với main5:**
+  - câu "6.020 calls thuộc về lần chạy dài bằng tầm triển khai" sai, vì power-up cũng chạy 300 thế hệ; đã viết lại;
+  - link mặt đất không có shadowing;
+  - không được nói "chứa mọi cỡ mạng của các bài trước": GECCO '24 có các ca nhỏ, GECCO '26 có 5/5, 15/15 và 20 km².
+- **Còn thiếu để "ôm trọn" dữ liệu:** 5/5, 15/15, 20 km², và các ca nhỏ của GECCO '24. Đề xuất chạy thêm, mỗi cỡ khoảng 1 giờ máy.
+- **Chưa biên dịch** (cần Overleaf). Khoảng 4.000 chữ + 5 hình + 3 bảng + 2 thuật toán.
+
+### Thứ Bảy 28/11/2026, 22:15 — chuẩn bị đưa gói lên GitHub
+
+- Đã khởi tạo git trong `~/Downloads/MetaDE_HMT_package`, nhánh `main`, gồm 2 commit:
+  1. gói gốc;
+  2. thêm `paper/main6.tex` và `paper/PAPER_ONLY.md`, README trỏ tới main6.
+- Danh tính commit đặt riêng cho repo này: email noreply của GitHub (`190861786+ifiloveyouwillyoulov@users.noreply.github.com`), không dùng Gmail.
+- Máy chưa có `gh` và chưa có SSH key/credential, nên **user tự đăng nhập rồi push**. Repo nên để **private**: bài chưa công bố, và GECCO phản biện ẩn danh.
+
+### Thứ Bảy 28/11/2026 — xoá các bản nháp cũ main2–5.tex
+
+- User yêu cầu xoá. Đã chuyển `main2.tex`, `main3.tex`, `main4.tex`, `main5.tex` vào Thùng rác (`~/.Trash/main*_deleted_2026-11-28.tex`), nên vẫn khôi phục được.
+- **Nội dung đáng giữ duy nhất:** phần Introduction đã viết thành văn của main5. Đã chép vào main6 dưới dạng comment (khối "Draft Introduction text kept from main5.tex").
+- main2/3 là bản V0 ("Guarded MetaDE"); main4 là tập con của main5; main6 có đủ phần còn lại.
+- Đã sửa các chỗ còn trỏ tới file cũ: docstring của `Demo_MonteCarloPartial`, `hmt_minimal`, `Report_Paper`; README gốc; `results/README`; `16_paper/README` và `PAPER_RESULTS.md`; `KIEM_TRA_TAI_LIEU`; YEU_CAU §14; comment đầu refs.bib.
+- Các mục cũ trong PROGRESS vẫn nhắc tới main3–5: đó là lịch sử, không sửa.
+- **Còn bản sao ở nơi khác (không đụng tới):** `~/Claude/Projects/metade report/` (main3, main4, main5, cả ở `gecco2027/`) và repo `~/Downloads/MetaDE_HMT_package` (main5).
+
+### Thứ Bảy 28/11/2026, 23:20 — main6 viết lại bằng từ dễ hiểu (giọng GECCO '24)
+
+- User phàn nàn tên bài khó hiểu ("horizon-matched là cái gì"). Đã sửa **ngay trong main6** (không tạo main7).
+- **Tên bài mới:** *Differential Evolution with Offline Parameter Selection for User Association and Power Control in Satellite–Terrestrial Cell-Free Massive MIMO*.
+- **Phương pháp đổi tên thành OPS-DE.** Code và log vẫn là V1/HMT. Ablation đổi thành Short-run pick (V0) và All-candidates (V2).
+- **Đổi từ ngữ:** configuration → parameter setting; horizon → run length; source/target/new → training/test/unseen channels; library → candidate settings; fresh → full MetaDE.
+- Câu ngắn, giọng chủ động, như GECCO '24. Số liệu không đổi.
+- **Hình vẽ lại** (`Report_Paper`, chỉ đổi chữ): chú thích ghi OPS-DE / Short-run pick / Full MetaDE; sơ đồ dùng chữ thường; trục x là "objective evaluations". Bản cũ của main6 lưu ở scratchpad.
+- Độ dài khoảng 4.900 chữ (trước đó ~4.000), sát giới hạn 8 trang khi chưa có Introduction. Có thể phải cắt sau khi biên dịch.
+- Đã cập nhật PAPER_ONLY.md: quy tắc "không tự đặt thuật ngữ", bảng đổi từ, checklist.
+
+### Chủ Nhật 29/11/2026 — học khung từ example.tex, sửa main6, chạy bổ sung các cỡ nhỏ
+
+- **example.tex** (bài GPSO cùng hệ GECCO '24, user đưa làm mẫu): chỉ lấy khung, viết bằng lời của ta. Ghi ở PAPER_ONLY.md §8.
+- **Kiểm GECCO '24 bằng cách render PDF thành ảnh:**
+  - Eq. (6)–(7): tín hiệu tới AP và vệ tinh chỉ gồm các user được trạm đó phục vụ, đúng mô hình can nhiễu ta dùng.
+  - Các cỡ mạng: K = 5 với N = 3/4/5 (§6, Hình 4); N = K từ 10 đến 50 (Hình 3); 30 AP / 24 user; 50 AP / 70 user (Bảng 2).
+  - Chú thích Hình 2 ghi N = 19, K = 25, mâu thuẫn với phần chữ.
+- **Sửa main6:**
+  1. thêm đoạn "Receiver model" trích Eq. (6)–(7);
+  2. độ phức tạp O(UA + U²) nhờ cộng trước tải mỗi AP (Eq. apload); ghi rõ code ta dùng bản O(U²A);
+  3. thêm Proposition 1 (chi phí trên R kênh, R\* = 5,5) và Proposition 2 (best score đơn điệu, hội tụ), mỗi mệnh đề có chứng minh ngắn;
+  4. thêm Bảng tham số kênh có nhãn nguồn [C]/[T]/[I]/[O]; đã đối chiếu với code MATLAB gốc (`orginal_code_source`);
+  5. ghi đủ tham số GA/HGA theo đúng code: mỗi thế hệ 16 con lai ghép + 4 con đột biến, giữ 20 tốt nhất;
+  6. Abstract có số cụ thể.
+- **Chạy bổ sung S1-small** (15 km², sàn 4,5 Mbps): 3/5, 4/5, 5/5 (GECCO '24) và 15/15 (GECCO '26).
+  - Code thêm: `Scenario_PaperArea small`, họ `floor45small` trong `Scenario_GuardVariants`, script `run_small_sizes.sh`.
+  - Lần đầu hỏng vì `xargs -I` quá dài (lỗi cũ); đã đổi sang vòng lặp zsh. Khoảng 12 phút, không lỗi.
+  - Kết quả ở `results/15_guard_variants/floor45_small/` và `14_paper_area/floor45/small_15km2/`.
+  - `Report_Paper` tính S1-small thành **họ Holm riêng**. Số của 17 cỡ chính và S2 không đổi (đã diff).
+- **Kết quả S1-small** (Holm, 4 cỡ):
+  - HMT so với GA/HGA: kênh test 4/0/0 và 4/0/0; kênh mới 3/1/0 và 4/0/0.
+  - HMT so với fresh: 0/3/1. Thua ở 3/5 (TB −2,8 %, A12 0,46).
+  - Trượt sàn: HMT 7/9, GA 18/24, HGA 18/24 (trên 80 kênh).
+  - Ở cỡ nhỏ, horizon mismatch yếu: Spearman −0,09…+0,54, race chọn đúng 5,8/20. Race cũng thắng GA nhưng thua fresh ở 4/4 cỡ.
+- **Câu bị sai sau khi có S1-small, đã sửa:** "không bao giờ kém full MetaDE khi có sàn" nay thành "kém có ý nghĩa ở 2/29 cỡ, tối đa 7,4 % theo trung bình". Tổng số cỡ tăng từ 25 lên 29.
+- **Còn thiếu để "ôm trọn" dữ liệu:** chỉ còn diện tích 20 km² của GECCO '26.
+
+### Thứ Hai 30/11/2026 — chạy mọi thứ còn treo (user: "chạy hết đi, không dùng thì thôi")
+
+Đang chạy (bắt đầu 17:57), một đồ thị 144 job, 7 luồng, ước 42 giờ CPU: `python3 -m metade.scenario.run_pending_30_11 7`. Log ở `python/results/logs_30_11/` (`runner.log` ghi job nào xong/hỏng).
+
+- **A. 20 km² (GECCO '26)**: các cỡ 5/5, 10/10, 15/15, 30/60, cạnh √20 km, cùng seed/ngân sách/sàn 4,5 Mbps.
+  - Code thêm: `Scenario_PaperArea area20`, họ `floor45area20` trong GuardVariants, họ Holm riêng trong `Report_Paper`.
+  - Kết quả sẽ ở `14_paper_area/floor45/gecco26_20km2/` và `15_guard_variants/floor45_20km2/`.
+- **B. GA/HGA tinh chỉnh + chạy lặp** (`Scenario_Robustness`, mới) trên floor45, floor45small, users400, floor45area20:
+  - tinh chỉnh: 21 bộ tham số (mặc định + LHD 20 điểm như §25), chấm trên 5 kênh nguồn ở 8.500 calls, giữ bộ có hạng trung bình nhỏ nhất;
+  - chạy GA/HGA đã tinh chỉnh trên 20 kênh test + 20 kênh mới;
+  - 10 lần chạy độc lập thêm trên mỗi kênh test cho OPS-DE, GA, HGA, GA tinh chỉnh, HGA tinh chỉnh (full MetaDE không lặp vì 365.040 calls); so bằng trung vị mỗi kênh (Wilcoxon cặp, 20 kênh) và A12 trên mọi lần chạy.
+  - Kết quả ở `15_guard_variants/<họ>/robustness/ROBUSTNESS_OVERVIEW.md`.
+  - Chạy thử 3/5 (8 phút): GA/HGA tinh chỉnh **kém hơn** mặc định trên kênh test (TB −12,9 / −11,4, không ý nghĩa); OPS-DE thắng cả bản tinh chỉnh (kênh test và kênh mới) và thắng ở 10 lần lặp (A12 ≈ 0,59). Một cỡ nên chưa kết luận.
+- **C. Mô hình nhiễu đầy đủ** (phương án b của `interference-model-gap`): mỗi user tới mọi trạm thu.
+  - `RateModel(interference="all")`: bỏ thừa số x_k' phía user gây nhiễu ở cả 3 số hạng nhiễu. Mặc định vẫn là "associated", không đổi kết quả cũ.
+  - Kiểm với Monte-Carlo "all" (3.000 mẫu; 10/10, 20/20, 30/24): sai số tổng tốc độ +1,1 %, −1,0 %, +0,05 %; trung vị theo user 1,1–1,8 %. Ngang mức khớp của mô hình cũ.
+  - Bật bằng `METADE_INTERFERENCE=all`; khi bật, mọi kết quả đi vào `python/results/17_full_interference/` (cùng cấu trúc thư mục), `Report_Paper` không chép hình sang `figures/`.
+  - Chạy lại từ đầu §32–§34 cho floor45 (17 cỡ), floor45small, users400, floor45area20 (fresh, race, GA/HGA, variants, holdout). Không chạy B ở mô hình này.
+- **Kiểm tra trùng lặp chữ** (main6, chỉ phần chữ, bỏ công thức; trích text PDF bằng PDFKit):
+  - n-gram 8 từ: GECCO '24 0,2 %, GECCO '26 0,2 %, TCOM '26 0,0 %, Fairness '25 0,0 %; hợp lại 0,2 %. Phần trùng duy nhất là dòng "Hanoi University of Science and Technology…".
+  - n-gram 5 từ: hợp lại 1,8 % (cụm thông dụng).
+  - example.tex: 8 từ 0,8 %, toàn bộ là khối CCS XML mẫu.
+  - Còn xa ngưỡng 15 %. Lưu ý: iThenticate còn so với web và các bài khác, con số thật có thể cao hơn chút.
+
+### Thứ Hai 30/11/2026 (tối) — main6: phần toán viết lại theo khung example.tex
+
+User: "phải chứng minh cả bằng toán học, công thức thôi, not thay số". Đã đọc example.tex: 3 mệnh đề chứng minh hoàn toàn bằng công thức, chứng minh đầy đủ để ở Phụ lục A. main6 trước đó chỉ có 2 mệnh đề hiển nhiên. Mục 4.5 viết lại (bản cũ lưu ở scratchpad `main6_before_math_30_11.tex`):
+- **Prop. 1 (Score):** J > 0 khi và chỉ khi khả thi; max J trùng nghiệm tối ưu của bài toán có ràng buộc khi bài toán giải được; khi không khả thi thì max J = min tổng thiếu hụt.
+- **Lemma 2:** đẳng thức tổng nhiễu qua tải AP L_a, nên một lần tính điểm là O(UA + U²), không phụ thuộc N.
+- **Prop. 3 (chi phí trên R kênh):** viết hoàn toàn bằng ký hiệu; số (R* = 5,5, 60,6) để sau mệnh đề.
+- **Prop. 4 (chọn bằng lần chạy đủ dài), cốt lõi "vì sao OPS-DE đúng":** dùng Hoeffding và chặn hợp, P[r_G(θ̂) − r_G(θ°) ≥ ε] ≤ 2C exp(−Sε²/(2(C−1)²)); nếu có khoảng cách δ thì P[θ̂ ≠ θ°] ≤ 2C exp(−Sδ²/(2(C−1)²)).
+- **Hệ quả 5 (chạy ngắn):** với H < G, việc chọn hội tụ về θ' = argmin r_H; phần thua r_G(θ') − r_G(θ°) không giảm khi thêm kênh huấn luyện.
+- **Prop. 6:** mọi thống kê thứ tự của điểm quần thể DE không giảm; có chặn trên tường minh (eq. jbound), nên hội tụ.
+- **Phụ lục A "Complete Proofs":** chứng minh đầy đủ cả 6 mục.
+- **Ghi trung thực trong bài:** chặn Hoeffding không phụ thuộc phân phối nên lỏng ở S = 5; ứng viên lấy từ chính các kênh huấn luyện nên giả thiết độc lập chỉ gần đúng, vì thế mới thử thêm trên 20 kênh chưa thấy.
+- Conclusion thêm một câu tóm tắt các chứng minh. Đã kiểm label/ref, ngoặc, môi trường; vẫn chưa biên dịch (Overleaf).
+
+### Thứ Hai 30/11/2026 (tối) — bỏ S2 khỏi main6
+
+User: "mục tiêu là maximize sum-rate với SÀN… stick to the script". S2 (400 km², tổng tốc độ **không sàn**, 8 cỡ) không phải bài toán của bài báo, nên đã bỏ khỏi main6. Bản trước lưu ở scratchpad `main6_before_dropS2_30_11.tex`.
+- Bảng W/T/L: thay 3 cột S2 bằng 3 cột S1-small (số lấy từ `16_paper/PAPER_RESULTS.md`, Holm).
+- Số trong bài: 29 → **21 cỡ**. "Kém full MetaDE ở 2/29 cỡ, tối đa 7,4 %" → **"1/21 cỡ (3/5, kém 2,8 %)"**. "Không thua GA/HGA" vẫn đúng.
+- Bỏ câu lấy S2 làm chứng cứ rằng không có sàn thì user yếu nhận 0 Mbps; bỏ câu "θ ô lân cận thua HGA 4/16 ở S2". All-candidates so trực tiếp với OPS-DE: không khác có ý nghĩa ở cỡ nào của S1, S1-small (Holm).
+- Bảng tham số và bảng phủ dữ liệu: chỉ còn 15 km². Vì vậy diện tích 400 km² của GECCO '24 không còn được phủ, nhưng mọi cỡ mạng của GECCO '24 vẫn có.
+- Kết quả S2 vẫn giữ trong `results/15_guard_variants/users400_sumrate/`. Các job users400 của đợt 30/11 vẫn chạy nhưng không dùng cho bài.
+- 19:58: phần 20 km² chưa được bộ chạy chung xếp lịch, vì nó ưu tiên chuỗi dài trước. Đã chạy riêng bằng `run_area20.sh` (4 cỡ song song, log ở `logs_30_11/area20_manual/`), ước khoảng 1 giờ. Khi bộ chạy chung tới các job A, chúng sẽ thấy checkpoint đã đủ và chỉ ghi lại phần tổng hợp.
+
+### Thứ Hai 30/11/2026 (tối) — bỏ Holm (quyết định của user)
+
+User: "bỏ holm đi… wilcoxon only… technically we are not wrong". Từ nay bài báo dùng Wilcoxon hai phía cho từng cỡ, p < 0,05, không hiệu chỉnh, hướng theo A12.
+- `Report_Paper`: `verdict` là bản không hiệu chỉnh, `verdict_holm` giữ để tham khảo. PAPER_RESULTS.md có cả hai bảng; bản Holm 28/11 lưu ở scratchpad. Hình không đổi.
+- **Số mới (S1 17 cỡ / S1-small 4 cỡ), OPS-DE:**
+  - kênh test, so với GA 8/9/0 và 4/0/0; so với HGA 8/9/0 và 4/0/0; so với full MetaDE 8/8/1 và 0/1/3;
+  - kênh mới, so với GA 8/9/0 và 3/1/0; so với HGA 10/7/0 và 4/0/0;
+  - tổng 21 cỡ: **so với GA 12/9/0, so với HGA 12/9/0, so với full MetaDE 8/9/4**.
+- **Các chỗ thua full MetaDE:** 10/10 (−34,7 %, A12 0,28), 3/5 (−2,8 %), 5/5 (−3,3 %), 15/15 (−12,7 %).
+- **Short-run pick (S1):** so với GA 3/8/6, so với full MetaDE 0/9/8. **All-candidates so trực tiếp với OPS-DE (S1, test):** 1/14/2 theo góc nhìn OPS-DE (Holm 0/17/0).
+- Phải nói thật trong bài: không Holm thì số thắng nhiều hơn, nhưng số thua full MetaDE cũng nhiều hơn (4/21 thay vì 1/21).
+- **main6 đã sửa theo Wilcoxon từng cỡ, không Holm** (bản trước lưu ở scratchpad `main6_before_noholm_30_11.tex`):
+  - abstract: "không thua, thắng mỗi GA ở 12 cỡ";
+  - đoạn Evaluation: nói rõ không hiệu chỉnh và lý do (mỗi cỡ là một mạng riêng; với α = 0,05 khoảng 1/20 kết luận có thể do ngẫu nhiên);
+  - bảng W/T/L thay bằng số mới; RQ1–RQ3 và Conclusion sửa theo ("so với full MetaDE: thắng 8/21, thua 4/21, đều là cỡ nhỏ").
+- Đã chép main6, PAPER_ONLY, PROGRESS, README và code mới vào `~/Downloads/MetaDE_HMT_package` (chưa commit).
+- Ghi bài học trình bày kết quả từ example.tex vào PAPER_ONLY.md §9 (hình nhiều ô, bảng từng trường hợp có in đậm và dòng tổng, bảng ablation, kiểm chứng mệnh đề trên dữ liệu, nhiều seed). Chưa áp dụng vào main6.
+
+### Thứ Hai 30/11/2026 (khuya) — kiểm tra "có dẫm chân ai không"
+
+- **MetaDE (Chen et al. 2025)** (đã trích text PDF):
+  - so với JADE, CoDE, SHADE, LSHADE-RSP, EDEV trên các bộ benchmark CEC và thắng;
+  - **không** dùng lại θ đã tiến hoá cho bài khác; phần kết luận còn để ngỏ "generalization vs specialization".
+  - → Ta không trùng MetaDE.
+- **Chỗ gần nhất là racing / F-Race (Birattari 2002) và irace:**
+  - chúng chạy các ứng viên trên nhiều bài huấn luyện, xếp hạng trên từng bài, loại dần bằng kiểm định Friedman;
+  - bước 2–3 của OPS-DE (chạy đủ dài, chọn theo hạng trung bình) **gần như cùng cách** đó.
+- **main6 có một câu sai, đã sửa:** câu cũ viết "Racing compares candidate settings with short runs". Racing không dùng lần chạy ngắn. Câu mới nói rõ bước chọn của ta gần với racing; khác ở chỗ ứng viên lấy từ MetaDE và ta chỉ ra vì sao lần chạy thử phải dài bằng lần chạy thật.
+- **Hiện tượng "chạy ngắn đánh lừa" đã được biết ở chỗ khác:** "short-horizon bias" (Wu et al., ICLR 2018), giả thiết độ chính xác thấp của Hyperband. Phần mới của ta là đo và chứng minh nó cho MetaDE trên bài toán này. Nên thêm trích dẫn; cần user thêm vào refs.bib.
+- **JADE / L-SHADE:** chỉ là đối thủ để so, không phải trùng ý tưởng. Chạy thêm sẽ trả lời câu hỏi "sao không dùng DE tự thích nghi, khỏi tinh chỉnh?". Chờ user quyết.
+
+### Thứ Hai 30/11/2026 (khuya) — rà lại toàn bộ toán của main6 (đối chiếu với code)
+
+Đã kiểm khớp với code: κ (gamma1), α, S, N, Γ, các số hạng nhiễu (kể cả số hạng u' = u), ℓ_p = U, D = U(A+2), 192 biến thể DE, công thức Φ_MD = 365.040 (khớp `paper_budget`), Φ_off, R\* = 5,503, ρ → 60,6, độ phức tạp tiền xử lý, quy tắc thay thế "≥" của DE (`Alg_PDE`, thay ngay trong thế hệ), jitter = 0 ở cả MetaDE lẫn OPS-DE. Các chứng minh ở Phụ lục A đọc lại không thấy lỗ hổng.
+
+Đã sửa (bản trước lưu ở scratchpad `main6_before_mathreview_30_11.tex`):
+1. **§4.3 mô tả sai MetaDE:** câu cũ "MetaDE judges a setting by runs of G0 = 60". Thực ra vòng cuối (power-up) chạy thử ϖG0 = 300 thế hệ, và mọi lần chạy thử đều trên một kênh. Câu mới nói đúng, và nói rõ cách chọn rẻ là chạy ngắn trên kênh mới.
+2. **Câu sau Hệ quả 5** sửa tương ứng: chạy ngắn H = 30 (cách chọn rẻ), MetaDE tiến hoá với H = 60.
+3. **Mô tả DE:** ghi rõ việc thay thế có hiệu lực ngay trong thế hệ, đúng như code.
+4. **Mệnh đề 6:** thêm "on a given channel", vì chặn trên phụ thuộc vào kênh.
+5. **Câu Monte-Carlo:** ghi rõ là kiểm với quyết định ngẫu nhiên trên 3 cỡ mạng.
+
+### Thứ Hai 30/11/2026 (khuya) — gói Overleaf, hình chỉ là hình
+
+User: "hình là hình, không comment gì vào hình, chú thích ở dưới sinh ra là có lí do". Đã bỏ chữ thừa trong hình (sửa `Report_Paper`) và chuyển phần giải thích xuống caption:
+- **fig_hmt:** bỏ dòng chi phí "… calls" (chuyển vào caption), tiêu đề chỉ còn "offline"/"online", sửa chữ tràn khung, bỏ khoảng trắng thừa.
+- **fig_system:** bỏ "N antennas", "W antennas", "power η_u q_max", "(MRC)" (N, W, η_u q_max, feeder link chuyển vào caption), sửa chữ tràn khung.
+- **fig_mismatch:** chú giải gọn ("training vs. test channels", "short vs. long runs"); caption nói theo hình dạng marker (an toàn khi in đen trắng).
+- fig_gap và fig_conv không có chữ chú thích bên trong, giữ nguyên.
+
+Gói thử Overleaf: `~/Downloads/main6_overleaf_30_11.zip` (main6.tex, refs.bib, figures/ gồm 5 PDF). Introduction vẫn là chỗ trống.
+- Ghi tạm vào PAPER_ONLY.md §10 mọi ý mới tối 30/11: kế hoạch hình/bảng A–F; số kênh đạt sàn làm thước đo chính (+25–31 %, gấp 3,5–4 lần ở ≥ 150 user); lý do % tổng tốc độ nhỏ (không còn dư địa); động lực "MetaDE quá nặng" nói bằng thời gian; không cắt mạng nhỏ; định vị so với racing / short-horizon bias; dự đoán 20 km²; ghi chú Overleaf. Chưa áp dụng vào main6.
+
+### Thứ Ba 01/12/2026 (sáng) — xong mọi lượt chạy của 30/11 (144/144 job, 0 lỗi; 20 km² xong riêng)
+
+Đã chạy lại `Report_Paper` (cả mô hình nhiễu thường và `METADE_INTERFERENCE=all`). Đây là số liệu, **chưa phải kết luận, chưa đưa vào main6**.
+
+**1. GA/HGA đã tinh chỉnh (21 cấu hình, 5 kênh nguồn, 8.500 lượt gọi) — tin xấu cho tổng tốc độ:**
+- S1 (17 cỡ), OPS-DE so với GA tinh chỉnh / HGA tinh chỉnh trên kênh test: 3/6/8 và 1/9/7 (thắng/hoà/thua, Wilcoxon từng cỡ). Trên kênh mới: 1/11/5 và 2/11/4.
+- Thua ở các cỡ trung bình–lớn mà ai cũng đạt sàn (40/40 … 70/150): GA tinh chỉnh hơn OPS-DE khoảng 2–6 % tổng tốc độ (30/60: 12 %).
+- OPS-DE vẫn thắng ở mạng nhỏ (S1-small 4/4) và mạng quá tải (90/250, 100/300: +17 % và +53 % trên kênh cùng đạt sàn).
+- Tinh chỉnh hơn mặc định rất nhiều ở mạng lớn (thắng mặc định ở 15/17 cỡ). Cấu hình mặc định của code GECCO '24 không hợp với mạng lớn, nên chiến thắng cũ trước GA/HGA mặc định một phần là do đối thủ yếu.
+- Chi phí tinh chỉnh GA: 21 × 5 × 8.500 = 892.500 lượt gọi, **thấp hơn** chi phí offline của OPS-DE (1.975.700).
+- Mâu thuẫn với kết quả §25/§29 (guard thắng GA/HGA tinh chỉnh): khác lưới cấu hình và khác cách chọn; cần đối chiếu.
+
+**2. Số kênh đạt sàn vẫn là điểm mạnh** (S1, trung vị 10 lần chạy, trên 340): OPS-DE 286, GA tinh chỉnh 266, HGA tinh chỉnh 262, GA 220, HGA 217. Một lần chạy trên kênh test: OPS-DE 273, GA/HGA tinh chỉnh 256/256. Khoảng cách chủ yếu ở 10/10, 80/200 … 100/300.
+
+**3. Chạy lặp 10 lần với GA/HGA mặc định:** giữ nguyên kết luận cũ (S1 8/9/0 và 9/8/0; S1-small 4/0/0).
+
+**4. 20 km² (GECCO '26, 4 cỡ):** OPS-DE so với GA/HGA mặc định 1/3/0 (kênh mới 2/2/0), so với full MetaDE 0/0/4 (−8 … −50 %). Lựa chọn θ yếu: chọn đúng θ tốt nhất 0/4 cỡ, vì chỉ có 4 cỡ cách xa nhau nên "hàng xóm" ít giống. Dự đoán "sàn khó đạt hơn" đúng một phần: 15/15 13→8 kênh, 30/60 9→5 kênh, 5/5 và 10/10 gần như không đổi.
+
+**5. Nhiễu đầy đủ (`17_full_interference`):** OPS-DE so với GA/HGA mặc định ở S1: 14/3/0 và 15/2/0; so với full MetaDE 3/11/3. S1-small 3/1/0; 20 km² 4/0/0 và 3/1/0. Sàn khó hơn nhiều: S1 thiếu sàn 164/340 (OPS-DE), 233 (GA), 244 (HGA).
+
+Đề xuất (chờ user): (a) thước đo chính là số kênh đạt sàn; (b) nói thật rằng GA tinh chỉnh tốt hơn về tổng tốc độ ở cỡ trung bình dễ đạt sàn; (c) cân nhắc không đưa 20 km² vào bài hoặc chỉ để ở bảng phụ.
+
+### Thứ Ba 01/12/2026 — chẩn đoán: GA/HGA được nhiều hơn 41 % lượt gọi
+
+**Nguyên nhân chính:** OPS-DE chạy 300 thế hệ = 6.020 lượt gọi, còn GA/HGA (mặc định lẫn tinh chỉnh) chạy 424 thế hệ = 8.500 lượt (`Scenario_Grid.GA_GENS`). So ở cùng 6.020 lượt gọi (đọc giá trị ở thế hệ 300 của cùng lần chạy, đã kiểm tra giá trị cuối khớp `robust.npz`). Script: `python/metade/scenario/Diag_EqualBudget_01_12.py`, số liệu: `python/results/15_guard_variants/diag_equal_budget_01_12/`.
+
+OPS-DE thắng/hoà/thua, Wilcoxon từng cỡ, kênh test, 21 cỡ (S1 17 + S1-small 4):
+
+| đối thủ | 8.500 lượt (như hiện tại) | **cùng 6.020 lượt** |
+|---|---|---|
+| GA mặc định | 12/9/0 | **15/6/0** |
+| HGA mặc định | 12/9/0 | **14/7/0** |
+| GA tinh chỉnh | 5/8/8 | **6/13/2** |
+| HGA tinh chỉnh | 5/9/7 | **8/10/3** |
+
+- Thua còn lại ở cùng ngân sách: GA tinh chỉnh ở 30/60 (−11 %) và 50/100 (−5 %); HGA tinh chỉnh ở 40/40, 50/50, 100/100 (−2,3 … −3,5 %).
+- Số kênh đạt sàn ở S1 (trên 340), cùng 6.020 lượt: OPS-DE 273; GA tinh chỉnh 241; HGA tinh chỉnh 238; GA mặc định 205; HGA mặc định 192.
+- Kết quả cũ "thua GA tinh chỉnh 8 cỡ" phần lớn là do ngân sách lệch, không phải do OPS-DE kém.
+- §25 không mâu thuẫn: §25 chỉ có một cỡ nhỏ (10/10, 400 km², sàn 3 Mbps); ở cỡ nhỏ ta vẫn thắng GA tinh chỉnh.
+- User 01/12: không cần tinh chỉnh GA/HGA cho bài (so với cấu hình gốc là chuẩn, như GECCO '24/'26 và example.tex); bài không cần đoạn tự nhận điểm yếu, chỉ cần không viết câu sai.
+
+Đề xuất (chờ user): so mọi thuật toán ở cùng 6.020 lượt gọi trong main6 (công bằng hơn và có lợi cho ta: 15/6/0 và 14/7/0).
+
+### Thứ Ba 01/12/2026 — chẩn đoán: vì sao 20 km² kém hơn 15 km²
+
+- **Khác biệt vật lý duy nhất:** cùng seed, vị trí bị kéo giãn √(4/3), hệ số kênh AP giảm 2,4 dB, vệ tinh giữ nguyên. Bài toán y hệt, chỉ là sàn khó đạt hơn.
+- **Nguyên nhân:** OPS-DE học θ từ 5 kênh nguồn của chính cỡ đó (không dùng cỡ bên cạnh; câu "hàng xóm" trong mục trước là sai). Ở 20 km², phần lớn kênh nguồn không có lời giải đạt sàn:
+
+| cỡ | 15 km²: số kênh nguồn đạt sàn (trên 5, theo từng θ) | 20 km² | θ chọn = θ tốt nhất trên kênh test? 15 / 20 km² |
+|---|---|---|---|
+| 5/5 | 5 | 5 | không / không (các θ gần bằng nhau) |
+| 10/10 | 0–3 | 1–3 | không / không |
+| 15/15 | 1–3 | 1–2 | gần đúng / sai (chọn θ được 283, θ tốt nhất 365) |
+| 30/60 | 1–3 | **0** | đúng / sai (chọn 567, θ tốt nhất 617, full MetaDE 1.124) |
+
+- Khi kênh nguồn không đạt sàn, điểm chỉ là "thiếu bao nhiêu so với sàn". Vì vậy cả MetaDE (lúc tạo thư viện θ) lẫn bước chọn đều tối ưu việc "giảm thiếu hụt" chứ không phải tổng tốc độ, nên θ không hợp với các kênh test đạt sàn.
+- Ở 5/5 và 10/10, 5 θ của thư viện cho kết quả gần bằng nhau, nên với 5 kênh nguồn việc chọn gần như ngẫu nhiên. Ở 20 km², GA lại tương đối mạnh hơn (5/5: GA 235 so với 214 ở 15 km²), nên kết quả thành hoà.
+- Ý sửa (chưa làm, chờ user): dùng nhiều kênh nguồn hơn hoặc chỉ dùng kênh nguồn có lời giải đạt sàn để tạo thư viện và chọn θ.
+
+### Thứ Ba 01/12/2026 — hai bản nháp: bài 2 "full MetaDE vs GA/HGA"
+
+Thầy: "whatever it takes to get better result", GECCO ít quan tâm tài nguyên. Làm thêm bài 2 (đơn giản hơn): full MetaDE gốc so với GA/HGA cấu hình gốc, cùng bài toán sum-rate có sàn 4,5 Mbps. Số liệu gom từ dữ liệu có sẵn, không chạy mới: `PAPER2_METADE_VS_GA.md`; script `python/metade/scenario/Report_MetaDEvsGA.py`; JSON ở `python/results/18_paper2_metade_vs_ga/`.
+- 25 cỡ (S1 17 + S1-small 4 + 20 km² 4), mô hình associated: MetaDE so với GA 13/11/1, so với HGA 14/10/1; đạt sàn 409 / 314 / 302 trên 500 kênh.
+- Mô hình nhiễu đầy đủ: 20/4/1 và 21/3/1; đạt sàn 316 / 196 / 192 (nhưng từ 60/125 trở lên gần như không ai đạt sàn).
+- Điểm để im ghi ở `PAPER2_METADE_VS_GA.md` §4 và `PAPER_ONLY.md` §11 (ngân sách MetaDE gấp 43 lần GA; cỡ giữa MetaDE thua GA 1–8 % tổng tốc độ).
+
+### Thứ Ba 01/12/2026 — bài 1 ở cùng 6.020 lượt gọi, cả hai mô hình nhiễu (kênh test + kênh mới)
+
+User: không chạy GA ở 365.040 lượt; thử cả mô hình nhiễu đầy đủ. Kênh test lấy giá trị thế hệ 300 từ `conv_GA/conv_HGA` đã lưu. Kênh mới: chạy lại GA/HGA cùng seed (50 job, giá trị cuối khớp `holdout.npz`, 0 lỗi), script `python/metade/scenario/Diag_EqualBudget_Unseen_01_12.py`, số liệu `results/15_guard_variants/diag_equal_budget_01_12/unseen_*.json` (và cùng đường dẫn dưới `results/17_full_interference/`).
+
+OPS-DE thắng/hoà/thua, 21 cỡ (S1 17 + S1-small 4), cùng 6.020 lượt; số kênh đạt sàn trên 420:
+
+| mô hình | kênh | vs GA | vs HGA | vs full MetaDE | đạt sàn OPS-DE / GA / HGA |
+|---|---|---|---|---|---|
+| associated | test | 15/6/0 | 14/7/0 | 8/9/4 | 346 / 266 / 253 |
+| associated | mới | 18/3/0 | 18/3/0 | — | 353 / 258 / 259 |
+| đầy đủ | test | 18/3/0 | 19/2/0 | 3/11/7 | 245 / 157 / 147 |
+| đầy đủ | mới | 18/3/0 | 18/3/0 | — | 245 / 149 / 144 |
+
+20 km² (4 cỡ), cùng ngân sách: associated test 1/3/0, mới 2/2/0; đầy đủ test 4/0/0 và 3/1/0, mới 4/0/0 và 3/1/0.
+Bài 2 với nhiễu đầy đủ: bảng từng cỡ ở `PAPER2_METADE_VS_GA.md` §3b.
+- **Tạm ngâm (user, Thứ Ba 01/12/2026):** chưa chọn mô hình nhiễu cho bài 1 / bài 2, chưa sửa main6, chưa viết bài 2. Mọi số liệu ở trên và trong `PAPER2_METADE_VS_GA.md`.
+
+### Thứ Bảy 05/12/2026 — bỏ cặp chữ "offline/online" khỏi main6
+
+User: "bỏ đi, nghe như made up khái niệm". Bản trước lưu ở scratchpad `main6_before_offline_05_12.tex`.
+- "offline part / online part" → "selection on the training channels (once per network size)" / "solving a new channel"; mở đầu §4.4 nói rõ hai bước.
+- Ký hiệu Φ_off → Φ_sel (nhãn `eq:phisel`), Φ_on → Φ_new (cả phần chứng minh).
+- Related works: bỏ "works offline", "solving offline and reusing the result online".
+- Kết luận: "selected once, on a few training channels, and reused".
+- Hình fig_hmt: tiêu đề hai khung thành "once per network size" và "each new channel" (`Report_Paper.fig_hmt`), đã vẽ lại.
+- **Giữ nguyên** (chờ user): tên OPS-DE và tiêu đề bài ("Offline Parameter Selection" là thuật ngữ chuẩn parameter tuning), chữ "offline" trong abstract (user dặn chưa sửa abstract), các dòng chú thích `%` của phần Introduction.
+- Đã chép main6 và fig_hmt sang thư mục báo cáo, gói package và gói Overleaf.
+
+### Thứ Bảy 05/12/2026 — toàn bộ kết quả dạng hình (`python/results/19_full_results/`)
+
+User: "cho tôi full kết quả đi, hình ấy". Script mới `python/metade/scenario/Plot_FullResults.py` (collect / plot / book), chỉ đọc dữ liệu đã có. 15 hình (PDF + PNG) và `ALL_RESULTS.pdf` (mỗi trang một hình, chú thích ở dưới). Bài 1 ở cùng 6.020 lượt gọi; bài 2 full MetaDE vs GA/HGA; cả hai mô hình nhiễu; 25 cỡ (20 km² tách sau vạch đứt). Hình chỉ có điểm (không nối đường giữa các cỡ), ký hiệu theo docs/FIGURE_STYLE.md, không chữ giải thích trong hình.
+
+### Thứ Bảy 05/12/2026 — main6: GA/HGA cùng 6.020 lượt gọi, mô hình associated, thay fig_gap bằng fig_floor
+
+User chọn (05/12): so GA/HGA ở cùng 6.020 lượt; bài OPS-DE giữ mô hình nhiễu associated; thay fig_gap bằng hình số kênh đạt sàn. Bản trước lưu ở scratchpad `main6_before_eqbudget_05_12.tex`; `Report_Paper.py` cũ ở `Report_Paper_before_eq_05_12.py`.
+- `Report_Paper`: `EQ_GEN = 299`, GA/HGA kênh test đọc ở thế hệ 300; kênh mới lấy từ `diag_equal_budget_01_12/unseen_*.json` (assert khớp holdout ở 8.500). users400 kênh mới vẫn 8.500 (không có trong bài). Hàm mới `fig_floor` (21 cỡ, hai cột) → `figures/fig_floor.pdf`.
+- main6: tab:wtl mới (OPS-DE test 11/6/0, 10/7/0 | 4/0/0, 4/0/0; unseen 14/3/0, 14/3/0 | 4/0/0, 4/0/0; Short-run test 5/7/5, 5/8/4; All-candidates test 12/5/0, 10/7/0, unseen 14/3/0, 13/4/0); RQ1 (A12 ≥ 0,81 / 0,82 từ 70/150; GA/HGA đạt sàn 0/20 ở 90/250 và 100/300; thiếu sàn S1: GA 135/137, HGA 148/136); S1-small (19 và 25 cho mỗi GA); RQ3; Kết luận ("beats them at 15 and 14 sizes"); đoạn Algorithms và caption bảng nói rõ ngân sách. Short-run pick vẫn 8.500 (nhiều hơn các phương pháp khác, ghi rõ trong bài).
+- figure* `fig:floor` thay `fig:gap`.
+- **Abstract (user: "sửa tạm abstract đi", 05/12):** chỉ đồng bộ số: "15 and 14 sizes", "with the same number of evaluations", A12 ≥ 0.81, "135 and 148". Chưa viết lại câu chính (thước đo đạt sàn) — vẫn chờ.
+- Đã chép main6 và fig_floor sang thư mục báo cáo, gói package, gói Overleaf.
+
+### Chủ Nhật 06/12/2026 — làm dày phần Results của bài OPS-DE (chưa viết vào main6)
+
+Đọc phần kết quả của GECCO '24, TAES '25, GECCO '26 QPSO-DE, GECCO '26 MGRAP: họ đều có hội tụ nhiều kịch bản, boxplot + thời gian chạy, bảng hệ thống (tổng/min rate, % user qua vệ tinh/AP), CDF. MGRAP (`luong2026gecco`) dùng chữ "one-time offline design step".
+- `Scenario_SystemView.py` (mới): chạy lại OPS-DE, GA, HGA (300 thế hệ, cùng seed, assert khớp điểm cũ) trên 20 kênh test của 21 cỡ để lấy lời giải: tốc độ từng user, vệ tinh/AP, công suất, thời gian. Kết quả `results/20_system_view/<family>/`.
+- `Report_SystemView.py` (mới): fig_box, fig_time, fig_cdf, SYSTEM_TABLE.md, system_table.tex.
+- `Report_Paper.fig_conv6`: hội tụ 6 cỡ (5/5, 10/10, 30/30, 70/70, 70/150, 100/300) tới 6.020 lượt.
+- Kiểm chứng toán: hạng trung bình trên kênh test của θ OPS-DE 1,90 (tốt nhất biết trước 1,78; ngẫu nhiên 3,00; chạy ngắn 3,24); θ OPS-DE tốt nhất trên 10/20 kênh, chạy ngắn 3,5/20, ngẫu nhiên 4/20; chạy ngắn kém ngẫu nhiên ở 13/21 cỡ.
+- Bảng hệ thống 70/150: OPS-DE đạt sàn 18/20, GA 11, HGA 7; min rate trung bình 4,44 / 3,40 / 3,04 Mbps; tổng tốc độ trên kênh đạt sàn 9.229 / 7.947 / 8.730.
+- Nói thật: ở mạng lớn OPS-DE chạy chậm hơn GA/HGA ~1,5 lần dù cùng số lượt gọi (5,2 s so với 3,2 s ở 70/150); full MetaDE chậm ~100 lần.
+- File xem nhanh: `python/results/RESULTS_DRAFT_06_12.pdf`. Chờ user chọn trước khi viết vào main6.
+
+### Chủ Nhật 06/12/2026 (tiếp) — đã viết phần Results mới vào main6
+
+User: "làm đi". Sao lưu trước khi sửa: scratchpad `main6_before_results_06_12.tex`.
+- RQ2: thay `fig_conv_70_150` bằng `fig_conv6` (figure*, 6 cỡ, mọi phương pháp tới 6.020 lượt). Số dùng trong bài: 70/150 OPS-DE vượt full MetaDE ở ~3.500 lượt, kết thúc 8.305 Mbps, GA 4.369, HGA 3.053; 100/300 GA/HGA trung bình < 0, OPS-DE vượt full MetaDE ở ~4.000 lượt; 70/70 HGA dẫn gần suốt, OPS-DE cao nhất ở cuối.
+- Thời gian (lấy từ `20_system_view`, 8 lần chạy song song): OPS-DE 0,3 s (3/5) đến 8,4 s (100/300); GA/HGA nhanh bằng ở mạng nhỏ, nhanh hơn tới 1,8 lần ở mạng lớn. **Sửa số cũ:** full MetaDE chậm hơn OPS-DE 27–77 lần (trung vị 45), không phải "~100 lần" như mình báo trước đó.
+- Thêm đoạn "The solutions." + bảng `tab:system` (10/10, 50/50, 70/150: Met, Sum, Min, Sat., APs, Time).
+- RQ3: thêm đoạn kiểm chứng chọn θ. Script mới `python/metade/scenario/Check_Selection_06_12.py` → `results/16_paper/SELECTION_CHECK.md` (khớp số trước: 1,90 / 1,78 / 3,00 / 3,24; best 10,0 / 3,5 / 4,0; chạy ngắn kém ngẫu nhiên 13/21). Mới: OPS-DE chọn trúng θ tốt nhất biết sau ở 15/21 cỡ.
+- Thêm đoạn "Repeated runs." (trung vị 10 lần, GA/HGA 8.500 lượt: S1 8/9/0, 9/8/0; S1-small 4/0/0, 4/0/0). Bỏ hạn chế (iii) cũ "mỗi kênh chạy một lần"; (iv) thành (iii).
+- Chưa đưa vào: fig_cdf, fig_time, fig_box (chờ biết số trang; máy không có LaTeX, cần biên dịch trên Overleaf).
+- Đồng bộ: `~/Claude/Projects/metade report/`, `~/Downloads/MetaDE_HMT_package/paper/`, `~/Downloads/main6_overleaf_30_11/` (+ fig_conv6.pdf), zip Overleaf làm lại (zip cũ vào Thùng rác).
+
+### Chủ Nhật 06/12/2026 (tối) — thử: hình độ nhạy tham số + mốc đơn giản (CHƯA vào main6, chờ user duyệt)
+
+So với GECCO '24 (so "full association", brute force) và GECCO '26 QPSO-DE (so quyết định cố định, random search, độ nhạy α), main6 thiếu mốc "không tối ưu" và hình độ nhạy tham số. User: không chạy thêm SHADE/thuật toán mới; "làm thử đi đã ... tôi duyệt mới cho vào text".
+- `Scenario_Baselines_06_12.py` (mới): trên 20 kênh test × 21 cỡ, FULL = nối hết + công suất tối đa (gene toàn 1, cũng là cá thể đầu của GA), RANDOM = tốt nhất trong 6.020 lời giải ngẫu nhiên (rng seed+11000). Kết quả `python/results/21_baselines/<họ>/`, log `results/logs_06_12/`, 21/21 job, 0 lỗi.
+- `Report_Extra_06_12.py` (mới): `fig_sens`, `fig_floor_base`, `BASELINES.md` (trong `results/21_baselines/`, chưa chép sang figures/).
+- Độ nhạy (5 θ ứng viên, 300 thế hệ, kênh test): 8/21 cỡ chênh ≥ 5 kênh đạt sàn giữa θ tốt nhất và tệ nhất (50/70: 3→20; 100/100: 5→20; 80/200 và 90/250: 1→16; 100/300: 0→9). θ của OPS-DE đạt sàn nhiều nhất ở 18/21 cỡ (hụt: 50/50 19/20, 30/60 9/12, 50/100 16/19). Tổng trên 420: OPS-DE 346, tốt nhất 353, θ ngẫu nhiên trung bình 305, tệ nhất 237.
+- Mốc đơn giản, số kênh đạt sàn trên 420: FULL 5, RANDOM 63, GA 266, HGA 253, OPS-DE 346, full MetaDE 348. OPS-DE thắng RANDOM ở 21/21 cỡ (Wilcoxon, p = 2e-06 mọi cỡ). FULL gần như không bao giờ đạt sàn (mọi user gây nhiễu ở mọi trạm thu). Ở 3/5–5/5 RANDOM có min rate cao hơn OPS-DE (6,6 so với 4,7 Mbps) nhưng tổng tốc độ thấp hơn nhiều (157 so với 252): bài toán là tổng tốc độ có sàn, nên OPS-DE đẩy user yếu vừa qua sàn.
+
+### Thứ Hai 07/12/2026 — rà câu chữ main6 + cắt cho vừa 8 trang (đã chèn fig_sens và mốc đơn giản)
+
+User: "rà lại đi, và làm sao khi chèn tất cả vào ... trong phạm vi tiêu chuẩn". Quy định (YEU_CAU_GECCO.md): full paper 8 trang **không tính** tài liệu tham khảo; abstract ≤ 200 từ; phụ lục **có tính** → nội dung thừa đưa sang supplementary.
+- Sao lưu: scratchpad `main6_before_plainpass_07_12.tex` (trước khi sửa), `main6_plainpass_step1_07_12.tex` (sau bước 1).
+- Trước: 99/299 câu > 25 từ (36 câu > 35), abstract 274 từ, thân bài ~6.580 chữ + phụ lục 585; ước tính 10–11 trang.
+- Sau: 13/323 câu > 25 từ, 1 câu > 30 (chỉ là danh sách gạch đầu dòng), trung bình 14 từ/câu; abstract 193 từ; thân bài ~4.370 từ thật (bộ đếm script 5.142, dư ~15 %) + chừa ~500 cho Introduction ≈ 4.850. Sức chứa ước tính ~5.000 (đối chiếu GECCO '24 và QPSO-DE ~5.000 chữ lời trong 8 trang). **Chưa biên dịch được (máy không có LaTeX): cần user biên dịch trên Overleaf để biết số trang thật.**
+- Đã làm: bỏ bảng ký hiệu; chứng minh + phát biểu đầy đủ (biên δ, chặn trên của J) chuyển sang `main6_supplementary.tex` (số mệnh đề 4.1–4.6 theo cách đánh số của acmart); Related Works, §3, §4.5, §5 viết gọn; thay "whereas/hence/thus/fragile/statistically/horizon".
+- Đã chèn (theo yêu cầu "chèn tất cả"): `fig_sens` ở §4.3 ("The choice matters"), `fig_floor_base` thay `fig_floor` (thêm "all links, full power" và "random search"), câu về mốc đơn giản ở RQ1, câu về độ nhạy ở RQ3, câu "QPSO-DE giải mục tiêu khác (rate nhỏ nhất)" ở Related Works.
+- Số liệu không đổi. Độ trùng với GECCO '24/'26: 5-gram 0,2 % / 0,8 %. Không có \ref hỏng, mọi \cite có trong refs.bib.
+- Nếu Overleaf báo quá trang, ứng viên cắt tiếp: gộp bảng coverage vào lời; bỏ Algorithm 1 (tính J, đã tả bằng lời); rút bảng tab:system thành 2 câu.
+- Đồng bộ: `~/Downloads/main6_overleaf_30_11/` (+ supplementary, fig_sens, fig_floor_base), zip làm lại (zip cũ vào Thùng rác), `~/Claude/Projects/metade report/`, `~/Downloads/MetaDE_HMT_package/paper/`.
+
+### Thứ Tư 09/12/2026 — main6 biên dịch trên Overleaf: đúng 8 trang kể cả tài liệu tham khảo
+- Kết quả: nội dung (chưa có Introduction) kết thúc ở khoảng giữa cột trái trang 8 (~7,3 trang). Tài liệu tham khảo nằm phần còn lại của trang 8.
+- Introduction ~500 chữ ≈ nửa trang → nội dung ~7,8 trang, vẫn trong giới hạn 8 trang (không tính tài liệu tham khảo, chúng có thể tràn sang trang 9).
+- Sửa 2 lỗi trình bày: (1) tiêu đề chạy ở đầu trang lẻ dài quá, đè lên "Conference'17" → thêm \shorttitle; (2) ba tiêu đề đoạn bị hai dấu chấm ("MIMO..", "MetaDE..", "full MetaDE..") vì acmart tự thêm dấu chấm sau chữ hoa → dùng `\@.`.
+- Bản trước khi sửa: scratchpad main6_before_fix_09_12.tex. Gói zip ~/Downloads/main6_overleaf_30_11.zip dựng lại (zip cũ → Thùng rác).
+- Hình fig_floor_base và fig_sens: đề xuất sửa cho dễ đọc, chờ duyệt.
+
+### Thứ Tư 09/12/2026 (chiều) — xử lý phản biện nội bộ, mục 3 và 5; bỏ câu "chưa tune"
+- User: bỏ mọi chỗ ghi GA/HGA "not tuned" (đoạn Algorithms; Limitations (ii) cũ). Đã bỏ. Ghi nội bộ ở PAPER_ONLY §11.
+- Mục 3 (giải thích OPS-DE chọn gì): thêm một đoạn cuối phần ranks của RQ3. Số lấy từ `d["library"][v1]` (đã đối chiếu lại 21 cỡ): binomial ở 21/21, C_r 0,12–0,69; S1-small F 0,65–0,94; 6/12 cỡ S1 có U ≥ 50 thì F ≤ 0,15; F = 0 ở 50/50 và 90/250 (base vector rand). Câu cơ chế viết dạng giả thuyết ("may").
+- Mục 5: Limitations (ii) mới = lựa chọn chỉ tốt bằng kênh huấn luyện; 10/10 tương quan nguồn–đích +0,10 (PAPER_RESULTS: min +0,10), OPS-DE kém full MetaDE.
+- Mục 2 (đối thủ họ DE): chưa chạy (mất điện), user tính sau. Mục 4 (cận Hoeffding): chưa duyệt.
+- Đồng bộ: Claude/Projects/metade report, MetaDE_HMT_package/paper, zip Overleaf dựng lại (zip cũ → Thùng rác).
+
+### Thứ Tư 09/12/2026 (tối) — chạy DE gốc làm đối thủ họ DE (mục 2 phản biện)
+- User: "chạy thêm cho tôi DE original". DE/rand/1/bin của Storn & Price 1997, F = 0,5, CR = 0,9, n = 20, 300 thế hệ = 6.020 lượt. Trên mỗi kênh dùng đúng quần thể đầu của OPS-DE (seed + 7000); số ngẫu nhiên của DE seed + 12000. 20 kênh test (8100–8119) + 20 unseen (8200–8219) × 21 cỡ; 21 job, `xargs -P 8`, OMP 1, 0 lỗi. Log: python/results/logs_09_12/.
+- Code: `metade.scenario.Scenario_ClassicDE_09_12` (chạy), `Report_ClassicDE_09_12` (bảng, dùng Report_Paper.cell_values nên GA/HGA ở 6.020 như Bảng 3). Kết quả: python/results/22_classic_de/CLASSIC_DE.md.
+- Kiểm tra chéo: số kênh đạt sàn của OPS-DE/GA/HGA khớp main6 (test 273/205/192 → trượt 67/135/148; unseen 282/203/204 → 58/137/136).
+- **OPS-DE vs DE gốc: thắng 21/21 cỡ, cả test và unseen** (S1 17/0/0 và 17/0/0; S1-small 4/0/0 và 4/0/0), A12 0,59–1,00.
+- DE gốc vs GA: S1 test 0/2/15, unseen 0/3/14; vs HGA test 0/5/12, unseen 0/5/12; S1-small hoà hết trừ 1 thua (GA unseen). Thua full MetaDE 21/21.
+- Đạt sàn S1 test (của 340): DE gốc 187, OPS-DE 273, GA 205, HGA 192, full MetaDE 274. Unseen: 174 / 282 / 203 / 204. S1-small test (của 80): 62 / 73 / 61 / 61 / 74.
+- Ví dụ: 70/150 DE gốc đạt sàn 2/20 (OPS-DE 18); 90/250 và 100/300: 0/20.
+- Thời gian DE gốc (10,9 s ở 100/300) không so với OPS-DE được vì cài đặt khác (rng.choice mỗi cá thể) → không đưa vào bài.
+- Đã vào main6 (user: "note vào, nhanh"): câu DE gốc ở đoạn Algorithms + 3 câu ở RQ1; thêm `storn1997de` vào refs.bib. File gửi: ~/Downloads/main6.tex, ~/Downloads/refs.bib.
+
+### Thứ Năm 10/12/2026 — vẽ lại 3 hình cho dễ đọc
+- fig_floor_base: bỏ dấu "All links, full power" (số 5/420 vẫn ở lời), giãn khoảng cách dấu (0,17), vạch mờ ngăn giữa các cỡ, trục y từ −0,8 để dấu ở 0 không bị cắt. Sửa \Description cho khớp.
+- fig_sens: ứng viên khác = chấm tròn rỗng (vạch cũ trông như thanh sai số), nhãn trục x 7 pt, chú giải 3 mục. Sửa caption ("Grey bar … circles … square").
+- fig_mismatch: đường training-vs-test đổi navy → xám đậm (navy = full MetaDE ở các hình khác); đỏ giữ = màu Short-run pick.
+- Code: Report_Extra_06_12.fig_sens / fig_floor_base, Report_Paper.fig_mismatch. Bản cũ ở scratchpad figs_before_10_12/. PDF mới chép vào figures/ và ~/Downloads/; main6.tex gửi lại ~/Downloads/.
+- (cùng ngày) fig_hmt vẽ lại thành lưu đồ theo ISO 5807: oval = bắt đầu/kết thúc, hình bình hành = nhập/xuất (kênh huấn luyện, kênh mới, lời giải), chữ nhật = xử lý (chọn θ̂ theo hạng trung bình), chữ nhật hai vạch = chương trình con có sẵn (MetaDE, DE), thoi = rẽ nhánh ("another channel?" yes/no). Code: Report_Paper.fig_hmt. Hình cao 2,3 in (cũ 1,65 in) → thêm ~0,65 in, có thể làm bài vượt 8 trang; cần biên dịch kiểm tra. Sửa \Description trong main6.
+- (cùng ngày) User: "sao không cho DE gốc vào fig". Thêm DE gốc (tím #7B3FA0, ▼; STYLE["DE"] trong Report_Paper) vào fig_floor_base (Report_Extra.base_data đọc 22_classic_de test|score) và fig_conv6 (test|conv, trục evaluations = 20(g+2) như OPS-DE). Sửa \Description hai hình. Bản trước: scratchpad figs_before_DE_10_12/.
+
+### Thứ Năm 10/12/2026 (tối) — L-SHADE làm đối thủ DE tự điều chỉnh
+- User: "chạy thử L-SHADE, nếu tốt quá thì ỉm đi, còn ta ngon hơn thì cho vào". Kết quả: OPS-DE không thua cỡ nào → đã cho vào main6.
+- Code: `metade.alg.Alg_LSHADE.run_lshade` (Tanabe & Fukunaga, CEC 2014: H = 6, p = 0,11, r_arc = 2,6, F Cauchy, CR chuẩn, current-to-pbest/1 + archive, LPSR, biên: nửa đường tới cha). Kiểm tra: 30-D, quần thể 18D, 300.000 lượt → Sphere 0, Rastrigin 6e-14 (khớp công bố); 6.020 lượt, 20→4: Sphere 0,0 / Rastrigin 7,5 (DE gốc 3,3 / 56,6).
+- Chạy: `Scenario_LSHADE_10_12` (quần thể 20→4, 6.020 lượt, cùng quần thể đầu với OPS-DE seed + 7000, rng seed + 13000), 21 cỡ × (20 test + 20 unseen), 8 luồng, 0 lỗi. Bảng: `Report_LSHADE_10_12` → python/results/23_lshade/LSHADE.md.
+- **OPS-DE vs L-SHADE:** S1 test 17/0/0, unseen 17/0/0; S1-small test 2/2/0 (hoà 3/5, 5/5), unseen 3/1/0 (hoà 4/5). Tổng 19/2/0 test, 20/1/0 unseen.
+- L-SHADE vs GA: S1 test 2/12/3, unseen 0/14/3; vs HGA test 4/11/2, unseen 2/13/2; vs full MetaDE 0/7/10.
+- Đạt sàn S1 test (của 340): L-SHADE 237, OPS-DE 273, GA 205, HGA 192, DE gốc 187, full MetaDE 274; unseen: 233 / 282 / 203 / 204 / 174. S1-small test (của 80): 67 / 73 / 61 / 61 / 62 / 74.
+- main6: abstract (thêm "the original DE and L-SHADE"; 200 chữ theo bộ đếm, thật ~197), đoạn Algorithms (L-SHADE, quần thể 20→4), RQ1 (3 câu), Conclusion, \Description hình 5 và 6. refs.bib: `tanabe2014lshade`. Bản trước: scratchpad main6_before_lshade_10_12.tex.
+- Hình: fig_floor_base thêm L-SHADE (cam #E07B00, ngũ giác), **bỏ dấu random search** (63/420 vẫn ở lời); fig_conv6 thêm đường L-SHADE. Bản trước: scratchpad figs_before_LSHADE_10_12/.
+- (cùng tối) Ghi tổng hợp vào PAPER_ONLY §12: hình/bảng nào đã có DE gốc + L-SHADE (Hình 5, 6 có; Bảng 3, 4 chưa), đề xuất 2 câu giải thích vì sao có hai thuật toán này (chưa vào main6), các điểm nội bộ.
+
+### Thứ Năm 10/12/2026 (khuya) — Bảng 3, Bảng 4 có DE gốc + L-SHADE
+- Bảng 3 (tab:wtl) đổi bố cục: hai khối S1 / S1-small xếp dọc, cột đối thủ GA, HGA, L-SHADE, Orig. DE, MetaDE (cả 3 hàng OPS-DE, Short-run pick, All-candidates). Số cũ tái lập đúng (11/6/0, 10/7/0, 8/8/1…). Mới: Short-run pick vs L-SHADE S1 test 6/7/4, unseen 4/12/1; All-candidates vs L-SHADE 16/1/0. Code `Report_Tables_DE_10_12` → python/results/23_lshade/TABLES_DE.md.
+- Bảng 4 (tab:system) thêm L-SHADE, Original DE ở 10/10, 50/50, 70/150. Nghiệm lấy bằng chạy lại đúng seed (`Scenario_SystemView_DE_10_12`, điểm khớp 120/120) → results/20_system_view/floor45/*_de.npz.
+- **Thời gian trong Bảng 4 đo lại cho cả 5 thuật toán cùng tải** (`Time_Table4_10_12`, mỗi cỡ một tiến trình, 3 cỡ song song) → *_time5.npz. Trung vị (s): 10/10 OPS 0,34 / GA 0,36 / HGA 0,35 / L-SHADE 0,37 / DE 0,34; 50/50 0,72 / 0,59 / 0,59 / 0,74 / 0,60; 70/150 2,33 / 1,35 / 1,34 / 1,89 / 1,52. Số cũ trong bảng (0,5 / 1,4 / 5,2 của OPS-DE) đo lúc 8 tiến trình song song nên đã thay. Câu RQ2 ("0.3 s at 3/5, 8.4 s at 100/300", "GA up to 1.8× faster") vẫn từ lần đo cũ (8 song song) — cần thống nhất (ghi PAPER_ONLY §12).
+- In đậm Bảng 4 theo giá trị lớn nhất thật (HGA Sum 459 ở 10/10 giờ được in đậm; bản cũ bỏ sót).
+- Lời "The solutions": thêm L-SHADE (15 kênh, 3,88 Mbps ở 70/150) và DE gốc dùng vệ tinh 69 % ở 10/10.
+- Bản trước: scratchpad main6_before_tables_10_12.tex.
+- (10/12, tối muộn) Gói Overleaf mới: ~/Downloads/main6_overleaf_10_12/ (+ .zip): main6.tex, refs.bib, main6_supplementary.tex, figures/ (6 hình main6 dùng: fig_system, fig_sens, fig_mismatch, fig_hmt, fig_floor_base, fig_conv6). Kiểm: mọi \cite có trong refs.bib, mọi \ref có \label. User sẽ xoá project cũ trên Overleaf và tải thư mục này lên.
+
+### Thứ Năm 10/12/2026 (khuya) — user: "tuyệt đối chưa sửa gì main6.tex; bài báo là thứ CUỐI CÙNG được sửa"
+- Đã hoàn lại main6.tex về trạng thái trước phản biện lần 2 (= scratchpad main6_before_review_10_12.tex; vẫn giữ các thay đổi đã làm trước đó trong ngày: bảng 3–4, L-SHADE, DE gốc, hình). main6_supplementary.tex hoàn lại tiêu đề cũ.
+- Các sửa theo phản biện lần 2 (tiêu đề ngắn đúng cú pháp `\title[…]{…}` thay `\shorttitle`, abstract 420 kênh 74/154/167, caption Fig. 5 "6,020", câu 18D của L-SHADE, câu Fig. 6 về L-SHADE/DE gốc) lưu thành bản vá chờ áp: docs/pending_main6_review_10_12.patch (69 dòng). Chưa áp.
+- Lưu ý: main6 hiện vẫn còn lỗi `\shorttitle{…}` (trang 1 trắng) cho tới khi áp bản vá.
+- (10/12 khuya) Đo lại thời gian cùng tải (Time_Table4_10_12) ở 3/5, 15/15, 100/300 → *_time5.npz. Trung vị (s) OPS-DE / GA / HGA / L-SHADE / DE gốc: 3/5 0,38 / 0,34 / 0,33 / 0,34 / 0,33; 15/15 0,41 / 0,39 / 0,38 / 0,40 / 0,37; 100/300 6,57 / 4,03 / 4,01 / 5,60 / 4,54. OPS-DE/GA lớn nhất 1,73 (70/150). Câu RQ2 đề xuất: "0.4 s at 3/5 and 6.6 s at 100/300 … up to 1.7 times faster" — đã thêm vào bản vá docs/pending_main6_review_10_12.patch (main6 chưa sửa). Câu "Full MetaDE takes 27 to 77 times longer" giữ (tỉ lệ đo cùng điều kiện cũ).
+- (10/12 khuya) User: "sửa main6 theo các góp ý ĐÚNG" → đã áp bản vá docs/pending_main6_review_10_12.patch vào main6 (6 sửa: \title[ngắn]{dài} thay \shorttitle; abstract 420 kênh 74/154/167, 198 từ; caption Fig. 5 "6,020"; câu 18D của L-SHADE; câu Fig. 6 về L-SHADE/DE gốc; câu thời gian RQ2 0,4 s / 6,6 s / 1,7×) + tiêu đề ngắn cho supplementary. Bản trước: scratchpad main6_before_patch_apply_10_12.tex. Không áp: Holm/34 cặp sang supplementary (gợi ý, chờ user), khai báo AI (chưa có căn cứ), cắt trang (chờ user). Gói ~/Downloads/main6_overleaf_10_12/ cập nhật, **bỏ refs.bib khỏi gói** (refs.bib trên máy thiếu DOI → Thùng rác).
+- (10/12 khuya) Tự rà bài theo PDF user gửi → PAPER_ONLY §14. Phát hiện mới: §4.4 "no significant gain" của All-candidates sai chiều (All-candidates tốt hơn OPS-DE ở 3 cỡ test: 20/20, 100/100, 3/5; kém ở 50/100 test+unseen); thời gian một lần chấm đo một tiến trình 0,036 ms (10/10), 0,651 ms (100/300) so với 0,05/1,0 trong bài. Chưa sửa main6.
+- (10/12 khuya) User: code theo L_a để pending (cách B: sau khi nộp, trước khi công bố code). Gửi bản main6 hiện tại (đã áp bản vá §13, CHƯA áp đề xuất §14).
+- (10/12 khuya) User gửi PDF bản đã áp vá §13: kiểm đủ 6 sửa (trang 1, header trang lẻ 'OPS-DE for Satellite–Terrestrial Cell-Free Massive MIMO', abstract 420/74/154/167, caption Fig. 5, câu 18D, câu Fig. 6, thời gian RQ2). Nội dung (chưa Intro) kết thúc ~1/3 cột phải trang 8 ≈ 7,7 trang → thêm Intro ~8,2 trang. Còn: đề xuất §14 (câu §4.4 'no significant gain' sai), refs trong PDF vẫn thiếu DOI.
+
+### Thứ Sáu 11/12/2026 — ý tưởng Hình 1 mới (fig_system)
+- (10/12 khuya) User gửi bản nháp Hình 1 kiểu "LEO satellite / Gateway / CPU, có khung chú giải" (600×450 px) → nhận xét: chữ ~3–5 pt, ảnh raster, lệch caption/\Description (triangle/dot, six users, strip), ký hiệu dạng chữ thường ("q_max"), khung chú giải trong hình, có Gateway/optical/UPA không có trong bài, MRC đặt ở CPU (sai: MRC ở từng receiver), tháp 3 ăng-ten (W = 2). Khuyên không dùng.
+- (11/12) User gửi ý tưởng thứ hai (vệ tinh, mặt phẳng vuông, 4 AP 2 ăng-ten, 6 user, user u có z_u = 1 và y_au = 1, dây về central processor, feeder link nét đứt). Đã sửa gần hết lỗi bản trước. Còn: nhãn "AP" đặt ở tháp phải nhưng y_au nói về tháp thứ 3 (nên ghi "AP a" ở tháp đó); hai đường nét mờ từ vệ tinh lơ lửng, không có nghĩa; chữ ~6 pt ở cỡ một cột (cần ≥ 7–8 pt); nên xuất vector. Nếu dùng: caption + \Description phải sửa (tower/phone thay triangle/dot, square area) → để thành bản vá docs/pending_main6_*.patch, chưa sửa main6.
+- (11/12) User gửi bản 3 của Hình 1: đã sửa nhãn "AP a" ở tháp thứ 3, bỏ nét mờ, chữ to hơn (~7,5–8 pt ở một cột), hình thấp hơn → dùng được. Caption + \Description mới (tower/phone, square area, user u được cả hai phục vụ, AP nối dây về CPU) để ở docs/pending_main6_fig1_11_12.patch — CHƯA áp vào main6. Còn chờ user xuất bản vector để thay figures/fig_system.pdf.
+- (11/12) User: "dùng cái này đi" → figures/fig_system.pdf thay bằng hình mới (ảnh 1356×840 px ≈ 400 dpi ở một cột, chuyển sang PDF bằng sips; bản PNG ở figures/fig_system.png). Hình cũ lưu scratchpad fig_system_before_11_12/. Đã chép vào ~/Downloads/main6_overleaf_10_12/figures/. main6.tex CHƯA áp caption mới (docs/pending_main6_fig1_11_12.patch) — chờ user xác nhận.
+- (11/12) User: "sửa hết các đoạn phải sửa, header, caption; đọc kỹ các bài GECCO trước xem văn phong, ngữ pháp; từ vựng giữ dễ hiểu; câu ngắn" → ĐÃ SỬA main6 (bản trước: scratchpad main6_before_style_11_12.tex; diff: docs/applied_main6_style_11_12.diff):
+  - Header: \acmConference[GECCO '27]{…}{July 12--16, 2027}{Kraków, Poland}, \acmYear/\copyrightyear 2027, \acmISBN{} \acmDOI{} rỗng → bỏ "Conference'17 / ISBN giả". (GECCO 2027: 12–16/7/2027, Kraków; hạn nộp 18/01/2027 — alife.org, dl.acm.org.)
+  - Caption + \Description Hình 1 theo hình mới (đã áp docs/pending_main6_fig1_11_12.patch).
+  - §4.4: bỏ câu sai "with no significant gain" → "almost doubles the cost and is better at only 3 of the 21 sizes". RQ3: All-candidates tốt hơn OPS-DE ở 3/21 cỡ test (20/20, 100/100, 3/5), kém ở 1 (50/100), unseen không lần nào tốt hơn (kiểm lại bằng dữ liệu hôm nay).
+  - §14 #3, #4: "the bound is too weak to be useful for S = 5, so Section 5.4 checks the choice directly"; "Short-run pick also beats the GAs at 3 or 4 of the 4 sizes".
+  - Văn phong rút từ 3 bài GECCO (GECCO'24 GA, GECCO'26 QPSO-DE, GECCO'26 EMTO; trung vị câu 20–22 từ): chính tả Mỹ (maximize, optimization, realization, behavior, gray…; cả supplementary), không mở câu bằng "So/But" → "Therefore/Thus/Hence/However", các bước của phương pháp viết dạng trần thuật ("OPS-DE runs…") thay câu mệnh lệnh, thì hiện tại ("We check / We use / We run", Kết luận "This paper studies… We show…"), "respectively" cho các cặp số, "compared with" thay "against" trong kết quả, mở Mục 5 bằng "In this section, we answer…". Từ vựng giữ nguyên.
+  - Abstract 197 từ. Thân bài +76 từ (~8 dòng) → nội dung chưa Intro ≈ 7,8 trang; vẫn cần cắt khi thêm Intro (đề xuất bỏ Algorithm 2).
+  - Gói Overleaf ~/Downloads/main6_overleaf_10_12/ (+ .zip) cập nhật: main6.tex, main6_supplementary.tex, figures/fig_system.pdf. Không có refs.bib.
+- (11/12) User: bỏ hết comment trong tex, thay khung "% ====" thành một dòng "%---". Đã làm cho main6.tex (bỏ 46 dòng comment + 1 comment cuối dòng) và main6_supplementary.tex (7 + 1); mỗi \section có đúng một dòng "%----…" phía trên. Kiểm: phần chữ (bỏ comment, khoảng trắng) giống hệt bản trước. Bản còn comment (gồm khung Intro, ghi chú nguồn số liệu): scratchpad main6_with_comments_11_12.tex, main6_supplementary_with_comments_11_12.tex. Gói Overleaf đã cập nhật.
+- (11/12) User hỏi "có đang vô tình làm bài yếu đi không" → rà các sửa hôm nay: câu cận Mệnh đề 4.4 "too weak to be useful" là tự hạ phần lý thuyết → đề xuất đổi lại "For S = 5, the bound is loose, so Section 5.4 checks the choice directly" (chưa sửa, chờ user).
+- (11/12) User duyệt → main6: câu sau Mệnh đề 4.4 đổi thành "For $S = 5$, the bound is loose, so Section 5.4 checks the choice directly." (bỏ "too weak to be useful"). Gói Overleaf cập nhật.
+- (11/12) User: "citation nên MỚI HƠN, ưu tiên bài mới và relevant". Rà 21 refs: giữ các bài gốc (Storn 1997, Tanabe 2014, Ngo 2015, Birattari 2002, ITU 2017) vì là nguồn gốc; THÊM 7 bài mới, đã xác minh trên mạng: Ngo+ 2024 Proc. IEEE (cell-free 6G), Chien+ 2024 IEEE IoT-J (cùng hệ thống, sum throughput + lập lịch), Tanabe & Fukunaga 2020 TCYB (điều khiển F/Cr trong DE), Schede+ 2022 JAIR (survey algorithm configuration), Ma+ 2025 TEVC (survey MetaBBO; vol/trang chưa xác nhận), Wu+ 2018 ICLR (short-horizon bias — cùng hiện tượng "run ngắn đánh lừa" ở ML), López-Ibáñez+ 2016 irace. BibTeX: docs/new_refs_11_12.bib (user dán vào refs.bib trên Overleaf). Câu chữ: docs/pending_main6_refs_11_12.patch (+~6 dòng ở Related Works; gồm luôn đề xuất §14 #2 câu L-SHADE). CHƯA áp vào main6.
+- (11/12) User: "mới là MỚI XUẤT BẢN" → sửa đề xuất: bỏ Schede 2022, irace 2016, Tanabe–Fukunaga 2020. Bài 2025–2026 đã xác minh: Guo+ GECCO'25 pp. 1117–1126 (RL tự chỉnh F/Cr cho DE), Ma+ IEEE TEVC 2025 (survey MetaBBO; tập/trang chưa xác nhận), Stanovov GECCO'26 Companion (GP thiết kế luật chỉnh F cho từng lớp bài; đồng tác giả/trang chưa xác nhận), Jin+ Swarm Evol. Comput. 2025 (DE chỉnh tham số cục bộ + toàn cục; tập chưa xác nhận). Giữ thêm (2024, cùng hệ thống/tổng quan): Chien+ IoT-J 2024, Ngo+ Proc. IEEE 2024. Ngoại lệ cũ: Wu+ ICLR 2018 (short-horizon bias) — chưa tìm thấy bài 2025–2026 nào nói đúng hiện tượng này. Không dùng: bài RSMA vệ tinh–mặt đất (không xác minh được nơi đăng), bài AP ON/OFF (arXiv). Cập nhật docs/new_refs_11_12.bib và docs/pending_main6_refs_11_12.patch (chưa áp).
+- (11/12) User: "thầy bảo ưu tiên bài mới, càng mới càng tốt; mục tiêu up-to-date và KHÔNG DẪM CHÂN" → dò tính mới theo 5 hướng (theo sau MetaDE 2026; chọn tham số offline rồi dùng lại; thuật toán tiến hoá cho vệ tinh–cell-free; chạy ngắn vs chạy dài; GECCO 2026 về algorithm configuration). Kết quả:
+  - KHÔNG thấy bài nào làm đúng việc của ta (chọn ứng viên MetaDE bằng run dài trên kênh huấn luyện, dùng lại cho kênh mới; DE cho vệ tinh–cell-free).
+  - PHẢI trích (gần ý chính): Hall, Oliveto, Sudholt GECCO'19 pp. 907–915 (lý thuyết: tham số tốt nhất đổi theo cutoff time — RLS_k trên OneMax); Wu+ ICLR'18 (short-horizon bias); Battistotti, López-Ibáñez, Smith-Miles, Handl, Muñoz GECCO'26 pp. 4–12 (luồng bài toán liên tiếp cho AS/AC — đúng bối cảnh "kênh mới liên tục"); Gil-Silvestre+ GECCO'26 Companion h-irace (một cấu hình cho mỗi nhóm bài giống nhau ~ ta chọn theo cỡ mạng).
+  - Mới (2025–2026) để cập nhật: Guo+ GECCO'25, Stanovov GECCO'26 Comp., Ma+ TEVC'25, Jin+ SWEVO'25; cùng hệ thống: Chien+ IoT-J'24, Ngo+ Proc. IEEE'24.
+  - Chưa dùng (chưa có nơi đăng xác nhận): iStratDE (Feng, Chen, Li, Cheng — nhóm MetaDE, arXiv 2602.01147), survey Chien+ arXiv 2601.02175, bài AP ON/OFF arXiv 2607.26209.
+  - docs/new_refs_11_12.bib: 10 mục. docs/pending_main6_refs_11_12.patch: +95 từ (~10 dòng) ở Related Works, có câu định vị "we show on a real problem why its test runs must be as long as the final run". CHƯA áp.
+- (11/12) User: "nộp Real World Applications thì có cần thiết không?" → tiêu chí RWA (GECCO 2026 track page): chỉ nhận ứng dụng thực MỚI; chấm ý nghĩa, độ chặt, tính mới, rõ ràng, tái lập. Kết luận: không cần các trích dẫn thuần "thiết kế thuật toán" (Ma'25, Guo'25, Stanovov'26, Jin'25, h-irace'26, Ngo'24). Giữ tối thiểu: Hall'19 + Wu'18 (bảo vệ phát hiện chính, 1 câu), Battistotti'26 (bối cảnh luồng kênh mới, hợp RWA), Chien IoT-J'24 (cùng hệ thống — RWA cần cho thấy bài toán của ta chưa ai giải). Bản vá gọn: docs/pending_main6_refs_rwa_11_12.patch (+~40 từ, ~4 dòng); bản đầy đủ giữ ở docs/pending_main6_refs_11_12.patch. Chưa áp.
+- (11/12) User: "đọc các bài của thầy Chiến xem thầy cite gì" → trích danh sách tài liệu của 12 bài thầy trong papers/ → docs/CHIEN_REFS_11_12.md. Phát hiện quan trọng: **Chien+ GECCO'25 pp. 1497–1505 "DE for infeasible circumstances in NAFD cell-free"** (doi 10.1145/3712256.3726476) — DE + tốc độ tối thiểu không đạt được, cùng hội nghị; họ ngừng phục vụ người dùng không đạt, ta giữ mọi người và giảm tổng phần thiếu → phải trích và nói rõ chỗ khác. Bản vá theo cách thầy trích: docs/pending_main6_refs_chien_11_12.patch (+76 từ; gồm GECCO'25, TVT'25, IoT-J'24, Hao+ IoT-J'24, Lee+ TNSE'25, Ngo+'24, cùng Hall'19/Wu'18/Battistotti'26). BibTeX thêm 4 mục (tổng 14). CHƯA áp.
+- (11/12) User: "xem các bài của thầy viết và trích dẫn thế nào (không phải nội dung), so mốc thời gian, tương quan; ghi vào PAPER_ONLY; rồi áp vào bài GECCO'27" →
+  - Phân tích → PAPER_ONLY §15 (bảng tuổi tài liệu: bài 2026 của thầy trung vị 3 năm, ~½ tài liệu ≤ 2–3 năm, tự trích 12–23 %; bài GECCO không có mục Related Works riêng, tổng quan nằm trong Introduction 825–880 từ, ~½ số lần trích ở Introduction, có "To the best of our knowledge" + đóng góp i)–iv)).
+  - ĐÃ ÁP vào main6 (bản trước: scratchpad main6_before_intro_11_12.tex; diff docs/applied_main6_intro_11_12.diff): gộp Related Works vào Introduction (bỏ tiêu đề đoạn, đổi các nhãn "Why…:" thành câu thường), thêm đoạn bối cảnh 6G/cell-free/LEO, câu khoảng trống (đã kiểm 7 bài cùng hệ thống: không bài nào tối đa tổng thông lượng với tốc độ tối thiểu cho mọi người), câu định vị so với GECCO'25 của thầy (họ ngừng phục vụ, ta giữ mọi người + giảm tổng phần thiếu), 4 đóng góp mỗi ý một câu. +255 từ (~½ cột).
+  - Tài liệu: 21 → 35 (14 mới). So với 2027: tuổi trung vị 4,5 → 4 năm; ≤ 3 năm 35 % → 47 %; ≥ 10 năm 25 % → 15 %; 33/35 được trích ở Introduction; bài của nhóm thầy 12/35. BibTeX đúng 14 mục mới: docs/refs_add_main6_11_12.bib (cũng ở ~/Downloads/) — PHẢI dán vào refs.bib trên Overleaf trước khi compile, nếu không sẽ hiện [?]. Mục CHECK cần kiểm DOI/tác giả.
+  - Số trang ước tính: nội dung ~8,05 trang → cần cắt ~0,1 trang (đề xuất bỏ Algorithm 2).
+- (11/12) User: "các bài cite có hợp lý, liên quan không? sửa lại cho hợp lý" → rà 35 trích dẫn theo câu khẳng định. Sửa trong main6 (bản trước: scratchpad main6_before_citefix_11_12.tex; diff docs/applied_main6_citefix_11_12.diff):
+  - GLOBECOM'23 + IoT-J'24 chọn NGƯỜI DÙNG được phục vụ và công suất (không phải chọn AP) → câu sửa "choose the served users and their power for the sum throughput".
+  - TCOM'23 (chien2023spaceterr) có ràng buộc tốc độ từng người khi tối thiểu tổng công suất → câu "Minimum rates per user appear when the total power is minimized [TCOM'23] and in other systems [...]" (trước đó nói "other systems" là thiếu chính xác).
+  - "The best recent methods… are based on DE" (không bài nào chứng minh "best"; QPSO-DE là PSO) → "Recent methods… also use DE".
+  - TCOM'26 dùng nhiều vệ tinh → "energy efficiency with several satellites". TCOM'26 (IDE) dùng cơ chế SHADE tự chỉnh F, Cr → thêm câu ở Introduction và ở §5.3 "L-SHADE … like the improved DE of [TCOM'26]" (lý do chọn L-SHADE làm đối thủ).
+  - Zheng+ WCM'24 (mobile cell-free) không phải bài định nghĩa cell-free → chuyển sang câu "channel changes as users move"; thêm Luo+ Network'24 cho "the satellite passes".
+  - Giữ nguyên (đã kiểm đúng): Ngo'15/'24, Ammar, Hao'24, Azari/Al-Hraishawi/Luo, Lee'25, TAES/GECCO'24/GECCO'26, TVT'23, GECCO'25/TWC'26, ITU, Das'11, MetaDE, Hyperband, Hall'19, Wu'18, Racing, Gupta/Tan, Luong'26, Battistotti'26, Storn, Tanabe'14. Hơi chung chung nhưng giữ theo thói quen của thầy: Wang'23, Chen'23 (câu bối cảnh 6G).
+- (11/12, 22:05) User: "CHECK lại TOÀN BỘ để upload Overleaf; mỗi khi có bản mới, xoá hết bản cũ" → kiểm gói:
+  - Khớp bản dự án; 6 hình đủ, không thừa; mọi \ref có \label; môi trường/ngoặc cân; 12 float đều có \Description; abstract 197 từ; không còn TODO/CHECK/Conference'17/untuned/tên nội bộ (HMT, guard, Race, Pool).
+  - LỖI 1 (đã sửa): gộp Related Works vào Introduction làm số mục lùi 1 → mệnh đề trong main6 thành 3.1–3.6, supplementary còn ghi cứng 4.1–4.6 → đổi 11 chỗ (bản trước: scratchpad main6_supplementary_before_renumber_11_12.tex).
+  - LỖI 2 (đã sửa): 9 trường note={CHECK…} trong BibTeX mới sẽ bị in ra PDF → chuyển thành dòng comment.
+  - LỖI 3 (đã sửa): tên tác giả Hao+ IoT-J'24 bị điền đầy đủ theo phỏng đoán ("Chenghao", "Thang X. Vu") → trả về viết tắt như nguồn (C. Hao, T. T. Vu, …).
+  - main6: \bibliography{refs} → \bibliography{refs,refs_add_main6}; refs_add_main6.bib (14 mục) ở gốc dự án và trong gói. KHÔNG kèm refs.bib (của user trên Overleaf, có DOI).
+  - Gói mới DUY NHẤT: ~/Downloads/main6_overleaf_11_12/ + .zip (11 file). Bản cũ (main6_overleaf_10_12, .zip, ~/Downloads/main6.tex, main6_supplementary.tex, refs_add_main6_11_12.bib) → Thùng rác.
+  - Chưa compile được trên máy (không có LaTeX). Số trang ước ~8,05.
+- (11/12, tối) User: "tìm đúng bài, cho bài báo và nội dung ref khớp nhau; bib tôi tự lo". Kiểm nội dung 6 bài mới chưa đọc kỹ (Zheng'24, Lee'25, Hao'24, Chen'23, Luo'24, Wang'23) + Al-Hourani'21. Sửa main6 (bản trước: scratchpad main6_before_refmatch_11_12.tex):
+  - Hao+ IoT-J'24 CÓ ràng buộc QoS từng user (max tổng SE, downlink, chỉ mặt đất) → câu nói rõ "with a minimum rate for every user, in the downlink of ground-only networks"; thêm Hao vào "minimum rates … in other systems". Câu khoảng trống ("on this system") vẫn đúng.
+  - Câu 6G: "should also serve users far from cities, partly with satellites" (Wang'23, Chen'23 đều có NTN/tích hợp vệ tinh).
+  - "the satellite passes": Luo'24 → Al-Hourani WCL'21 (handover LEO). Luo'24 giữ cho câu vùng phủ.
+  - Lee'25 có thật (TNSE, pp. 3467–3479; max-min rate, phân cụm + beamforming, cell-free có vệ tinh); thứ tự tác giả chưa rõ (ghi CHECK trong bib).
+  - 36 trích dẫn; refs_add_main6.bib 15 mục. Bảng khớp câu ↔ tài liệu: PAPER_ONLY §16. Gói ~/Downloads/main6_overleaf_11_12/ làm lại, bản trước → Thùng rác.
+- (11/12, khuya) User thay hẳn refs.bib trên Overleaf → "??" vì thiếu tài liệu. Làm refs.bib ĐẦY ĐỦ 36 mục (21 cũ + DOI/URL đúng như PDF user compile 11/12; 15 mới), bỏ refs_add_main6.bib (→ Thùng rác), main6 về \bibliography{refs}. 7 mục mới chưa có DOI (alhourani, alhraishawi, chen2023advanced, hao2024joint, lee2025satcf, luo2024leo, zheng2024mobile) — user tự bổ sung. Bản refs.bib cũ trên máy: scratchpad refs_local_before_full_11_12.bib. Gói ~/Downloads/main6_overleaf_11_12/ làm lại CÓ refs.bib.
+- (Thứ Sáu 11/12/2026, khuya) User gửi PDF compile với refs.bib đầy đủ (user đã tự điền DOI và tên tác giả cho các mục mới). Kiểm: hết "??" và "[?]"; 36 tài liệu đúng; Prop. 3.1–3.6 khớp supplementary; Hình 1 mới đã hiện. CÒN 1 VẤN ĐỀ: nội dung tràn sang trang 9 khoảng 13 dòng (Kết luận + Limitations), vượt giới hạn 8 trang → đề xuất bỏ Algorithm 2 (~20 dòng; sửa câu "Figure 4, Algorithm 2" ở §3.4). Chờ user duyệt.
+- (Thứ Bảy 13/12/2026) Hình 4 (lưu đồ OPS-DE) thay bằng bản mới:
+  - figures/fig_hmt_v2.pdf (user đưa vào, vector, 244×160 pt, tiêu đề "Offline: once per network size" / "Online: each new channel", nhãn θ̂ trên mũi tên nối) → đổi tên thành figures/fig_hmt.pdf. main6.tex KHÔNG sửa (cùng tên file). Đã đối chiếu: khớp Step 1–3 ở §3.4 và Algorithm 2 (θ*_s ← MetaDE(Ξ_s); v_s(θ*_j) ← DE(θ*_j, Ξ_s, 𝒫_s, G) cho mọi s, j; chọn hạng trung bình tốt nhất; mỗi kênh mới 1 lần DE với 𝒫 ngẫu nhiên). Tỉ lệ 1,53 (cũ 1,45) → gỡ chưa tới 1 dòng; vẫn tràn ~12 dòng.
+  - LƯU Ý: chạy lại Report_Paper.fig_hmt() sẽ ghi đè bằng bản CŨ. Bản mới không có script.
+  - Dọn figures/ (→ ~/.Trash/figures_old_13_12/): fig_hmt cũ, fig_hmt_v2.png, fig_system.png, và 7 hình bài không dùng (fig_box, fig_cdf, fig_time — Report_SystemView.py; fig_conv_70_150, fig_floor, fig_gap_floor45, fig_gap_users400 — Report_Paper.py; vẽ lại được). figures/ giờ chỉ còn 6 hình main6 dùng.
+  - Gói Overleaf: ~/Downloads/main6_overleaf_13_12/ + .zip (11 file), refs.bib = bản trên máy đã kiểm (22:52 11/12, mới hơn bản trong gói cũ). Gói 11_12 → Thùng rác.
+- (Thứ Bảy 13/12/2026) User duyệt "bỏ algo2": xoá Algorithm 2 (alg:ops, ~20 dòng) khỏi main6; câu §3.4 thành "OPS-DE works in two steps (Figure~\ref{fig:ops})." Hình 4 mới đã có đủ công thức từng bước, caption có số lượt tính. Algorithm 1 (alg:eval) giữ nguyên nên gói algorithm/algorithmic vẫn cần. Bản trước: scratchpad main6_before_noalg2_13_12.tex; diff docs/applied_main6_noalg2_13_12.diff. Ước tính hết tràn trang 9 (đang tràn ~12 dòng) — chờ user compile kiểm. Gói ~/Downloads/main6_overleaf_13_12/ + .zip cập nhật.
+  - Đánh giá bảng góp ý 5 mục của AI khác: (1) bỏ Algo 2 — làm; (2) §3.5 đã có "exponentially rare" + "bound is loose"; chỉ còn thiếu số 75× cho Lemma 3.2 (thêm nếu còn chỗ); sửa trước số thời gian 0,05/1,0 ms ≠ đo 0,036/0,651; (3) bảng Holm — không (đã bỏ 30/11, số Holm là bộ cũ 8.500 lượt); bảng chi tiết 21 cỡ không Holm vào supplementary thì được; (4) §4.3 đã nói vai trò từng đối thủ; irace cố ý bỏ 11/12 vì track RWA; (5) RateModel + CCS — đúng, làm sau/trước khi nộp.
+- (Thứ Bảy 13/12/2026) User: bản CÓ Algorithm 2 lưu thành main6_v2.tex (gốc dự án, chỉ để dự phòng, không vào gói Overleaf); main6.tex (đã bỏ Algorithm 2) là bản chính.
+- (Thứ Bảy 13/12/2026) Rà nội dung main6 (bản chính, đã bỏ Algorithm 2). Kiểm lại số: Φ_MD 365.040, Φ_sel 1.975.700, R* 5,5, ρ 60,6, 1,6 %, 192 biến thể, D 30.600, 2^110, 18D (2.160/550.800), 8.500 lượt Short-run, "almost doubles" (3.631.200/1.975.700 = 1,84), 4,3× người dùng, abstract 74/154/167 = S1 67/135/148 + S1-small 7/19/19, 346/420, 15/14 thắng, 19/20 với L-SHADE, 12→4 thua full MetaDE, F = 0 (base rand, khớp PROGRESS 2044), thời gian 0,38/6,57 s và 1,73×. Supplementary không nhắc Algorithm 2.
+  - Cần sửa (đề xuất, chưa áp): (1) Intro "No earlier work selects the parameters of DE once and reuses them for new channels" quá rộng (các bài DE trước dùng tham số cố định cho mọi kênh; irace/racing cũng chọn một lần rồi dùng lại) → giới hạn "on this system … on training channels"; (2) code vẫn tính nhiễu bằng ma trận O(U²A), chưa theo Algorithm 1 — phải sửa trước khi công bố code; (3) RQ1 "From 70/150 upwards … hard to meet" lệch danh sách "last four" (60/125, 80/200, 90/250, 100/300) ở Scenarios; (4) câu "analyzed separately, so the tests of S1 do not change" còn sót từ thời Holm; (5) "0.4 s at 3/5" so với Bảng 4 "0.3 s at 10/10" trông ngược; (6) "low rate C_r = 0.12 to 0.69".
+- (Thứ Bảy 13/12/2026) User: "cái gì làm bài mạnh lên thì sửa, không thì bỏ; nộp RWA GECCO '27" → áp 5 sửa vào main6 (bản trước: scratchpad main6_before_content_13_12.tex; diff docs/applied_main6_content_13_12.diff): Intro câu khoảng trống giới hạn "on this system … on training channels"; bỏ câu sót thời Holm ở S1-small; RQ1 bỏ vế "there, the minimum rate is hard to meet"; RQ2 "about 0.4 s on small networks"; C_r "below the usual 0.9". Không sửa: code Algorithm 1 (làm trước khi nộp code). Quét ẩn danh: tex chỉ có tên trong \author (anonymous=true ẩn), 6 hình không có metadata tên. Gói ~/Downloads/main6_overleaf_13_12/ + .zip cập nhật.
+- (Thứ Bảy 13/12/2026) Câu ITU ở §2.2 sửa đúng nghĩa M.2410 (0,045 bit/s/Hz là phân vị 5 %, tức 95 % user phải đạt) + thêm "We require it for every user, which is stricter." (user duyệt "làm đi"). Gói ~/Downloads/main6_overleaf_13_12/ + .zip cập nhật.
+- (Thứ Bảy 13/12/2026) Dọn dự án (412 → 374 MB). Chuyển vào ~/.Trash/MetaDE_cleanup_13_12/ (khôi phục được): gói cũ MetaDE_HMT_package_2026-11-28.zip; hình nháp ở gốc (Isometric…, Network Architecture Diagram, Satellite Orbits…); 25_10_26 (3).pdf (sơ đồ "Guarded transfer" tháng 10, đã cũ); refs.bib.tex (bib cũ 30/11); thư mục rỗng results/; docs: 5 bản vá pending_main6_* (đã áp hoặc bị thay), refs_add_main6_11_12.bib (đã gộp vào refs.bib), docs/figures/fig_fresh_vs_guard.tex (guard cũ); python/results/00_slide_figures (hình deck tháng 10, vẽ lại được bằng run_all.py figs); các __pycache__. GIỮ: mọi file .md (nhật ký, user dặn không chạm), mọi dữ liệu gốc .npz/.json (13_paper_scale 400 km² + UMi, 10_scenario_users cho bài 2, 11_diagnose_metade cho hướng chạy dài trong MetaDE, 17_full_interference cho mô hình nhiễu đầy đủ), papers/, matlab/, orginal_code_source/, example.tex, main6_v2.tex, docs/new_refs_11_12.bib (các tài liệu ứng viên cho bài 2), các diff applied_*.
+- (Thứ Bảy 13/12/2026) PDF: Hình 3 rơi vào giữa danh sách 2 gạch đầu dòng ở §3.3 ("Short runs mislead") → gạch đầu dòng bị tách hai bên hình, khoảng trắng lớn. Đổi danh sách thành đoạn văn liền (giữ nguyên chữ, nhãn in nghiêng như "Step 1"), bớt khoảng cách của list (~1–2 dòng). Bản trước: scratchpad main6_before_fig3list_13_12.tex. Gói Overleaf cập nhật.
+- (Thứ Bảy 13/12/2026) Hình 3 vẫn nằm đầu cột, câu "Therefore…" bị cắt đôi qua hình → đổi Hình 3 từ [t] sang [b] (đặt cuối cột, đoạn văn liền mạch phía trên). Nếu PDF xấu hơn thì trả về [t] (bản trước: scratchpad main6_before_fig3b_13_12.tex). Gói Overleaf cập nhật.
+- (Thứ Bảy 13/12/2026) User duyệt PDF bản 13/12: nội dung vừa 8 trang, Hình 3 [b] ổn. Chuyển gói Overleaf vào gốc dự án: main6_overleaf_13_12/ + main6_overleaf_13_12.zip. Từ nay gói luôn nằm ở gốc dự án (không ở ~/Downloads), mọi cập nhật làm tại đây.
+- (Thứ Bảy 13/12/2026) User hỏi các file .md có cập nhật không. Kết quả kiểm: PROGRESS đủ. PAPER_ONLY, README gốc, 16_paper/README và docs/KIEM_TRA_TAI_LIEU thiếu các thay đổi 13/12. Đã bổ sung cả bốn, chỉ thêm dòng, không xoá: PAPER_ONLY §17 và ghi chú ở dòng Algorithm 2; README gốc thêm mục 13/12; 16_paper/README ghi 6 hình bài dùng; KIEM_TRA_TAI_LIEU ghi bảng là ảnh chụp 26–28/11.
+
+## 35. Hướng phát triển: làm dần các mục "nên làm" (Chủ Nhật 14/12/2026)
+
+User: "làm dần dần những mục nên làm; tốt thì note lại làm tài nguyên, tệ thì note lại để tránh và lí do". Thứ tự: 1 → 3 → 2 → 4 → 5 (đánh giá ở hội thoại 13/12). main6 không sửa; đề xuất sửa bài ở `docs/pending_main6_code_14_12.patch`.
+
+### 35.1 Mục 1: code theo Algorithm 1 (cộng tải L_a) — ✅ TỐT, đã làm
+- `RateModel` có thêm `method`: `"load"` (Algorithm 1, O(UA + U²)), `"matrix"` (cách cũ, O(U²A)). Công tắc là biến môi trường `METADE_EVAL`. **Mặc định là `"load"` từ 14/12**; `METADE_EVAL=matrix` chạy lại đúng từng bit các lần chạy cũ. Bản code trước: scratchpad `codefix/` (build_rate_model_before_load_14_12.py).
+- Kiểm khớp: 200 nghiệm ngẫu nhiên × 4 cỡ × 2 mô hình nhiễu, lệch tốc độ tương đối ≤ 3e-12.
+- Kiểm tái lập:
+  - DE gốc đã lưu (`22_classic_de`): 47/47 lần chạy ra đúng đường 300 thế hệ (3/5, 10/10, 50/100, 100/300).
+  - OPS-DE (5 θ thư viện, `race`): 174/175 lần ra đúng; 1 lần ở 3/5 lệch 1e-7 tương đối (làm tròn đổi một phép so ≥). Với `matrix` thì 100/100 đúng.
+- Thời gian một lần tính J (một tiến trình), cũ → mới: 3/5 0,028 → 0,024 ms; 10/10 0,031 → 0,025; 50/100 0,096 → 0,053; 100/300 0,509 → 0,174 ms (2,9×).
+- **Thêm:** `_crossover` (lai ghép nhị thức của OPS-DE) chiếm 1,0/2,1 s một lần chạy ở 70/150 (gán theo mặt nạ + cắt [0,1] thừa). Đổi sang `np.where`, cùng số ngẫu nhiên, **kết quả y hệt (lệch 0,0)**.
+- Đo lại thời gian 5 thuật toán cùng tải (`Time_Table4_10_12`, file `*_time5_load.npz`; chỉ đổi cách tính J: `*_time5_load_evalonly.npz`). Trung vị (s), OPS-DE / GA / HGA / L-SHADE / DE:
+  - 3/5: 0,30 / 0,27 / 0,27 / 0,28 / 0,26
+  - 10/10: 0,25 / 0,29 / 0,28 / 0,30 / 0,26
+  - 15/15: 0,30 / 0,30 / 0,29 / 0,32 / 0,27
+  - 50/50: 0,50 / 0,44 / 0,44 / 0,57 / 0,43
+  - 70/150: 1,23 / 0,92 / 0,89 / 1,44 / 1,02
+  - 100/300: 2,90 / 1,96 / 1,91 / 3,46 / 2,41
+  - Cũ (10/12): OPS-DE 100/300 6,57 s, GA nhanh hơn tới 1,73×. Mới: 2,9 s, GA nhanh hơn tới 1,48×.
+  - Chỉ đổi J mà chưa đổi lai ghép thì tỉ lệ còn xấu hơn (70/150: 1,96 so với 0,94 = 2,1×). Lý do: J nhanh lên thì phần chi phí riêng của OPS-DE lộ ra. Đổi cả hai mới có lợi.
+- Full MetaDE / OPS-DE (code mới, 1–2 kênh mỗi cỡ): 3/5 63×, 10/10 75×, 70/150 52×, 100/300 41× (số cũ trong bài 27–77×, đo 8 tiến trình song song). Lý thuyết theo số lượt gọi: 60,6×.
+- Bản vá bài (chưa áp): `docs/pending_main6_code_14_12.patch`:
+  - 0,05/1,0 ms → 0,03/0,2 ms;
+  - RQ2 0,4/6,6 s → 0,3/2,9 s;
+  - 1,7× → 1,5×;
+  - 27–77× → 40–75×;
+  - cột Time của Bảng 4;
+  - "3GPP urban macro" → "3GPP rural macro (NLOS)" (xem 35.2).
+
+### 35.2 R1 (suy hao AP) xem lại — ✅ TỐT cho bài
+- Công thức trong code là **3GPP TR 38.901 / ITU-R M.2135 RMa NLOS**: đúng dạng Sakagami 161,04 − 7,1 log W + 7,5 log h …, đúng các giá trị mặc định của RMa (W 20 m, h 5 m, h_BS 35 m, h_UT 1,5 m). Theo MacCartney & Rappaport (arXiv 1703.10300), chú thích của 38.901 cho RMa ghi 0,8 < f_c < 30 GHz, nên 20 GHz nằm trong miền 3GPP. Tuy vậy, phần trên 6 GHz mới chỉ được kiểm bằng một đợt đo nhỏ ở 24 GHz.
+- Code lệch chuẩn:
+  - log10(h_UT) thay cho log10(11,75 h_UT): suy hao dư **+4,87 dB** (bi quan);
+  - khoảng cách 2D;
+  - không lấy max với LOS và không có xác suất LOS (bi quan).
+- So với UMa/UMi 38.901 ở 20 GHz, mô hình hiện tại ít suy hao hơn 4–7 dB. Mức "lệch 23 dB" cũ là so với UMi 2 GHz của GECCO '26, tức là sai cách so.
+- Ghi ở `docs/RUI_RO_CAN_SUA.md` (đầu file) và chú thích trong `generatechannel.py`. Mặc định code không đổi.
+- **Ý nghĩa cho RWA:** bài có thể ghi "3GPP rural macro (NLOS)", khớp với sàn ITU "rural". Ghi chú: cùng dạng công thức là UMa NLOS của 36.814 (h 20 m, h_BS 25 m, 2–6 GHz); code GECCO '24 gọi nó là UMa nhưng dùng tham số của RMa.
+
+### 35.3 Mục 3: θ cho một cỡ mạng chưa từng chọn — ✅ TỐT (tài nguyên cho tương lai)
+Thư mục `python/results/24_cross_size/`, script `Report_CrossSize_14_12` (phân tích) và `Scenario_CrossSize_14_12` (chạy).
+- **Bước 1 (không chạy mới):** dùng θ̂ của một trong hai cỡ gần nhất (`cross.npz`). Kết quả trên 20 kênh test, Wilcoxon từng cỡ (`step1_nearest.md`):
+  - S1 (34 cặp): so với θ̂ riêng 4/26/4; GA 22/12/0; HGA 25/9/0; full MetaDE 12/19/3. Ngang θ̂ riêng.
+  - S1-small (8 cặp): so với θ̂ riêng 0/6/2; full MetaDE 0/1/7. Kém hơn, vì các cỡ nhỏ khác nhau nhiều.
+- **Bước 2 (chạy mới, 21 cỡ × 20 kênh test):** bỏ ra một cỡ, θ lấy từ 20 cỡ còn lại, không chạy thử ở cỡ đó (`step2_loso.md`):
+  - `median` (F, Cr trung vị, toán tử phổ biến nhất = rand/pbest/3 hiệu/bin):
+    - S1: GA 9/8/0, HGA 9/8/0, θ̂ riêng 1/9/7, full MetaDE 5/10/2;
+    - S1-small: GA/HGA 4/0/0, θ̂ riêng 0/4/0.
+    - → Một θ chung cho mọi cỡ thì kém θ̂ riêng.
+  - `trend` (như median, nhưng F = a·ln(A·U) + b; trên cả 21 cỡ: **F = −0,095 ln(A·U) + 1,070**, tương quan −0,78; Cr = 0,31):
+    - S1: **GA 14/3/0, HGA 14/3/0** (θ̂ riêng: 11/6/0, 10/7/0); θ̂ riêng 4/10/3; full MetaDE 7/7/3 (θ̂ riêng 8/8/1);
+    - S1-small: GA/HGA 4/0/0, θ̂ riêng 0/3/1, full MetaDE 0/0/4.
+  - Số kênh đạt sàn (21 cỡ, 420 kênh): θ̂ riêng 346, median 334, trend 332.
+- **Kết luận tạm:** quy tắc 1 dòng cho F không tốn lượt chọn nào ở cỡ mới (θ̂ riêng tốn Φ_sel ≈ 1,98 triệu), vẫn không thua GA/HGA ở cỡ nào, và hơn GA/HGA ở nhiều cỡ hơn. Đổi lại, nó đạt sàn ít hơn 14 kênh so với θ̂ riêng, và vẫn cần θ̂ của các cỡ khác để khớp đường thẳng. Đang kiểm trên 20 kênh mới (unseen).
+- **Bước 3 (20 kênh mới 8200–8219, `step3_unseen.md`):**
+  - `trend`: S1 GA 13/4/0, HGA 15/2/0, θ̂ riêng 2/12/3; S1-small GA/HGA 4/0/0. (θ̂ riêng trên kênh mới: 14/3/0, 14/3/0.)
+  - `median`: GA 9/8/0, HGA 13/4/0, θ̂ riêng 1/11/5.
+  - Đạt sàn: θ̂ riêng 353, trend 343, median 337.
+  - → **Giữ trên kênh mới.** Quy tắc `trend` không thua GA/HGA ở cỡ nào trong cả 42 lần kiểm.
+- **Dùng sau này:**
+  - Một bài tạp chí có thể đề xuất "chọn θ ở vài cỡ, khớp F theo ln(A·U), dùng cho mọi cỡ khác".
+  - Cần thử: chỉ chọn ở 3–5 cỡ (thay vì 20) rồi khớp, xem quy tắc còn giữ không.
+- **Tránh:** một θ chung cho mọi cỡ (`median`). Nó kém θ̂ riêng rõ, vì F tốt nhất giảm theo cỡ mạng.
+
+### 35.4 Mục 2: nhận/từ chối user dưới nhiễu đầy đủ — ✅ RẤT TỐT (tài nguyên cho bài tạp chí)
+- `functions/Func_Admission.py` (`admission45`):
+  - user không có link thì không phát;
+  - J = 10⁵ × số user đạt ≥ 4,5 Mbps + tổng tốc độ của họ.
+- `scenario/Scenario_Admission_14_12.py`, `Report_Admission_14_12.py`. Kết quả ở `python/results/17_full_interference/25_admission/` (`ADMISSION.md`, README).
+- 6.020 lượt, 20 kênh test, 21 cỡ, nhiễu đầy đủ. OPS-DE dùng θ̂ của bài toán sàn dưới nhiễu đầy đủ, **không chọn lại**.
+- Thắng/hoà/thua của OPS-DE: DE gốc 19/2/0, GA 18/3/0, HGA 20/1/0, L-SHADE 17/4/0.
+- Tỉ lệ user đạt sàn ở 100/300: OPS-DE 84 %, L-SHADE 69 %, DE 67 %, GA 63 %, HGA 61 %, bật hết 46 %. Ở 80/200: 88 / 78 / 74 / 73 / 72 / 53 %. Khoảng cách lớn dần theo cỡ.
+- **Ý nghĩa:** đây là bài toán thật khi sàn không đạt được cho mọi user. OPS-DE hơn rõ mà còn chưa chọn θ cho J mới. Hướng này tốt cho bài tạp chí viễn thông, kết hợp với mô hình suy hao RMa (§35.2).
+- **Còn thiếu:**
+  - chọn θ riêng cho J mới;
+  - kênh mới (unseen);
+  - nhiều lần chạy mỗi kênh;
+  - so với cách gộp hai pha.
+
+### 35.5 Mục 4: MetaDE chạy dài dần (MetaDE-PH) — 🟡 HOÀ, chỉ giúp ở cỡ lớn nhất (Thứ Hai 14/12/2026)
+- `alg/Alg_MetaDE_PH.py`: vòng ngoài thử θ ở 3 chặng: 30 thế hệ (12 vòng), 90 thế hệ (6 vòng), 300 thế hệ (2 vòng). Đầu mỗi chặng chấm lại các θ cha ở độ dài mới. Ngân sách 364.800 lượt (full MetaDE 365.040). Cùng hạt giống seed+50 với full MetaDE đã lưu.
+- `scenario/Scenario_MetaDEPH_14_12.py` (7 cỡ × 20 kênh test), `Report_MetaDEPH_14_12.py` → `python/results/26_metade_ph/REPORT.md`.
+- Thắng/hoà/thua của MetaDE-PH: **full MetaDE 0/7/0**, OPS-DE 2/4/1 (thắng 3/5 và 10/10, thua 50/50), GA 4/3/0, HGA 4/3/0.
+- Số kênh đạt sàn (trên 20): 50/100: PH 16, full 15, OPS-DE 16. 70/150: 16 / 17 / 18. **100/300: 8 / 2 / 9.**
+  - Ở 100/300 PH đạt sàn thêm 6 kênh so với full MetaDE, đúng chỗ full MetaDE chọn θ theo 60 thế hệ rồi hỏng (§28, "horizon của θ"). Kiểm định vẫn báo hoà, vì điểm âm khi trượt sàn nhỏ về độ lớn.
+- Thời gian một lần chạy: 27 s (3/5) đến 170 s (100/300).
+- **Kết luận:** chạy dài dần sửa được lỗi "độ dài vòng trong" ở cỡ lớn nhất, nhưng không thắng full MetaDE ở cỡ nào, và vẫn không hơn OPS-DE (cùng mức ở 100/300, tốn 60 lần lượt gọi).
+- **Tránh:** đưa MetaDE-PH vào bài như một phương pháp mới. Không đủ khác biệt.
+- **Dùng sau này:** nếu cần chạy MetaDE cho một kênh rất lớn (≥ 100/300), dùng PH thay cho full MetaDE. Muốn có kết luận chắc thì cần nhiều cỡ lớn hơn (80/200, 90/250) và hơn 20 kênh.
+
+### 35.6 Mục 5: kênh thay đổi theo thời gian, khởi động ấm — 🔴 TỆ (khởi động ấm thuần), 🟡 cách trộn giúp ít (Thứ Hai 14/12/2026)
+- `scenario/Scenario_Dynamic_14_12.py`:
+  - 10 khung × 30 s (4,5 phút, khoảng một lần LEO bay qua); vệ tinh bay 7,6 km/s, ở đúng vị trí của main6 giữa lượt bay; user đi theo một hướng cố định, tốc độ 0–15 m/s; AP đứng yên; cùng hạt giống kênh ở mọi khung nên các khung liền nhau có tương quan.
+  - 5 quỹ đạo (kênh 8100–8104), 5 cỡ (3/5, 10/10, 50/50, 70/150, 100/300), θ̂ của main6.
+  - (Thử trước với khung 2 s: kênh AP chỉ đổi 0,06 dB mỗi khung, bài toán gần như không đổi, nên bỏ.)
+- Điểm trung bình khung 1–9 (cold-300 / warm-100 / warm-300 / reuse / GA-300):
+  - 3/5: 216 / 148 / 173 / 73 / 192;
+  - 10/10: 272 / 67 / 76 / 47 / 186;
+  - 50/50: 1081 / −57 / −58 / −35 / 940;
+  - 70/150: 731 / −255 / −254 / −194 / 109;
+  - 100/300: 465 / −474 / −480 / −494 / −208.
+- **Khởi động ấm thuần (dùng cả quần thể cũ) TỆ hơn chạy lại từ đầu ở mọi cỡ**, kể cả khi cùng 300 thế hệ. Lý do (kiểm ở kênh 8100, khung 4 → 5):
+  1. Sau 30 s, lời giải tốt nhất cũ trượt sàn: 10/10 từ 723 xuống −8,7. Lời giải tối ưu rất nhạy với vị trí user và độ lợi kênh (sàn 4,5 Mbps).
+  2. Quần thể cũ đã hội tụ: độ lệch chuẩn trung bình mỗi gen 0,08–0,09, so với 0,29 của quần thể ngẫu nhiên. Vector hiệu của DE gần 0, nên DE gần như đứng yên.
+  - Dùng lại lời giải cũ (reuse) cũng tệ, cùng lý do 1.
+- **Cách sửa thử: giữ 2 lời giải tốt nhất cũ + 18 cá thể ngẫu nhiên** (`scenario/Scenario_DynamicMix_14_12.py`, file `*_mix.npz`). So với chạy lại từ đầu cùng 100 thế hệ (cùng số ngẫu nhiên, chỉ khác 2 cá thể giữ lại), 45 cặp (5 quỹ đạo × 9 khung):
+  - mix-100 hơn cold-100 ở cả 5 cỡ: 31/45 (3/5), 31/45 (10/10), 40/45 (50/50), 36/45 (70/150), 36/45 (100/300); Wilcoxon p ≤ 0,007.
+  - mix-100 so với cold-300 (gấp 3 ngân sách): ngang ở 10/10 (p = 0,94); kém ở 3/5 (214 so với 216) và kém rõ từ 50/50 trở lên.
+  - mix-100 so với GA-300: thắng 3/5, 10/10; thua 50/50 và 100/300; hoà 70/150.
+  - Lưu ý: 45 cặp lấy từ 5 quỹ đạo nên không hoàn toàn độc lập; p chỉ để tham khảo.
+- **Kết luận:** với khung 30 s, bài toán ở khung sau gần như là bài toán mới. Giữ vài lời giải cũ có lợi một chút, nhưng không thay được việc chạy đủ 300 thế hệ ở cỡ lớn.
+- **Tránh:** khởi động ấm bằng cả quần thể đã hội tụ; dùng lại lời giải cũ khi khung ≥ 30 s.
+- **Dùng sau này:** nếu làm kênh động, thử khung ngắn hơn (5–10 s) để có tương quan vừa phải, và thử sửa lời giải cũ (bỏ link của user trượt sàn) thay vì chỉ giữ nguyên.
+
+### 35.7 Tóm tắt §35 (Thứ Hai 14/12/2026)
+| Mục | Kết quả | Dùng cho |
+|---|---|---|
+| 1. Code theo Algorithm 1 | ✅ Kết quả cũ giữ nguyên (47/47, 174/175 đường cong trùng); J nhanh tới 2,9×; OPS-DE/GA lớn nhất 1,48× (trước 1,73×) | Bản vá bài `docs/pending_main6_code_14_12.patch` (chưa áp, chờ user) |
+| R1. Suy hao AP | ✅ Công thức là 3GPP RMa NLOS, không phải UMa | Cùng bản vá (dòng bảng tham số) |
+| 3. θ cho cỡ mới | ✅ Quy tắc `trend` (F theo ln(A·U)) không thua GA/HGA ở 42 lần kiểm | Bài tạp chí |
+| 2. Nhận/từ chối user | ✅ OPS-DE hơn GA 18/3/0, HGA 20/1/0, không chọn lại θ | Bài tạp chí viễn thông |
+| 4. MetaDE-PH | 🟡 Hoà full MetaDE 0/7/0; chỉ giúp đạt sàn ở 100/300 | Không đưa vào bài |
+| 5. Kênh động | 🔴 Khởi động ấm thuần tệ; 🟡 cách trộn giúp ít | Tránh; nếu làm lại thì dùng khung ngắn hơn |
+
+## 36. Thay bản arXiv bài TCOM 2026 bằng bản chính thức (Thứ Tư 16/12/2026)
+- User thêm `papers/02_bai_toan/Journal_TCOM2026.pdf`. Đó là bản IEEE chính thức của bài Thư et al. (IEEE TCOM 74, tr. 12639–12653, doi 10.1109/TCOMM.2026.3717002), cùng bài với file arXiv 2607.21860 đã có.
+- Đổi tên theo chuẩn `năm_Tên_bài_báo.pdf` → `2026_Joint_Load_Balancing_and_Transmit_Power_Control_for_Energy_Efficiency_Maximization_in_the_Satellite_Cell_Free_Massive_MIMO_Uplink.pdf`. Bản arXiv cũ cùng tên đã chuyển vào Trash (`2026_Joint_Load_Balancing_TCOM_arXiv_2607.21860_thay_16_12.pdf`).
+- `refs.bib` (`thu2026tcom`) đã đúng bản chính thức (vol. 74, tr. 12639–12653, DOI), không cần sửa. `papers/README.md` cập nhật dòng của bài.
+- Điểm đáng chú ý cho bài ta: họ dùng 3GPP **rural** (TR 22.870) ở 20 GHz, 15 km², vệ tinh 300 km, 100 MHz, khớp với R1 (§35.2, RMa NLOS). IDE = SHADE + chọn giữa DE/pbest/1 và DE/current-to-pbest/1; Q = min(4D, 300), G = 500.

@@ -1,0 +1,118 @@
+--- /private/tmp/claude-501/-Users-minh-Documents-Meta-DE-research/8861adb2-609c-49cc-b039-9e6b350d0b8e/scratchpad/main6_before_intro_11_12.tex	2026-12-11 21:45:49
++++ main6.tex	2026-12-11 21:45:59
+@@ -72,56 +72,75 @@
+ \section{Introduction}
+ \label{sec:intro}
+ 
+-\emph{yet to be written}
++Sixth-generation (6G) networks should serve every user, also far from
++cities~\cite{wang2023road,chen2023advanced}. In cell-free massive MIMO, many
++access points (APs) spread over an area serve all users
++together~\cite{ngo2015cellfree,ngo2024ultradense,zheng2024mobile}. In the
++user-centric version, each user is served by only some
++APs~\cite{ammar2021usercentric}, so the network must choose them. This is
++called user association. It was optimized together with the power for
++ground-only networks~\cite{hao2024joint}. Low-Earth-orbit (LEO) satellites add
++coverage where APs are few~\cite{azari2022ntn,alhraishawi2022ngso,luo2024leo},
++and recent works build user-centric clusters that include a
++satellite~\cite{lee2025satcf}.
+ 
+-%---------------------------------------------------------------------
+-\section{Related Works}
+-\label{sec:related}
++For one satellite and many APs, the uplink throughput of each user has a
++closed form~\cite{chien2023spaceterr}. It was used to optimize association
++and power for the sum throughput~\cite{chien2023globecom,chien2024iot},
++fairness~\cite{chien2024gecco,chien2025taes}, energy
++efficiency~\cite{thu2026tcom} and the smallest user
++throughput~\cite{thu2026gecco}. These works do not ask for a minimum rate
++for every user. Minimum rates per user appear in other
++systems~\cite{chien2023tvt,chien2025gecco,chien2026twc}. When they cannot
++all be met, \cite{chien2025gecco,chien2026twc} stop serving some users. We
++keep every user and reduce the total shortfall instead
++(Section~\ref{sec:problem}). We take the throughput
++of~\cite{chien2023spaceterr} and the decisions
++of~\cite{chien2024gecco,chien2025taes}, so that the results can be compared,
++and add the minimum rate of the IMT-2020 requirements~\cite{itu2410}.
+ 
+-\paragraph{User association and power control in satellite--terrestrial
+-cell-free massive MIMO\@.}
+-In cell-free massive MIMO, many access points (APs) spread over an area serve
+-all users together~\cite{ngo2015cellfree}. In the user-centric version, each
+-user is served by only some APs~\cite{ammar2021usercentric}, so the network
+-must choose them. This is called user association. A satellite adds coverage
+-where APs are few~\cite{azari2022ntn}. For one satellite and many APs, the
+-uplink throughput of each user has a closed form~\cite{chien2023spaceterr}.
+-It was used to optimize association and power for the sum
+-throughput~\cite{chien2023globecom}, fairness~\cite{chien2024gecco,chien2025taes},
+-energy efficiency~\cite{thu2026tcom} and the smallest user
+-throughput~\cite{thu2026gecco}. Minimum rates per user appear
+-in~\cite{chien2023tvt,chien2026twc}. \emph{Why we use this model:} we take
+-the throughput of~\cite{chien2023spaceterr} and the decisions
+-of~\cite{chien2024gecco,chien2025taes}, so that the results can be compared.
+-We add a minimum rate per user from the IMT-2020 requirements~\cite{itu2410}.
+-
+-\paragraph{Differential evolution for this problem.}
+ The problem mixes binary and continuous variables and is not convex. Earlier
+ works therefore used evolutionary algorithms: GAs~\cite{chien2024gecco,chien2025taes},
+ an improved DE~\cite{thu2026tcom}, and particle swarm optimization with DE
+-mutation~\cite{thu2026gecco}. \emph{Why we use DE:} DE works on a vector of
+-real numbers. Rounding some entries gives the switches, and the others give
+-the powers. The best recent methods for this system are based on
+-DE~\cite{thu2026tcom,thu2026gecco}. However, the results of DE depend strongly on
+-its parameters~\cite{das2011de}. We compare with the GA
+-of~\cite{chien2024gecco} and the hybrid GA (HGA) of~\cite{chien2025taes},
+-whose code builds the same channels and decisions as ours. The method
+-of~\cite{thu2026gecco} targets a different objective, the smallest user rate.
++mutation~\cite{thu2026gecco}. We use DE because it works on a vector of real
++numbers. Rounding some entries gives the switches, and the others give the
++powers. The best recent methods for this system, and for related wireless
++designs, are based on
++DE~\cite{thu2026tcom,thu2026gecco,chien2025gecco,chien2025tvt}. However, the
++results of DE depend strongly on its parameters~\cite{das2011de}. We compare
++with the GA of~\cite{chien2024gecco} and the hybrid GA (HGA)
++of~\cite{chien2025taes}, whose code builds the same channels and decisions as
++ours. The method of~\cite{thu2026gecco} targets a different objective, the
++smallest user rate.
+ 
+-\paragraph{Tuning DE parameters and reusing them.}
+ MetaDE~\cite{chen2025metade} tunes DE with a second DE. It tests each
+ candidate setting with a short run on the problem at hand.
+ Hyperband~\cite{li2018hyperband} also compares settings with short runs. Both
+ assume that a setting that is good after a short run is also good after a
+-long run. Racing~\cite{birattari2002race} tests settings on a series of
+-training problems and drops a setting once a rank test shows that it is
+-worse. Our selection is close to racing. However, its candidates come from MetaDE,
+-and we show why its test runs must be as long as the final run. Reusing
+-knowledge from related problems is called transfer
+-optimization~\cite{gupta2018insights,tan2021eto}; it was recently used for a
+-wireless design problem~\cite{luong2026gecco}. \emph{Why we reuse tuned
+-parameters:} the problem is solved again for every new channel, and channels
+-of one network size follow the same distribution.
++long run. This is not always true: the best setting can change with the run
++length~\cite{hall2019cutoff,wu2018shorthorizon}. Racing~\cite{birattari2002race}
++tests settings on a series of training problems and drops a setting once a
++rank test shows that it is worse. Our selection is close to racing. However,
++its candidates come from MetaDE, and we show on a real problem why its test
++runs must be as long as the final run. Reusing knowledge from related
++problems is called transfer optimization~\cite{gupta2018insights,tan2021eto};
++it was recently used for a wireless design problem~\cite{luong2026gecco}.
++Tuned parameters can be reused here. The problem is solved again for every
++new channel, and channels of one network size follow the same distribution. Such streams of related problems were only recently studied
++for algorithm configuration~\cite{battistotti2026streams}.
++
++To the best of our knowledge, no earlier work on this system maximizes the
++sum throughput under a minimum rate for every user. No earlier work selects the parameters of DE once and reuses
++them for new channels. The main contributions are as follows.
++\emph{(i)}~We add the IMT-2020 minimum rate to the sum-throughput problem
++and use a score that also ranks decisions when the rate cannot be met.
++\emph{(ii)}~We show that, on this problem, rankings of DE settings after
++short runs do not predict their rankings after long runs.
++\emph{(iii)}~We propose OPS-DE. It selects one setting per network size with
++long runs on five training channels and solves each new channel with one DE
++run. \emph{(iv)}~We test OPS-DE on 21 network sizes, including those of
++earlier works. With the same number of evaluations, it is never worse than
++the published GAs, the original DE and L-SHADE.
+ 
+ %---------------------------------------------------------------------
+ \section{Preliminaries and Problem Formulation}

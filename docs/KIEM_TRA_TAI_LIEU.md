@@ -1,5 +1,7 @@
 # Kiểm tra độ cập nhật của các file markdown
 
+> **Thứ Bảy 13/12/2026:** bảng dưới chụp ngày 26–28/11 và chưa được kiểm lại. Trạng thái mới nhất: PROGRESS.md (các mục đến 13/12) và `PAPER_ONLY.md` §17.
+
 **Lần kiểm tra:** Thứ Năm 26/11/2026, 20:10 (user yêu cầu). Mốc so sánh: trạng thái mới nhất là PROGRESS §33. Từ Thứ Năm 26/11/2026, phương án chính là guard **V1**; V2/V4 đã lưu trữ. Kết luận §32 và §33 chờ user duyệt; kết luận §31 đã duyệt Thứ Năm 19/11/2026.
 
 **Cách đọc:**
@@ -31,8 +33,9 @@
 | `docs/PROJECT_SUMMARY_FOR_REPORT.md` | Chủ Nhật 27/09/2026 (ghi "June 2026") | 🔴 lịch sử | Như trên. Công thức đã được `CONG_THUC_SLIDE.md` thay thế. | Gắn ghi chú. |
 | `matlab/README_matlab.md` | Chủ Nhật 27/09/2026 | 🟡 | Đúng cho cây MATLAB. Thiếu một câu nói rằng mọi kịch bản từ khoảng §12 (kể cả §27–§33, guard V0–V6) chỉ có bản Python. | Gắn ghi chú. |
 | `docs/PAPER_V1_METHOD.md` | Thứ Năm 26/11/2026 | ✅ mới | Mô tả thuật toán V1 (tên tạm HMT) để viết paper; kết quả số trong đó chờ duyệt. | Tạo mới. |
-| `main4.tex` (gốc repo) | Thứ Năm 26/11/2026 | ✅ mới | Bài GECCO, mục 1–4 theo V1/HMT; mục 5–6 chờ. `main3.tex` (V0) giữ để đối chiếu, coi là cũ. | Tạo mới. |
-| `main5.tex` (gốc repo) | Thứ Bảy 28/11/2026 | ✅ mới nhất | Bài GECCO đầy đủ mục 1–6, có hình (`figures/`) và kết quả Holm/A12 (`python/results/16_paper/`). main4 = chỉ mục 1–4. | Tạo mới. |
+| `main4.tex` (gốc repo) | Thứ Năm 26/11/2026 | 🗑 đã xoá 28/11/2026 | Bài GECCO, mục 1–4 theo V1/HMT; mục 5–6 chờ. `main3.tex` (V0) giữ để đối chiếu, coi là cũ. | Tạo mới. |
+| `main5.tex` (gốc repo) | Thứ Bảy 28/11/2026 | 🗑 đã xoá 28/11/2026 (Introduction chép vào main6 dạng comment) | Bài GECCO đầy đủ mục 1–6, có hình (`figures/`) và kết quả Holm/A12 (`python/results/16_paper/`). main4 = chỉ mục 1–4. | Tạo mới. |
+| `main6.tex` + `PAPER_ONLY.md` (gốc repo) | Thứ Bảy 28/11/2026 | ✅ mới nhất | Bài viết lại theo góp ý của thầy (PAPER_ONLY.md); Introduction hoãn. | Tạo mới. |
 | `docs/RELATED_WORK_2025_2026.md` | Thứ Bảy 07/11/2026 | ✅ | Phần tra cứu tài liệu vẫn đúng. Chỉ nhắc "guarded transfer" chung chung. | Không sửa. |
 | `docs/FIGURE_STYLE.md` | Thứ Ba 24/11/2026 | ✅ | Đã có kiểu nét V1/V2/V4. | Không sửa. |
 | `papers/README.md` | Thứ Tư 18/11/2026 | ✅ | Mục lục bài báo. | Không sửa. |

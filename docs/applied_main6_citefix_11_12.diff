@@ -1,0 +1,70 @@
+--- /private/tmp/claude-501/-Users-minh-Documents-Meta-DE-research/8861adb2-609c-49cc-b039-9e6b350d0b8e/scratchpad/main6_before_citefix_11_12.tex	2026-12-11 22:01:20
++++ main6.tex	2026-12-11 22:01:57
+@@ -75,7 +75,7 @@
+ Sixth-generation (6G) networks should serve every user, also far from
+ cities~\cite{wang2023road,chen2023advanced}. In cell-free massive MIMO, many
+ access points (APs) spread over an area serve all users
+-together~\cite{ngo2015cellfree,ngo2024ultradense,zheng2024mobile}. In the
++together~\cite{ngo2015cellfree,ngo2024ultradense}. In the
+ user-centric version, each user is served by only some
+ APs~\cite{ammar2021usercentric}, so the network must choose them. This is
+ called user association. It was optimized together with the power for
+@@ -85,12 +85,14 @@
+ satellite~\cite{lee2025satcf}.
+ 
+ For one satellite and many APs, the uplink throughput of each user has a
+-closed form~\cite{chien2023spaceterr}. It was used to optimize association
+-and power for the sum throughput~\cite{chien2023globecom,chien2024iot},
+-fairness~\cite{chien2024gecco,chien2025taes}, energy
+-efficiency~\cite{thu2026tcom} and the smallest user
+-throughput~\cite{thu2026gecco}. These works do not ask for a minimum rate
+-for every user. Minimum rates per user appear in other
++closed form~\cite{chien2023spaceterr}. It was used to choose the served
++users and their power for the sum
++throughput~\cite{chien2023globecom,chien2024iot}. It was also used to choose
++the association and power for fairness~\cite{chien2024gecco,chien2025taes},
++energy efficiency with several satellites~\cite{thu2026tcom} and the
++smallest user throughput~\cite{thu2026gecco}. These works do not ask for a minimum rate
++for every user. Minimum rates per user appear when the total power is
++minimized~\cite{chien2023spaceterr} and in other
+ systems~\cite{chien2023tvt,chien2025gecco,chien2026twc}. When they cannot
+ all be met, \cite{chien2025gecco,chien2026twc} stop serving some users. We
+ keep every user and reduce the total shortfall instead
+@@ -104,10 +106,11 @@
+ an improved DE~\cite{thu2026tcom}, and particle swarm optimization with DE
+ mutation~\cite{thu2026gecco}. We use DE because it works on a vector of real
+ numbers. Rounding some entries gives the switches, and the others give the
+-powers. The best recent methods for this system, and for related wireless
+-designs, are based on
+-DE~\cite{thu2026tcom,thu2026gecco,chien2025gecco,chien2025tvt}. However, the
+-results of DE depend strongly on its parameters~\cite{das2011de}. We compare
++powers. Recent methods for this system and for related wireless designs also
++use DE~\cite{thu2026tcom,thu2026gecco,chien2025gecco,chien2025tvt}. However,
++the results of DE depend strongly on its parameters~\cite{das2011de}. The
++improved DE of~\cite{thu2026tcom} therefore adapts $F$ and $C_r$ during the
++run. We compare
+ with the GA of~\cite{chien2024gecco} and the hybrid GA (HGA)
+ of~\cite{chien2025taes}, whose code builds the same channels and decisions as
+ ours. The method of~\cite{thu2026gecco} targets a different objective, the
+@@ -288,8 +291,9 @@
+ There are $U(A+1)$ binary and $U$ continuous variables, so already $2^{110}$
+ association patterns at 10 APs and 10 users. The problem is not convex, and
+ whether the constraint can be met depends on the channel. One evaluation of
+-$J$ is fast (Section~\ref{sec:cost}). The channel changes as users move and
+-the satellite passes, so the problem is solved again and again. Channels of
++$J$ is fast (Section~\ref{sec:cost}). The channel changes as users
++move~\cite{zheng2024mobile} and the satellite passes~\cite{luo2024leo}, so the
++problem is solved again and again. Channels of
+ one network size follow the same distribution, and OPS-DE uses this.
+ 
+ %---------------------------------------------------------------------
+@@ -792,7 +796,8 @@
+ always mutates the best individual. Both run 300 generations (6,020
+ evaluations). The original DE~\cite{storn1997de} uses DE/rand/1/bin with
+ the usual setting $F = 0.5$ and $C_r = 0.9$. L-SHADE~\cite{tanabe2014lshade}
+-adapts $F$ and $C_r$ during the run. It uses the settings of its authors,
++adapts $F$ and $C_r$ during the run, like the improved DE
++of~\cite{thu2026tcom}. It uses the settings of its authors,
+ except the size of the first population. Its authors use $18D$ members,
+ which is already 2,160 at 10/10 and 550,800 at 100/300, far above the budget
+ of 6,020 evaluations. Therefore, L-SHADE starts with 20 members and shrinks to 4.

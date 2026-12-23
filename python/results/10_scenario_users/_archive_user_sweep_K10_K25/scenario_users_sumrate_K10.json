@@ -1,0 +1,113 @@
+{
+  "K": 10,
+  "objective": "sumrate",
+  "channels": 20,
+  "library_one_time_calls": 1825200,
+  "library_theta": [
+    [
+      0.5084841021701282,
+      0.3586018558270462,
+      3.0,
+      2.0,
+      4.0,
+      1.0
+    ],
+    [
+      0.5701984734566607,
+      0.08072296144379687,
+      1.0,
+      3.0,
+      1.0,
+      1.0
+    ],
+    [
+      0.5709457747666606,
+      0.20062219884676546,
+      2.0,
+      3.0,
+      3.0,
+      1.0
+    ],
+    [
+      0.6619147436169639,
+      0.44503209630060836,
+      2.0,
+      1.0,
+      2.0,
+      1.0
+    ],
+    [
+      0.5156576100305424,
+      0.40114956128018603,
+      2.0,
+      2.0,
+      3.0,
+      1.0
+    ]
+  ],
+  "arms": {
+    "fresh": {
+      "mean_value": 295.47561070503235,
+      "mean_loss_vs_fresh": 0.0,
+      "worst_loss_vs_fresh": 0.0,
+      "calls_per_run": 365040,
+      "guard_wins": 0,
+      "guard_losses": 0,
+      "wilcoxon_p": 1.0,
+      "mean_min_user_rate": 3.0579544995045195e-06,
+      "mean_served_users": 2.85,
+      "mean_cpu_s": 24.401128005981445
+    },
+    "guard k=5": {
+      "mean_value": 295.47560121521883,
+      "mean_loss_vs_fresh": 4.524383913442113e-06,
+      "worst_loss_vs_fresh": 8.746895027998775e-05,
+      "calls_per_run": 8500,
+      "mean_min_user_rate": 3.065372042423594e-06,
+      "mean_served_users": 2.85,
+      "mean_cpu_s": 0.5790598711302114
+    },
+    "GA @6,020": {
+      "mean_value": 286.6881338553027,
+      "mean_loss_vs_fresh": 2.8993989110805978,
+      "worst_loss_vs_fresh": 18.310779024721796,
+      "calls_per_run": 6020,
+      "guard_wins": 6,
+      "guard_losses": 0,
+      "wilcoxon_p": 0.03125
+    },
+    "HGA @6,020": {
+      "mean_value": 294.3393854603329,
+      "mean_loss_vs_fresh": 0.478853385560236,
+      "worst_loss_vs_fresh": 4.146839597546595,
+      "calls_per_run": 6020,
+      "guard_wins": 6,
+      "guard_losses": 0,
+      "wilcoxon_p": 0.03125
+    },
+    "GA @8,500": {
+      "mean_value": 287.8919210329921,
+      "mean_loss_vs_fresh": 2.4356769012071453,
+      "worst_loss_vs_fresh": 18.308220544065232,
+      "calls_per_run": 8500,
+      "guard_wins": 5,
+      "guard_losses": 0,
+      "wilcoxon_p": 0.0625,
+      "mean_min_user_rate": 2.883090592570627e-06,
+      "mean_served_users": 2.9,
+      "mean_cpu_s": 0.5173409819602967
+    },
+    "HGA @8,500": {
+      "mean_value": 294.33961423899814,
+      "mean_loss_vs_fresh": 0.47878120073460295,
+      "worst_loss_vs_fresh": 4.146838328982986,
+      "calls_per_run": 8500,
+      "guard_wins": 5,
+      "guard_losses": 0,
+      "wilcoxon_p": 0.0625,
+      "mean_min_user_rate": 1.5629004579704122e-06,
+      "mean_served_users": 2.75,
+      "mean_cpu_s": 0.5202983140945434
+    }
+  }
+}

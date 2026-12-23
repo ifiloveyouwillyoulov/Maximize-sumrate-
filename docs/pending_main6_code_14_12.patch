@@ -1,0 +1,69 @@
+--- main6.tex	2026-12-13 17:27:01
++++ /private/tmp/claude-501/s/311876506871/scratchpad/patch14/main6.tex	2026-12-14 08:08:03
+@@ -554,7 +554,7 @@
+ 
+ A direct evaluation would cost $O(U^2A)$. The channel numbers are computed
+ once per channel, in $O(UA + UN^3 + U^2N^2)$ time. One evaluation takes
+-0.05~ms at 10/10 and 1.0~ms at 100/300 on our computer.
++0.03~ms at 10/10 and 0.2~ms at 100/300 on our computer.
+ 
+ \paragraph{Cost of the method.}
+ A DE run makes $n(G+1)$ evaluations and takes $O(nG\,(UA + U^2))$ time,
+@@ -696,7 +696,7 @@
+ Satellite array & $N = 100$ ($10 \times 10$), gain 26.9~dBi & [C] \\
+ Satellite link & Rician factor 6.8, shadowing 2.7~dB & [C] \\
+ APs & $W = 2$ antennas & [O] \\
+-AP link & 3GPP urban macro, AP 35~m, user 1.5~m & [C] \\
++AP link & 3GPP rural macro (NLOS), AP 35~m, user 1.5~m & [C] \\
+ Noise figure & 7~dB (AP), 1.2~dB (satellite) & [C] \\
+ Maximum power $q_{\max}$ & 5~dBW (3.16~W) & [C] \\
+ Area & 15~km$^2$ & [T] \\
+@@ -886,9 +886,9 @@
+ respectively.
+ L-SHADE is second at 5/5, 10/10 and 70/150. The original DE ends near or
+ below the GAs, except at 10/10.
+-One OPS-DE run takes about 0.4~s on small networks and 6.6~s at 100/300. With the same number
+-of evaluations, the GAs are as fast on small networks and up to 1.7 times
+-faster on large ones. Full MetaDE takes 27 to 77 times longer than OPS-DE.
++One OPS-DE run takes about 0.3~s on small networks and 2.9~s at 100/300. With the same number
++of evaluations, the GAs are as fast on small networks and up to 1.5 times
++faster on large ones. Full MetaDE takes 40 to 75 times longer than OPS-DE.
+ 
+ \begin{figure*}[t]
+ \centering
+@@ -942,22 +942,22 @@
+ $A/U$ & Method & Met & Sum & Min & Sat. & APs & Time \\
+ \midrule
+ 10/10  & OPS-DE      & \textbf{14} & 453 & \textbf{4.13} & 48 & 3.8 & 0.3 \\
+-       & GA          & 9 & 425 & 3.63 & 47 & 3.2 & 0.4 \\
+-       & HGA         & 7 & \textbf{459} & 3.80 & 49 & 3.0 & 0.4 \\
+-       & L-SHADE     & 12 & 423 & 3.33 & 57 & 4.4 & 0.4 \\
++       & GA          & 9 & 425 & 3.63 & 47 & 3.2 & 0.3 \\
++       & HGA         & 7 & \textbf{459} & 3.80 & 49 & 3.0 & 0.3 \\
++       & L-SHADE     & 12 & 423 & 3.33 & 57 & 4.4 & 0.3 \\
+        & Original DE & 10 & 412 & 3.24 & 69 & 4.2 & 0.3 \\
+ \midrule
+-50/50  & OPS-DE      & 19 & \textbf{4,525} & \textbf{7.95} & 52 & 25.8 & 0.7 \\
+-       & GA          & 19 & 4,486 & 6.15 & 64 & 28.6 & 0.6 \\
+-       & HGA         & \textbf{20} & 4,385 & 6.76 & 60 & 26.4 & 0.6 \\
+-       & L-SHADE     & \textbf{20} & 4,240 & 5.18 & 51 & 25.4 & 0.7 \\
+-       & Original DE & 19 & 3,963 & 5.44 & 54 & 25.5 & 0.6 \\
++50/50  & OPS-DE      & 19 & \textbf{4,525} & \textbf{7.95} & 52 & 25.8 & 0.5 \\
++       & GA          & 19 & 4,486 & 6.15 & 64 & 28.6 & 0.4 \\
++       & HGA         & \textbf{20} & 4,385 & 6.76 & 60 & 26.4 & 0.4 \\
++       & L-SHADE     & \textbf{20} & 4,240 & 5.18 & 51 & 25.4 & 0.6 \\
++       & Original DE & 19 & 3,963 & 5.44 & 54 & 25.5 & 0.4 \\
+ \midrule
+-70/150 & OPS-DE      & \textbf{18} & \textbf{9,229} & \textbf{4.44} & 50 & 35.4 & 2.3 \\
+-       & GA          & 11 & 7,947 & 3.40 & 51 & 35.3 & 1.3 \\
+-       & HGA         & 7 & 8,730 & 3.04 & 53 & 34.7 & 1.3 \\
+-       & L-SHADE     & 15 & 8,138 & 3.88 & 50 & 35.0 & 1.9 \\
+-       & Original DE & 2 & 8,331 & 1.96 & 51 & 35.0 & 1.5 \\
++70/150 & OPS-DE      & \textbf{18} & \textbf{9,229} & \textbf{4.44} & 50 & 35.4 & 1.2 \\
++       & GA          & 11 & 7,947 & 3.40 & 51 & 35.3 & 0.9 \\
++       & HGA         & 7 & 8,730 & 3.04 & 53 & 34.7 & 0.9 \\
++       & L-SHADE     & 15 & 8,138 & 3.88 & 50 & 35.0 & 1.4 \\
++       & Original DE & 2 & 8,331 & 1.96 & 51 & 35.0 & 1.0 \\
+ \bottomrule
+ \end{tabular}
+ \end{table}

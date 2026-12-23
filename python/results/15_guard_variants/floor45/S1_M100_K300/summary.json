@@ -1,0 +1,219 @@
+{
+ "M": 100,
+ "K": 300,
+ "pool_size": 60,
+ "top3": [
+  3,
+  2,
+  16
+ ],
+ "top3_theta": [
+  [
+   0.35,
+   0.362,
+   3.0,
+   1.0,
+   3.0,
+   1.0
+  ],
+  [
+   0.039,
+   0.267,
+   1.0,
+   4.0,
+   2.0,
+   1.0
+  ],
+  [
+   0.115,
+   0.27,
+   1.0,
+   1.0,
+   4.0,
+   1.0
+  ]
+ ],
+ "top3_in_library": [
+  true,
+  true,
+  false
+ ],
+ "frace_pick": 3,
+ "frace_offline_calls": 1763860,
+ "full_offline_calls": 1806000,
+ "lib5_pick": 3,
+ "spearman_src_vs_tgt_lib5": 0.8999999999999998,
+ "feasible": {
+  "fresh": 2,
+  "GA": 0,
+  "HGA": 0
+ },
+ "ref_mean": {
+  "fresh": 1431.1623434349535,
+  "GA": -16.27077123839896,
+  "HGA": -18.347148366364827
+ },
+ "arms": {
+  "V0 guard": {
+   "calls": 8500,
+   "feasible": 2,
+   "mean": 1484.2546043309092,
+   "vs_GA": {
+    "wins": 12,
+    "p": 0.3299827575683594,
+    "verdict": "tie",
+    "mean_diff": 1500.5253755693082
+   },
+   "vs_HGA": {
+    "wins": 11,
+    "p": 0.40909767150878906,
+    "verdict": "tie",
+    "mean_diff": 1502.601752697274
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.0758514404296875,
+    "verdict": "tie",
+    "mean_diff": 53.092260895955896
+   }
+  },
+  "V1 lib5-src": {
+   "calls": 6020,
+   "feasible": 9,
+   "mean": 6498.841992272735,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 6515.112763511135
+   },
+   "vs_HGA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 6517.189140639102
+   },
+   "vs_fresh": {
+    "wins": 16,
+    "p": 0.009435653686523438,
+    "verdict": "win",
+    "mean_diff": 5067.679648837783
+   }
+  },
+  "V2 pool-src": {
+   "calls": 6020,
+   "feasible": 9,
+   "mean": 6498.841992272735,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 6515.112763511135
+   },
+   "vs_HGA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 6517.189140639102
+   },
+   "vs_fresh": {
+    "wins": 16,
+    "p": 0.009435653686523438,
+    "verdict": "win",
+    "mean_diff": 5067.679648837783
+   }
+  },
+  "V3 pool-frace": {
+   "calls": 6020,
+   "feasible": 9,
+   "mean": 6498.841992272735,
+   "vs_GA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 6515.112763511135
+   },
+   "vs_HGA": {
+    "wins": 20,
+    "p": 1.9073486328125e-06,
+    "verdict": "win",
+    "mean_diff": 6517.189140639102
+   },
+   "vs_fresh": {
+    "wins": 16,
+    "p": 0.009435653686523438,
+    "verdict": "win",
+    "mean_diff": 5067.679648837783
+   }
+  },
+  "V4 top2-150": {
+   "calls": 9040,
+   "feasible": 7,
+   "mean": 5210.961226631803,
+   "vs_GA": {
+    "wins": 19,
+    "p": 1.33514404296875e-05,
+    "verdict": "win",
+    "mean_diff": 5227.231997870202
+   },
+   "vs_HGA": {
+    "wins": 18,
+    "p": 1.9073486328125e-05,
+    "verdict": "win",
+    "mean_diff": 5229.308374998168
+   },
+   "vs_fresh": {
+    "wins": 12,
+    "p": 0.14290618896484375,
+    "verdict": "tie",
+    "mean_diff": 3779.7988831968482
+   }
+  },
+  "V5 top3-60-150": {
+   "calls": 10260,
+   "feasible": 7,
+   "mean": 5243.872293193227,
+   "vs_GA": {
+    "wins": 19,
+    "p": 9.5367431640625e-06,
+    "verdict": "win",
+    "mean_diff": 5260.143064431626
+   },
+   "vs_HGA": {
+    "wins": 18,
+    "p": 1.9073486328125e-05,
+    "verdict": "win",
+    "mean_diff": 5262.219441559592
+   },
+   "vs_fresh": {
+    "wins": 13,
+    "p": 0.14290618896484375,
+    "verdict": "tie",
+    "mean_diff": 3812.709949758274
+   }
+  },
+  "V6 top3-guarded": {
+   "calls": 10260,
+   "feasible": 7,
+   "mean": 5243.872293193227,
+   "vs_GA": {
+    "wins": 19,
+    "p": 9.5367431640625e-06,
+    "verdict": "win",
+    "mean_diff": 5260.143064431626
+   },
+   "vs_HGA": {
+    "wins": 18,
+    "p": 1.9073486328125e-05,
+    "verdict": "win",
+    "mean_diff": 5262.219441559592
+   },
+   "vs_fresh": {
+    "wins": 13,
+    "p": 0.14290618896484375,
+    "verdict": "tie",
+    "mean_diff": 3812.709949758274
+   }
+  }
+ }
+}

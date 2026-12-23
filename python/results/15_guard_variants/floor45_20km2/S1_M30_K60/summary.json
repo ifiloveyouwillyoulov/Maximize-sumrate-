@@ -1,0 +1,219 @@
+{
+ "M": 30,
+ "K": 60,
+ "pool_size": 60,
+ "top3": [
+  9,
+  37,
+  36
+ ],
+ "top3_theta": [
+  [
+   0.0,
+   0.267,
+   1.0,
+   4.0,
+   4.0,
+   1.0
+  ],
+  [
+   0.099,
+   0.214,
+   1.0,
+   2.0,
+   2.0,
+   1.0
+  ],
+  [
+   0.208,
+   0.18,
+   3.0,
+   2.0,
+   2.0,
+   1.0
+  ]
+ ],
+ "top3_in_library": [
+  false,
+  false,
+  false
+ ],
+ "frace_pick": 9,
+ "frace_offline_calls": 1799980,
+ "full_offline_calls": 1806000,
+ "lib5_pick": 2,
+ "spearman_src_vs_tgt_lib5": 0.8207826816681234,
+ "feasible": {
+  "fresh": 9,
+  "GA": 6,
+  "HGA": 6
+ },
+ "ref_mean": {
+  "fresh": 1124.0315305236463,
+  "GA": 799.0065932629575,
+  "HGA": 827.4313892993035
+ },
+ "arms": {
+  "V0 guard": {
+   "calls": 8500,
+   "feasible": 3,
+   "mean": 294.9417859982519,
+   "vs_GA": {
+    "wins": 5,
+    "p": 0.0014324188232421875,
+    "verdict": "loss",
+    "mean_diff": -504.06480726470556
+   },
+   "vs_HGA": {
+    "wins": 4,
+    "p": 8.20159912109375e-05,
+    "verdict": "loss",
+    "mean_diff": -532.4896033010516
+   },
+   "vs_fresh": {
+    "wins": 2,
+    "p": 0.0003948211669921875,
+    "verdict": "loss",
+    "mean_diff": -829.0897445253943
+   }
+  },
+  "V1 lib5-src": {
+   "calls": 6020,
+   "feasible": 5,
+   "mean": 566.5141150238258,
+   "vs_GA": {
+    "wins": 7,
+    "p": 0.16495704650878906,
+    "verdict": "tie",
+    "mean_diff": -232.4924782391318
+   },
+   "vs_HGA": {
+    "wins": 9,
+    "p": 0.38837623596191406,
+    "verdict": "tie",
+    "mean_diff": -260.9172742754778
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.00830841064453125,
+    "verdict": "loss",
+    "mean_diff": -557.5174154998205
+   }
+  },
+  "V2 pool-src": {
+   "calls": 6020,
+   "feasible": 5,
+   "mean": 624.4343417000131,
+   "vs_GA": {
+    "wins": 7,
+    "p": 0.08969497680664062,
+    "verdict": "tie",
+    "mean_diff": -174.5722515629443
+   },
+   "vs_HGA": {
+    "wins": 10,
+    "p": 0.36827659606933594,
+    "verdict": "tie",
+    "mean_diff": -202.9970475992903
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.00830841064453125,
+    "verdict": "loss",
+    "mean_diff": -499.597188823633
+   }
+  },
+  "V3 pool-frace": {
+   "calls": 6020,
+   "feasible": 5,
+   "mean": 624.4343417000131,
+   "vs_GA": {
+    "wins": 7,
+    "p": 0.08969497680664062,
+    "verdict": "tie",
+    "mean_diff": -174.5722515629443
+   },
+   "vs_HGA": {
+    "wins": 10,
+    "p": 0.36827659606933594,
+    "verdict": "tie",
+    "mean_diff": -202.9970475992903
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.00830841064453125,
+    "verdict": "loss",
+    "mean_diff": -499.597188823633
+   }
+  },
+  "V4 top2-150": {
+   "calls": 9040,
+   "feasible": 6,
+   "mean": 723.8875553118407,
+   "vs_GA": {
+    "wins": 10,
+    "p": 0.8123550415039062,
+    "verdict": "tie",
+    "mean_diff": -75.1190379511167
+   },
+   "vs_HGA": {
+    "wins": 12,
+    "p": 0.9272785186767578,
+    "verdict": "tie",
+    "mean_diff": -103.54383398746272
+   },
+   "vs_fresh": {
+    "wins": 5,
+    "p": 0.03623390197753906,
+    "verdict": "loss",
+    "mean_diff": -400.14397521180547
+   }
+  },
+  "V5 top3-60-150": {
+   "calls": 10260,
+   "feasible": 8,
+   "mean": 928.1159382836775,
+   "vs_GA": {
+    "wins": 8,
+    "p": 0.5458755493164062,
+    "verdict": "tie",
+    "mean_diff": 129.10934502072
+   },
+   "vs_HGA": {
+    "wins": 12,
+    "p": 0.7285060882568359,
+    "verdict": "tie",
+    "mean_diff": 100.68454898437398
+   },
+   "vs_fresh": {
+    "wins": 5,
+    "p": 0.05316925048828125,
+    "verdict": "tie",
+    "mean_diff": -195.91559223996873
+   }
+  },
+  "V6 top3-guarded": {
+   "calls": 10260,
+   "feasible": 8,
+   "mean": 928.3131229907882,
+   "vs_GA": {
+    "wins": 9,
+    "p": 0.6742229461669922,
+    "verdict": "tie",
+    "mean_diff": 129.3065297278307
+   },
+   "vs_HGA": {
+    "wins": 12,
+    "p": 0.7285060882568359,
+    "verdict": "tie",
+    "mean_diff": 100.88173369148468
+   },
+   "vs_fresh": {
+    "wins": 5,
+    "p": 0.05316925048828125,
+    "verdict": "tie",
+    "mean_diff": -195.718407532858
+   }
+  }
+ }
+}

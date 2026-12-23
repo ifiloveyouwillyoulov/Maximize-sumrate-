@@ -12,7 +12,15 @@ per language:
 > - file nào đã cũ: `docs/KIEM_TRA_TAI_LIEU.md`;
 > - `docs/RUN_FOR_SLIDES.md` (checklist deck v9) đã xoá Thứ Năm 26/11/2026, nội dung có ở PROGRESS §16–§25;
 > - `docs/RUI_RO_CAN_SUA.md` có trạng thái từng rủi ro ở đầu file.
-> - **Thứ Bảy 28/11/2026:** bản bài báo đầy đủ `main5.tex` (hình ở `figures/`, số ở `python/results/16_paper/PAPER_RESULTS.md`), giữ mô hình can nhiễu của GECCO '24 — chờ user/thầy xác nhận.
+> - **Thứ Bảy 13/12/2026:** bản chính `main6.tex` đã bỏ Algorithm 2 (bản còn Algorithm 2: `main6_v2.tex`, chỉ để ở máy). Gói Overleaf luôn nằm ở gốc dự án: `main6_overleaf_<dd_mm>/` + `.zip`. File cũ, hình cũ đã chuyển vào `~/.Trash/MetaDE_cleanup_13_12/` và `~/.Trash/figures_old_13_12/`. Chi tiết: PROGRESS (13/12), `PAPER_ONLY.md` §17.
+> - **Thứ Bảy 28/11/2026 (đêm):** quy tắc viết bài ở `PAPER_ONLY.md`; bản nháp mới nhất `main6.tex` (viết lại theo góp ý của thầy, Introduction hoãn).
+> - **Chủ Nhật 06/12/2026:** main6 so GA/HGA ở cùng 6.020 lượt; phần Results có thêm hình hội tụ 6 cỡ (`fig_conv6`), bảng lời giải `tab:system` (`20_system_view`), kiểm chứng chọn θ (`16_paper/SELECTION_CHECK.md`) và chạy lặp 10 lần.
+> - **Thứ Tư 09/12/2026:** chạy DE gốc (DE/rand/1/bin, F 0,5, CR 0,9) ở 6.020 lượt trên 21 cỡ (`python/results/22_classic_de/CLASSIC_DE.md`): OPS-DE thắng 21/21 cỡ cả test và unseen; DE gốc thua GA ở 15/17 cỡ S1. Đã vào main6 (Algorithms + RQ1).
+> - **Thứ Năm 10/12/2026:** L-SHADE (quần thể 20→4) ở 6.020 lượt trên 21 cỡ (`python/results/23_lshade/LSHADE.md`): OPS-DE thắng 19/2/0 (test) và 20/1/0 (unseen), không thua cỡ nào; đã vào main6 (lời + hình 5, 6). Lưu đồ OPS-DE vẽ lại theo ISO 5807.
+> - **Thứ Ba 01/12/2026:** mọi lượt chạy 30/11 đã xong. Chẩn đoán: GA/HGA từng được nhiều hơn 41 % lượt gọi (8.500 so với 6.020); ở cùng 6.020 lượt OPS-DE thắng GA/HGA gốc 15/6/0 và 14/7/0. 20 km² yếu vì kênh nguồn khó. Mở **bài 2** (full MetaDE vs GA/HGA): `PAPER2_METADE_VS_GA.md`, `Report_MetaDEvsGA`. Ghi chú nội bộ: `PAPER_ONLY.md` §11.
+> - **Thứ Hai 30/11/2026 (tối), quyết định của user:** bài báo chỉ còn bài toán tổng tốc độ **có sàn**. S2 bỏ khỏi main6; main6 còn **21 cỡ** (S1 + S1-small). Thống kê đổi sang **Wilcoxon theo từng cỡ, không Holm** (`Report_Paper`, bảng Holm vẫn giữ để tham khảo). main6 có 4 mệnh đề, 1 bổ đề, 1 hệ quả, chứng minh đầy đủ ở Phụ lục A. Đang chạy 20 km² (`run_area20.sh`).
+> - **Thứ Hai 30/11/2026:** đang chạy mọi thứ còn treo: 20 km² (GECCO '26), GA/HGA tinh chỉnh + 10 lần lặp mỗi kênh, toàn bộ §32–§34 với nhiễu đầy đủ (`results/17_full_interference/`). Trùng lặp chữ của main6 với GECCO '24/'26: 0,2 % (8-gram).
+> - **Thứ Bảy 28/11/2026:** (đã thay bởi main6; main2–5 đã xoá) bản bài báo đầy đủ `main5.tex` (hình ở `figures/`, số ở `python/results/16_paper/PAPER_RESULTS.md`), giữ mô hình can nhiễu của GECCO '24 — chờ user/thầy xác nhận.
 
 ```
 Meta-DE research/
@@ -270,10 +278,15 @@ Results in `python/results/15_guard_variants/` (algorithms: `ALGORITHMS.md`, tab
 ### Commands added Thứ Bảy 28/11/2026 — numbers and figures for the paper (main5.tex)
 
 ```
-python3 -m metade.scenario.Report_Paper                 # Holm + A12, hình bài báo → results/16_paper/ và figures/*.pdf (không chạy tối ưu mới)
+python3 -m metade.scenario.Report_Paper                 # Wilcoxon theo cỡ (+ bảng Holm tham khảo) + A12, hình → results/16_paper/ và figures/*.pdf
+./metade/scenario/run_area20.sh                         # 30/11: 4 cỡ GECCO '26 ở 20 km², chuỗi đầy đủ (~1 giờ)
+python3 -m metade.scenario.run_pending_30_11 7          # 30/11: 20 km², GA/HGA tinh chỉnh + 10 lần lặp, nhiễu đầy đủ (~42 giờ CPU, 7 luồng)
+METADE_INTERFERENCE=all python3 -m metade.scenario.Report_Paper   # thống kê cho mô hình nhiễu đầy đủ → results/17_full_interference/16_paper/
+python3 -m metade.examples.hmt_minimal 10 10 [--quick]  # HMT (= guard V1) gọn trong một file, một cỡ mạng; bản đầy đủ tự kiểm tái lập θ*, θ̂
+metade/scenario/run_small_sizes.sh                      # cỡ nhỏ của bài trước (3/5, 4/5, 5/5, 15/15), 15 km², sàn 4,5 Mbps → 15_guard_variants/floor45_small (29/11/2026)
 ```
 
-Paper draft: `main5.tex` (full, sections 1–6, figures in `figures/`); `main4.tex` = sections 1–4 only.
+Paper draft: `main6.tex` (sections 1–6, Introduction postponed, figures in `figures/`); rules in `PAPER_ONLY.md`. `main2–5.tex` were deleted on 28/11/2026 (moved to Trash).
 
 ---
 

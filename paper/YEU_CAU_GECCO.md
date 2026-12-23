@@ -325,6 +325,7 @@ loạt bằng AI · 🆕 tài liệu tham khảo bịa · 🆕 prompt injection.
 
 ### Còn phải làm
 
+- ✅ (Thứ Bảy 28/11/2026) **Bản nháp duy nhất còn lại là `main6.tex`**, viết theo `PAPER_ONLY.md`. `main2–5.tex` đã xoá (chuyển vào Thùng rác). Các ghi chú bên dưới là lịch sử.
 - ✅ (Thứ Năm 26/11/2026) **Đã viết `main4.tex`**: mục 1–4 theo V1/HMT (6.020 calls,
   tỉ số 60,6, hoà vốn từ kênh thứ 6). Đã bỏ race và Mệnh đề thời gian; DE/MetaDE
   chuyển sang §3. `main3.tex` (V0) giữ để đối chiếu. Các bước tiếp: biên dịch thử

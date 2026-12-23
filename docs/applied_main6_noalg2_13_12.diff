@@ -1,0 +1,38 @@
+480c480
+< OPS-DE works in two steps (Figure~\ref{fig:ops}, Algorithm~\ref{alg:ops}).
+---
+> OPS-DE works in two steps (Figure~\ref{fig:ops}).
+536,568d535
+< \begin{algorithm}[t]
+< \caption{OPS-DE for one network size}
+< \label{alg:ops}
+< \Description{Pseudocode: run MetaDE on each training channel to obtain
+< candidate settings, run every candidate on every training channel for G
+< generations from a shared initial population, choose the candidate with the
+< best average rank, and solve each new channel with one DE run using it.}
+< \begin{algorithmic}[1]
+< \REQUIRE training channels $\Xi_1,\dots,\Xi_S$; generations $G$; population size $n$
+< \ENSURE chosen setting $\hat{\boldsymbol{\theta}}$; a solution for each new channel
+< \FOR{$s = 1$ \TO $S$}
+<   \STATE $\boldsymbol{\theta}^\star_s \gets \textsc{MetaDE}(\Xi_s)$
+<          \COMMENT{$\Phi_{\mathrm{MD}}$ evaluations}
+< \ENDFOR
+< \FOR{$s = 1$ \TO $S$}
+<   \STATE create one initial population $\mathcal{P}_s$ of $n$ vectors
+<   \FOR{$j = 1$ \TO $S$}
+<     \STATE $v_s(\boldsymbol{\theta}^\star_j) \gets
+<            \mathrm{DE}(\boldsymbol{\theta}^\star_j, \Xi_s, \mathcal{P}_s, G)$
+<            \COMMENT{$n(G+1)$ evaluations}
+<   \ENDFOR
+<   \STATE $\pi_s(\cdot) \gets$ ranks of $v_s(\cdot)$
+< \ENDFOR
+< \STATE $\hat{\boldsymbol{\theta}} \gets$ candidate with the best average rank
+<        \eqref{eq:select}
+< \FORALL{new channel $\Xi$ of this size}
+<   \STATE \textbf{output} best solution of
+<          $\mathrm{DE}(\hat{\boldsymbol{\theta}}, \Xi, \mathcal{P}, G)$,
+<          random $\mathcal{P}$ \COMMENT{$n(G+1)$ evaluations}
+< \ENDFOR
+< \end{algorithmic}
+< \end{algorithm}
+< 

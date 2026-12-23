@@ -1,0 +1,219 @@
+{
+ "M": 15,
+ "K": 150,
+ "pool_size": 60,
+ "top3": [
+  11,
+  6,
+  12
+ ],
+ "top3_theta": [
+  [
+   1.0,
+   0.261,
+   4.0,
+   2.0,
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   0.322,
+   4.0,
+   2.0,
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   0.172,
+   4.0,
+   2.0,
+   1.0,
+   1.0
+  ]
+ ],
+ "top3_in_library": [
+  false,
+  false,
+  false
+ ],
+ "frace_pick": 11,
+ "frace_offline_calls": 1806000,
+ "full_offline_calls": 1806000,
+ "lib5_pick": 1,
+ "spearman_src_vs_tgt_lib5": 0.9486832980505137,
+ "feasible": {
+  "fresh": 20,
+  "GA": 20,
+  "HGA": 20
+ },
+ "ref_mean": {
+  "fresh": 732.0109718612491,
+  "GA": 679.369670806951,
+  "HGA": 681.5155520269795
+ },
+ "arms": {
+  "V0 guard": {
+   "calls": 8500,
+   "feasible": 20,
+   "mean": 686.6730014422794,
+   "vs_GA": {
+    "wins": 13,
+    "p": 0.1230926513671875,
+    "verdict": "tie",
+    "mean_diff": 7.303330635328317
+   },
+   "vs_HGA": {
+    "wins": 14,
+    "p": 0.1893482208251953,
+    "verdict": "tie",
+    "mean_diff": 5.157449415299794
+   },
+   "vs_fresh": {
+    "wins": 4,
+    "p": 0.005580902099609375,
+    "verdict": "loss",
+    "mean_diff": -45.33797041896982
+   }
+  },
+  "V1 lib5-src": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 699.115847580925,
+   "vs_GA": {
+    "wins": 13,
+    "p": 0.017181396484375,
+    "verdict": "win",
+    "mean_diff": 19.746176773974046
+   },
+   "vs_HGA": {
+    "wins": 14,
+    "p": 0.058258056640625,
+    "verdict": "tie",
+    "mean_diff": 17.60029555394552
+   },
+   "vs_fresh": {
+    "wins": 5,
+    "p": 0.01923370361328125,
+    "verdict": "loss",
+    "mean_diff": -32.89512428032409
+   }
+  },
+  "V2 pool-src": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 708.5121739823774,
+   "vs_GA": {
+    "wins": 18,
+    "p": 2.6702880859375e-05,
+    "verdict": "win",
+    "mean_diff": 29.142503175426356
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.000850677490234375,
+    "verdict": "win",
+    "mean_diff": 26.99662195539783
+   },
+   "vs_fresh": {
+    "wins": 10,
+    "p": 0.24548721313476562,
+    "verdict": "tie",
+    "mean_diff": -23.49879787887178
+   }
+  },
+  "V3 pool-frace": {
+   "calls": 6020,
+   "feasible": 20,
+   "mean": 708.5121739823774,
+   "vs_GA": {
+    "wins": 18,
+    "p": 2.6702880859375e-05,
+    "verdict": "win",
+    "mean_diff": 29.142503175426356
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.000850677490234375,
+    "verdict": "win",
+    "mean_diff": 26.99662195539783
+   },
+   "vs_fresh": {
+    "wins": 10,
+    "p": 0.24548721313476562,
+    "verdict": "tie",
+    "mean_diff": -23.49879787887178
+   }
+  },
+  "V4 top2-150": {
+   "calls": 9040,
+   "feasible": 20,
+   "mean": 707.47199664374,
+   "vs_GA": {
+    "wins": 18,
+    "p": 9.5367431640625e-06,
+    "verdict": "win",
+    "mean_diff": 28.10232583678903
+   },
+   "vs_HGA": {
+    "wins": 18,
+    "p": 4.76837158203125e-05,
+    "verdict": "win",
+    "mean_diff": 25.956444616760514
+   },
+   "vs_fresh": {
+    "wins": 10,
+    "p": 0.24548721313476562,
+    "verdict": "tie",
+    "mean_diff": -24.5389752175091
+   }
+  },
+  "V5 top3-60-150": {
+   "calls": 10260,
+   "feasible": 20,
+   "mean": 701.9293840233055,
+   "vs_GA": {
+    "wins": 19,
+    "p": 3.814697265625e-06,
+    "verdict": "win",
+    "mean_diff": 22.55971321635444
+   },
+   "vs_HGA": {
+    "wins": 19,
+    "p": 5.7220458984375e-06,
+    "verdict": "win",
+    "mean_diff": 20.413831996325918
+   },
+   "vs_fresh": {
+    "wins": 10,
+    "p": 0.16495704650878906,
+    "verdict": "tie",
+    "mean_diff": -30.081587837943697
+   }
+  },
+  "V6 top3-guarded": {
+   "calls": 10260,
+   "feasible": 20,
+   "mean": 707.1167360485031,
+   "vs_GA": {
+    "wins": 18,
+    "p": 2.6702880859375e-05,
+    "verdict": "win",
+    "mean_diff": 27.74706524155202
+   },
+   "vs_HGA": {
+    "wins": 16,
+    "p": 0.0003948211669921875,
+    "verdict": "win",
+    "mean_diff": 25.601184021523494
+   },
+   "vs_fresh": {
+    "wins": 9,
+    "p": 0.15364646911621094,
+    "verdict": "tie",
+    "mean_diff": -24.89423581274612
+   }
+  }
+ }
+}

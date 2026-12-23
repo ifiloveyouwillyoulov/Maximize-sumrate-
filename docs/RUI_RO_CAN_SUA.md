@@ -7,6 +7,16 @@
 > - **R6:** sàn 4,5 Mbps dùng xuyên suốt §29–§33.
 > - **R7** (một seed mỗi kênh): vẫn mở.
 >
+> **Chủ Nhật 14/12/2026 — R1 xem lại (đối chiếu 3GPP TR 38.901 qua MacCartney & Rappaport, arXiv 1703.10300):**
+> - Công thức suy hao AP trong code (161,04 − 7,1 log W + 7,5 log h …, W = 20 m, h = 5 m, h_BS = 35 m, h_UT = 1,5 m) **là RMa NLOS (nông thôn) của 38.901 / ITU-R M.2135**, không phải UMa 36.814 như chú thích cũ trong code.
+> - Chú thích 3GPP cho RMa ghi miền tần số 0,8 GHz < f_c < 30 GHz. Như vậy 20 GHz **nằm trong miền 3GPP cho phép**. Lưu ý: bài báo trên cho rằng phần trên 6 GHz mới chỉ được kiểm bằng một đợt đo nhỏ ở 24 GHz.
+> - Code lệch chuẩn 3 chỗ:
+>   (a) số hạng chiều cao user dùng log10(h_UT) thay cho log10(11,75 h_UT), nên suy hao dư **+4,87 dB**, tức là bi quan hơn chuẩn;
+>   (b) dùng khoảng cách 2D thay cho 3D, lệch không đáng kể khi d ≫ 35 m;
+>   (c) không lấy max với đường LOS và không có xác suất LOS (coi mọi link là NLOS), cũng là bi quan.
+> - So với UMa/UMi của 38.901 ở 20 GHz, mô hình hiện tại còn **ít** suy hao hơn 4–7 dB. Mức "lệch 23 dB" ở dưới là so với UMi 2 GHz của GECCO '26 (một tần số khác), không phải so với một mô hình hợp lệ ở 20 GHz.
+> - **Kết luận:** R1 hạ từ 🔴 xuống 🟡. Mô hình là chuẩn 3GPP cho vùng nông thôn ở 20 GHz, chỉ bi quan khoảng 5 dB vì lỗi (a). Có thể viết trong bài: "3GPP RMa NLOS [38.901]". Chưa sửa (a) trong code, vì mọi kết quả đã lưu dựa trên nó. Nếu sửa, thêm tuỳ chọn mới, giữ mặc định cũ.
+>
 > Danh sách đầy đủ: `docs/KIEM_TRA_TAI_LIEU.md`.
 
 Lập 08/11/2026 sau khi đối chiếu với 25 bài trong `papers/` và các bài 2025–2026 của

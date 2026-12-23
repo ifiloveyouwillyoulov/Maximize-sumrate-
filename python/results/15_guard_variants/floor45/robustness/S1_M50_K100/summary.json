@@ -1,0 +1,118 @@
+{
+ "M": 50,
+ "K": 100,
+ "family": "floor45",
+ "tuned_setting": {
+  "GA": {
+   "pc": 0.5,
+   "pm": 0.5,
+   "mu": 0.012705980666390696,
+   "eta_c": 28.87792960718974,
+   "eta_m": 8.067035638738291
+  },
+  "HGA": {
+   "pc": 0.7,
+   "pm": 0.3,
+   "mu": 0.00850646255743036,
+   "eta_c": 2.451028633692315,
+   "eta_m": 13.440481069673586
+  }
+ },
+ "tuned_is_default": {
+  "GA": false,
+  "HGA": false
+ },
+ "tuned_vs_default_on_test": {
+  "GA": {
+   "wins": 16,
+   "losses": 4,
+   "p": 0.009435653686523438,
+   "mean_diff": 1404.8117103247218,
+   "verdict": "win"
+  },
+  "HGA": {
+   "wins": 19,
+   "losses": 1,
+   "p": 5.7220458984375e-06,
+   "mean_diff": 2294.0663718860756,
+   "verdict": "win"
+  }
+ },
+ "opsde_vs_tuned": {
+  "GA tuned, test": {
+   "wins": 5,
+   "losses": 15,
+   "p": 0.0019855499267578125,
+   "mean_diff": -955.7659515490993,
+   "verdict": "loss"
+  },
+  "GA tuned, unseen": {
+   "wins": 0,
+   "losses": 20,
+   "p": 1.9073486328125e-06,
+   "mean_diff": -1573.9347573528394,
+   "verdict": "loss"
+  },
+  "HGA tuned, test": {
+   "wins": 6,
+   "losses": 14,
+   "p": 0.04844093322753906,
+   "mean_diff": -874.7604236697482,
+   "verdict": "loss"
+  },
+  "HGA tuned, unseen": {
+   "wins": 8,
+   "losses": 12,
+   "p": 0.21616744995117188,
+   "mean_diff": -665.535048544968,
+   "verdict": "tie"
+  }
+ },
+ "repeats": {
+  "GA": {
+   "wins": 12,
+   "losses": 8,
+   "p": 0.16495704650878906,
+   "mean_diff": 883.3668991624739,
+   "verdict": "tie",
+   "a12_all_runs": 0.5461,
+   "runs_won": 108
+  },
+  "HGA": {
+   "wins": 14,
+   "losses": 6,
+   "p": 0.05316925048828125,
+   "mean_diff": 1651.300638337482,
+   "verdict": "tie",
+   "a12_all_runs": 0.600575,
+   "runs_won": 126
+  },
+  "GA tuned": {
+   "wins": 0,
+   "losses": 20,
+   "p": 1.9073486328125e-06,
+   "mean_diff": -959.318391440888,
+   "verdict": "loss",
+   "a12_all_runs": 0.3028,
+   "runs_won": 33
+  },
+  "HGA tuned": {
+   "wins": 6,
+   "losses": 14,
+   "p": 0.005580902099609375,
+   "mean_diff": -527.0618140826821,
+   "verdict": "loss",
+   "a12_all_runs": 0.39005,
+   "runs_won": 67
+  },
+  "feasible_runs": {
+   "OPS-DE": 165,
+   "GA": 123,
+   "HGA": 113,
+   "GA tuned": 187,
+   "HGA tuned": 167
+  },
+  "runs": 200,
+  "spread_opsde_rel": 0.2262061180199666
+ }
+}

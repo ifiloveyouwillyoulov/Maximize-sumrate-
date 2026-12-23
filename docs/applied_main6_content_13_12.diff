@@ -1,0 +1,25 @@
+137,138c137,138
+< sum throughput under a minimum rate for every user. No earlier work selects the parameters of DE once and reuses
+< them for new channels. The main contributions are as follows.
+---
+> sum throughput under a minimum rate for every user. No earlier work on this system selects the DE parameters on
+> training channels and reuses them for new channels. The main contributions are as follows.
+717,718c717
+< sizes of earlier works: 3/5, 4/5, 5/5 and 15/15. It is analyzed separately,
+< so the tests of S1 do not change.
+---
+> sizes of earlier works: 3/5, 4/5, 5/5 and 15/15.
+841c840
+< $\hat A_{12} \ge 0.81$; there, the minimum rate is hard to meet. At 90/250
+---
+> $\hat A_{12} \ge 0.81$. At 90/250
+893c892
+< One OPS-DE run takes 0.4~s at 3/5 and 6.6~s at 100/300. With the same number
+---
+> One OPS-DE run takes about 0.4~s on small networks and 6.6~s at 100/300. With the same number
+986,987c985,986
+< The chosen settings share a pattern. All 21 use binomial crossover with a
+< low rate, $C_r = 0.12$ to $0.69$. At the four sizes of S1-small, $F$ is
+---
+> The chosen settings share a pattern. All 21 use binomial crossover with
+> $C_r = 0.12$ to $0.69$, below the usual 0.9. At the four sizes of S1-small, $F$ is

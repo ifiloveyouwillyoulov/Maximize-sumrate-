@@ -1,22 +1,3 @@
-% =====================================================================
-% main6.tex -- GECCO 2027 draft (Saturday 28/11/2026).
-% Rewritten from main5.tex to follow PAPER_ONLY.md (supervisor feedback of
-% 28/11/2026 + group rules of 26/11/2026 + ACM/GECCO rules):
-%   * title = problem + method;  Introduction postponed (skeleton only);
-%   * Related Works = one paragraph per element of the title, each saying
-%     why we use it;  Section 3 = (3.1) network and channel with as few
-%     symbols as possible, (3.2) optimisation and problem formulation;
-%   * Section 4 = representation, objective evaluation, figure, pseudocode,
-%     Big-O and convergence property, why the method works;
-%   * Section 5 = language and machine, how the data are built, coverage of
-%     the instance sets of the compared works, statistics, RQ1-RQ3.
-% Numbers: python/results/16_paper/PAPER_RESULTS.md (Holm + A12).
-% Figures: figures/*.pdf (python3 -m metade.scenario.Report_Paper).
-% Interference model kept as in GECCO'24 / TCOM'26 (stated in 3.1 and in the
-% Limitations) -- to be confirmed by the supervisor.
-% ACM: no \newcommand, no reloading of acmart packages (graphicx, amsmath,
-% booktabs), only algorithm + algorithmic, \Description on every float.
-% =====================================================================
 \documentclass[dvipsnames,format=sigconf,anonymous=true,review=true]{acmart}
 
 \usepackage{algorithm}
@@ -24,42 +5,47 @@
 
 \setcopyright{none}
 \settopmatter{printacmref=false}
+\acmConference[GECCO '27]{Genetic and Evolutionary Computation
+  Conference}{July 12--16, 2027}{Krak\'ow, Poland}
+\acmYear{2027}
+\copyrightyear{2027}
+\acmISBN{}
+\acmDOI{}
+
+\graphicspath{{figures/}{./}}
 
 \begin{document}
 
-\title{Joint User Association and Power Control in Satellite--Terrestrial
-       Cell-Free Massive MIMO by Differential Evolution with
-       Horizon-Matched Configuration Transfer}
+\title[OPS-DE for Satellite--Terrestrial Cell-Free Massive MIMO]{Differential
+       Evolution with Offline Parameter Selection for User Association and
+       Power Control in Satellite--Terrestrial Cell-Free Massive MIMO}
 
 \author{Le Tuan Minh}
-\affiliation{%
+\affiliation{
   \institution{Hanoi University of Science and Technology}
   \city{Hanoi}
   \country{Vietnam}
 }
 
 \begin{abstract}
-A satellite and many ground access points can jointly receive the uplink of
-a crowd of users. For every user, the network must choose which receivers
-listen and how much power the user spends. We maximise the total throughput
-under a hard per-user floor of 4.5~Mbps, the IMT-2020 minimum, and solve this
-mixed binary--continuous problem with differential evolution (DE). MetaDE
-tunes DE automatically but spends 365,040 objective calls per problem
-instance, and an instance arises every time the channel changes. Reusing a
-configuration tuned on earlier instances fails because of \emph{horizon
-mismatch}: configurations are ranked after short runs but used for long
-ones, and the two rankings disagree. Horizon-Matched Transfer (HMT) ranks
-the configurations found by MetaDE on a few source instances at the
-deployment horizon, once per network size, and then solves every new
-instance with a single DE run of 6,020 calls. On 25 network sizes with up to
-100 access points and 300 users, which include the largest sizes used in
-prior work,
-HMT never loses significantly to the published genetic algorithms, although
-these receive 41\,\% more calls. It wins on the largest networks and misses
-the floor on half as many instances.
+In a cell-free massive MIMO network, a satellite and many ground access
+points can serve the users together. For each user, we decide which
+receivers serve it and how much power it sends. We maximize the total
+throughput while every user gets at least 4.5~Mbps, the IMT-2020 minimum
+rate. We solve this problem with differential evolution
+(DE), which needs good parameters. MetaDE finds them automatically, but it
+needs 365,040 evaluations each time the channel changes. We propose OPS-DE.
+It selects the DE parameters once per network size, on a few training
+channels. It then solves each new channel with one DE run of 6,020
+evaluations. The selection must use runs as long as the final run, because
+rankings after short runs do not predict rankings after long runs. We test
+21 network sizes, from 3 access points and 5 users to 100 access points and
+300 users. With the same number of evaluations, OPS-DE is never worse than
+the published genetic algorithms, the original DE and L-SHADE. It beats
+both genetic algorithms at 15 and 14 sizes (Wilcoxon test per size). Over all 420 test channels, it misses the minimum
+rate on 74, against 154 and 167.
 \end{abstract}
 
-% PLACEHOLDER: regenerate this block with the ACM CCS tool before submission.
 \begin{CCSXML}
 <ccs2012>
  <concept>
@@ -77,198 +63,174 @@ the floor on half as many instances.
 \ccsdesc[500]{Computing methodologies~Continuous space search}
 \ccsdesc[300]{Networks~Network resources allocation}
 
-\keywords{differential evolution, algorithm configuration, configuration
-transfer, MetaDE, user association, power control, cell-free massive MIMO,
-satellite--terrestrial networks}
+\keywords{differential evolution, parameter tuning, MetaDE, user association,
+power control, cell-free massive MIMO, satellite communications}
 
 \maketitle
 
-% =====================================================================
+%---------------------------------------------------------------------
 \section{Introduction}
 \label{sec:intro}
-% =====================================================================
 
-\emph{To be written (postponed, 28/11/2026).}
-% Skeleton agreed so far (PAPER_ONLY.md):
-%  - the system and the decision, in plain words;
-%  - the problem recurs whenever the channel changes; MetaDE spends 98.4 % of
-%    its 365,040 calls on configuring;
-%  - naive reuse of tuned configurations fails (horizon mismatch);
-%  - contributions: (i) floor-constrained formulation with a feasibility-first
-%    score; (ii) horizon mismatch identified and measured; (iii) HMT;
-%    (iv) evaluation on 25 sizes covering prior instance sets.
+Sixth-generation (6G) networks should also serve users far from cities,
+partly with satellites~\cite{wang2023road,chen2023advanced}. In cell-free massive MIMO, many
+access points (APs) spread over an area serve all users
+together~\cite{ngo2015cellfree,ngo2024ultradense}. In the
+user-centric version, each user is served by only some
+APs~\cite{ammar2021usercentric}, so the network must choose them. This is
+called user association. It was optimized together with the power, with a
+minimum rate for every user, in the downlink of ground-only
+networks~\cite{hao2024joint}. Low-Earth-orbit (LEO) satellites add
+coverage where APs are few~\cite{azari2022ntn,alhraishawi2022ngso,luo2024leo},
+and recent works build user-centric clusters that include a
+satellite~\cite{lee2025satcf}.
 
-% =====================================================================
-\section{Related Works}
-\label{sec:related}
-% =====================================================================
-% One paragraph per element of the title, each ending with why we use it.
+For one satellite and many APs, the uplink throughput of each user has a
+closed form~\cite{chien2023spaceterr}. It was used to choose the served
+users and their power for the sum
+throughput~\cite{chien2023globecom,chien2024iot}. It was also used to choose
+the association and power for fairness~\cite{chien2024gecco,chien2025taes},
+energy efficiency with several satellites~\cite{thu2026tcom} and the
+smallest user throughput~\cite{thu2026gecco}. These works do not ask for a minimum rate
+for every user. Minimum rates per user appear when the total power is
+minimized~\cite{chien2023spaceterr} and in other
+systems~\cite{hao2024joint,chien2023tvt,chien2025gecco,chien2026twc}. When they cannot
+all be met, \cite{chien2025gecco,chien2026twc} stop serving some users. We
+keep every user and reduce the total shortfall instead
+(Section~\ref{sec:problem}). We take the throughput
+of~\cite{chien2023spaceterr} and the decisions
+of~\cite{chien2024gecco,chien2025taes}, so that the results can be compared,
+and add the minimum rate of the IMT-2020 requirements~\cite{itu2410}.
 
-\paragraph{User association and power control in satellite--terrestrial
-cell-free massive MIMO.}
-In cell-free massive MIMO, many distributed access points (APs) serve all
-users jointly instead of dividing the area into cells~\cite{ngo2015cellfree}.
-In the user-centric form, each user is served by a subset of the APs
-only~\cite{ammar2021usercentric}, so deciding \emph{which} receivers serve a
-user, the association, becomes a design variable. A satellite extends
-coverage where ground infrastructure is sparse~\cite{azari2022ntn}. For the
-satellite--AP uplink with correlated satellite antennas and imperfect channel
-estimates, a closed-form throughput under maximum-ratio combining is
-available~\cite{chien2023spaceterr}. On this system, association and
-transmit power have been optimised for the sum throughput~\cite{chien2023globecom},
-for fairness criteria~\cite{chien2024gecco,chien2025taes}, for energy
-efficiency~\cite{thu2026tcom} and for the minimum user
-throughput~\cite{thu2026gecco}. Hard per-user requirements have been imposed
-in multi-beam satellite scheduling~\cite{chien2023tvt}, and a sum objective
-with per-user requirements that may be infeasible has been handled on a
-terrestrial cell-free network~\cite{chien2026twc}. \emph{Why we build on
-this line:} we adopt the closed-form throughput of~\cite{chien2023spaceterr}
-and the association and power variables of~\cite{chien2024gecco,chien2025taes},
-so that our instances and baselines are directly comparable with prior work.
-We add what an operator actually promises, a guaranteed rate per user, taking
-its value from the IMT-2020 requirements~\cite{itu2410}.
+The problem mixes binary and continuous variables and is not convex. Earlier
+works therefore used evolutionary algorithms: GAs~\cite{chien2024gecco,chien2025taes},
+an improved DE~\cite{thu2026tcom}, and particle swarm optimization with DE
+mutation~\cite{thu2026gecco}. We use DE because it works on a vector of real
+numbers. Rounding some entries gives the switches, and the others give the
+powers. Recent methods for this system and for related wireless designs also
+use DE~\cite{thu2026tcom,thu2026gecco,chien2025gecco,chien2025tvt}. However,
+the results of DE depend strongly on its parameters~\cite{das2011de}. The
+improved DE of~\cite{thu2026tcom} therefore adapts $F$ and $C_r$ during the
+run. We compare
+with the GA of~\cite{chien2024gecco} and the hybrid GA (HGA)
+of~\cite{chien2025taes}, whose code builds the same channels and decisions as
+ours. The method of~\cite{thu2026gecco} targets a different objective, the
+smallest user rate.
 
-\paragraph{Differential evolution for this problem.}
-The problem mixes binary association switches with continuous power levels
-and has no convex structure, so prior work on this system uses
-metaheuristics: integer-coded genetic algorithms~\cite{chien2024gecco}, a GA
-and a hybrid GA (HGA)~\cite{chien2025taes}, an improved DE~\cite{thu2026tcom},
-and a quantum-behaved particle swarm hybridised with DE
-mutation~\cite{thu2026gecco}; a DE also solves the closely related
-terrestrial problem of~\cite{chien2026twc}. \emph{Why DE:} it searches a
-real vector, which encodes the switches by thresholding and the power levels
-directly, so one operator set handles the mixed problem; it has few
-parameters; and the strongest recent solvers on this system are DE
-variants~\cite{thu2026tcom,thu2026gecco}. Its weak point is that its
-performance depends on its configuration~\cite{das2011de}. GA and HGA serve as
-our baselines because their code reproduces the instances of~\cite{chien2024gecco,chien2025taes}.
+MetaDE~\cite{chen2025metade} tunes DE with a second DE. It tests each
+candidate setting with a short run on the problem at hand.
+Hyperband~\cite{li2018hyperband} also compares settings with short runs. Both
+assume that a setting that is good after a short run is also good after a
+long run. This is not always true: the best setting can change with the run
+length~\cite{hall2019cutoff,wu2018shorthorizon}. Racing~\cite{birattari2002race}
+tests settings on a series of training problems and drops a setting once a
+rank test shows that it is worse. Our selection is close to racing. However,
+its candidates come from MetaDE, and we show on a real problem why its test
+runs must be as long as the final run. Reusing knowledge from related
+problems is called transfer optimization~\cite{gupta2018insights,tan2021eto};
+it was recently used for a wireless design problem~\cite{luong2026gecco}.
+Tuned parameters can be reused here. The problem is solved again for every
+new channel, and channels of one network size follow the same distribution. Such streams of related problems were only recently studied
+for algorithm configuration~\cite{battistotti2026streams}.
 
-\paragraph{Configuring DE and transferring configurations.}
-MetaDE~\cite{chen2025metade} removes manual tuning by evolving the DE
-configuration with a second DE, grading each candidate by a short DE run on
-the instance at hand. Racing~\cite{birattari2002race} and
-Hyperband~\cite{li2018hyperband} also judge configurations by short runs and
-promote the survivors. All three assume that a ranking made after a short run
-still holds after a long one. Transfer optimisation reuses knowledge gained
-on related problems~\cite{gupta2018insights,tan2021eto}, and offline
-pre-optimisation that is reused online has recently been applied to a
-wireless design problem~\cite{luong2026gecco}. \emph{Why we transfer a
-configuration:} our instances recur from one distribution per network size,
-so knowledge is reusable. We show, however, that the short-run assumption
-fails here. HMT therefore keeps MetaDE as the source of candidate
-configurations but chooses among them at the horizon at which the chosen
-configuration will run.
+To the best of our knowledge, no earlier work on this system maximizes the
+sum throughput under a minimum rate for every user. No earlier work on this system selects the DE parameters on
+training channels and reuses them for new channels. The main contributions are as follows.
+\emph{(i)}~We add the IMT-2020 minimum rate to the sum-throughput problem
+and use a score that also ranks decisions when the rate cannot be met.
+\emph{(ii)}~We show that, on this problem, rankings of DE settings after
+short runs do not predict their rankings after long runs.
+\emph{(iii)}~We propose OPS-DE. It selects one setting per network size with
+long runs on five training channels and solves each new channel with one DE
+run. \emph{(iv)}~We test OPS-DE on 21 network sizes, including those of
+earlier works. With the same number of evaluations, it is never worse than
+the published GAs, the original DE and L-SHADE.
 
-% =====================================================================
+%---------------------------------------------------------------------
 \section{Preliminaries and Problem Formulation}
 \label{sec:prelim}
-% =====================================================================
 
-\emph{In one sentence:} choose, for every user, a set of receivers and a
-transmit power, so that the total throughput is as large as possible while no
-user falls below a guaranteed rate. Section~\ref{sec:system} describes the
-network and its channels with as few symbols as possible;
-Section~\ref{sec:problem} states the optimisation problem.
+In short, we choose for every user a set of receivers and a transmit power.
+The total throughput should be as large as possible, and no user may be
+below a minimum rate.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_system.pdf}
-\caption{The network. Each user (dot) can be heard by the satellite
-($z_u = 1$), by any subset of the access points ($y_{au} = 1$), or by both,
-and transmits at the fraction $\eta_u$ of the maximum power. A central
-processor combines what the serving receivers hear.}
-\Description{Sketch of one satellite above a strip of ground with four access
+\includegraphics[width=\columnwidth]{fig_system.pdf}
+\caption{The network. The satellite has $N$ antennas and each access point
+(tower) has $W$. Each user (phone) can be served by the satellite
+($z_u = 1$), by any of the access points ($y_{au} = 1$), or by both, like
+user $u$. It transmits with power $\eta_u q_{\max}$. A central processor
+combines the signals of the serving receivers. The access points are wired
+to it; the satellite reaches it through a feeder link (dashed).}
+\Description{Sketch of one satellite above a square area with four access
 points and six users. Arrows go from users to the satellite and to nearby
-access points; one user is served by both. The access points are wired to a
-central processor, and the satellite reaches it through a feeder link.}
+access points; user u is served by both the satellite and access point a.
+The access points are wired to a central processor, and the satellite
+reaches it through a feeder link.}
 \label{fig:system}
 \end{figure}
 
-\subsection{Network Architecture and Channel Model}
+\subsection{Network and Channel Model}
 \label{sec:system}
 
-\paragraph{Architecture.}
-One low-Earth-orbit satellite with $N$ antennas and $A$ APs with $W$ antennas
-each receive the uplink of $U$ single-antenna users spread over a square area
-(Figure~\ref{fig:system}). Every receiver forwards what it hears to a central
-processor, which adds the contributions of a user's serving receivers. Time
-is divided into blocks of $\ell_c$ symbols over which the channels stay
-fixed; the first $\ell_p = U$ symbols carry orthogonal pilots from which the
-receivers estimate their channels, and the rest carry data.
+\paragraph{Network.}
+One low-Earth-orbit satellite with $N$ antennas and $A$ APs with $W$
+antennas each receive the signals of $U$ single-antenna users in a square
+area (Figure~\ref{fig:system}). All receivers send what they receive to a
+central processor. It adds up the signals of each user from the receivers
+that serve it. Time is divided into blocks of $\ell_c$ symbols, in which the
+channels do not change. The first $\ell_p = U$ symbols of a block are pilots,
+which the receivers use to estimate the channels.
 
 \paragraph{Channels.}
-The satellite link is long but unobstructed: it has a strong line-of-sight
-component (Rician fading) and its closely spaced antennas see correlated
-signals. A ground link is scattered and has no dominant component (Rayleigh
-fading), with large-scale gain $\omega_{au}$ between user $u$ and AP $a$. Each
-receiver estimates its channels from the pilots with minimum mean-square
-error and weights its signals by these estimates (maximum-ratio combining).
-An AP retains the fraction
+The satellite link is long but has a direct line of sight. The satellite
+antennas are close to each other, so their channels are correlated. A ground
+link has no direct path; its average strength between user $u$ and AP $a$ is
+the large-scale gain $\omega_{au}$. Each receiver estimates its channels from
+the pilots and combines the signals with these estimates (maximum-ratio
+combining). The estimates are not perfect, so an AP keeps only the part
 \begin{equation}
 \kappa_{au} = \frac{E\,\omega_{au}^{2}}{E\,\omega_{au} + \nu_{\mathrm g}}
 \label{eq:kappa}
 \end{equation}
-of the gain $\omega_{au}$, where $E$ is the pilot energy and $\nu_{\mathrm g}$
-the AP noise power: strong links are learnt well, weak ones poorly.
+of the gain $\omega_{au}$. Here $E$ is the pilot energy and $\nu_{\mathrm g}$
+the noise power of an AP. A strong link is estimated well, a weak link
+poorly.
 
-\paragraph{What the optimiser needs.}
-The throughput analysis of~\cite{chien2023spaceterr} reduces each problem
-instance to a few nonnegative constants, computed once from the positions and
-channel statistics:
+\paragraph{What the optimization needs.}
+Following~\cite{chien2023spaceterr}, each problem instance, that is, each
+channel realization, is described by a few non-negative numbers. They are
+computed once, from the positions and the channel statistics:
 \begin{itemize}
-\item $\alpha_u$: useful gain of user $u$ at the satellite;
-\item $\beta_{uu'}$: interference coupling at the satellite from user $u'$ to
-user $u$ (line-of-sight overlap for $u' \neq u$, plus terms caused by channel
-estimation errors);
-\item $\kappa_{au}$ and $\omega_{au}$: estimated and true gain of AP $a$ for
-user $u$;
-\item $\nu_{\mathrm s}$, $\nu_{\mathrm g}$: noise powers of the satellite and
-of an AP.
+\item $\alpha_u$: the useful gain of user $u$ at the satellite;
+\item $\beta_{uu'}$: the interference of user $u'$ on user $u$ at the satellite;
+\item $\kappa_{au}$, $\omega_{au}$: the estimated and the true gain of AP $a$ for user $u$;
+\item $\nu_{\mathrm s}$, $\nu_{\mathrm g}$: the noise powers of the satellite and of an AP.
 \end{itemize}
-Following~\cite{chien2024gecco,thu2026tcom}, a receiver is assumed to process,
-and to be reached by, only the users it serves, so user $u$ is interfered with
-only by users that share a receiver with it. Table~\ref{tab:notation} lists
-all symbols of the paper.
 
-\begin{table}[t]
-\caption{Symbols.}
-\label{tab:notation}
-\Description{Two-column table listing each symbol and its meaning.}
-\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-$U$, $A$, $N$, $W$ & users; APs; satellite antennas; antennas per AP \\
-$z_u$, $y_{au}$ & satellite serves $u$; AP $a$ serves $u$ (binary) \\
-$\eta_u$, $q_{\max}$ & power fraction in $[0,1]$; maximum power \\
-$\alpha_u$, $\beta_{uu'}$ & satellite gain; satellite coupling \\
-$\kappa_{au}$, $\omega_{au}$ & estimated and true AP gain \\
-$\mathcal{R}_u$, $r_{\min}$ & throughput of $u$; guaranteed rate \\
-$J$, $\boldsymbol{\psi}$, $D$ & search score; solution vector; its length \\
-$\boldsymbol{\theta}$, $n$, $G$ & DE configuration; population; generations \\
-$\Xi$, $S$ & problem instance; number of source instances \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Receiver model.}
+As in~\cite{chien2024gecco,thu2026tcom}, a receiver receives only the users
+that it serves. Hence, user $u$ is disturbed only by users that share a receiver
+with it. This is why products of switches appear in~\eqref{eq:interf}.
 
 \subsection{Optimization and Problem Formulation}
 \label{sec:problem}
 
 \paragraph{Decision variables.}
-For every user $u$ the network decides two kinds of switches and one dial:
+For every user $u$ we choose two kinds of on/off switches and one power level:
 \begin{equation}
 z_u \in \{0,1\}, \qquad y_{au} \in \{0,1\}\ (a = 1,\dots,A), \qquad
 \eta_u \in [0,1].
 \label{eq:decvars}
 \end{equation}
-$z_u = 1$ means that the satellite serves user $u$, $y_{au} = 1$ that AP $a$
-does, and the user transmits with power $q_u = \eta_u q_{\max}$. The
-switches are independent: a user may be served by the satellite, by any set
-of APs, by both, or by nothing.
+$z_u = 1$ means that the satellite serves user $u$, and $y_{au} = 1$ that AP
+$a$ serves it. The user transmits with power $q_u = \eta_u q_{\max}$. A user
+can be served by the satellite, by any group of APs, by both, or by no
+receiver.
 
 \paragraph{Throughput of a user.}
-Given a decision, the throughput of user $u$ in Mbps is
+For a given decision, the throughput of user $u$ in Mbps is
 \begin{equation}
 \mathcal{R}_u = B\Bigl(1 - \frac{\ell_p}{\ell_c}\Bigr)\log_2(1 + \Gamma_u),
 \qquad
@@ -276,7 +238,7 @@ Given a decision, the throughput of user $u$ in Mbps is
 \label{eq:rate}
 \end{equation}
 where $B$ is the bandwidth and $\Gamma_u$ the signal-to-interference-plus-noise
-ratio. Its three parts are sums over the switched-on links:
+ratio. Its three parts are sums over the links that are switched on:
 \begin{align}
 S_u &= z_u\,\alpha_u + W\sum_{a=1}^{A} y_{au}\,\kappa_{au},
 \label{eq:signal}\\
@@ -285,13 +247,13 @@ I_{uu'} &= z_u z_{u'}\,\beta_{uu'} + W\sum_{a=1}^{A} y_{au}\,y_{au'}\,\kappa_{au
 N_u &= \nu_{\mathrm s}\, z_u\,\alpha_u + \nu_{\mathrm g}\, W\sum_{a=1}^{A} y_{au}\,\kappa_{au}.
 \label{eq:noise}
 \end{align}
-The useful signal $S_u$ grows with every receiver switched on for $u$, but so
-do the noise $N_u$ and the interference $I_{uu'}$ from every user $u'$ that
-shares a receiver with $u$. Power behaves alike: raising $q_{u'}$ helps user
-$u'$ and hurts its neighbours. This coupling is what makes the problem hard.
+One more receiver for user $u$ increases its signal $S_u$. However, it also adds
+noise, and interference from every user that uses the same receiver.
+Similarly, a higher power helps a user but hurts the users near it. These
+couplings make the problem hard.
 
 \paragraph{Problem.}
-We maximise the total throughput subject to a guaranteed rate for every user:
+We maximize the total throughput under a minimum rate for every user:
 \begin{subequations}\label{eq:problem}
 \begin{align}
 \max_{\mathbf{z},\,\mathbf{Y},\,\boldsymbol{\eta}} \quad
@@ -303,18 +265,16 @@ We maximise the total throughput subject to a guaranteed rate for every user:
 \label{eq:floor}
 \end{align}
 \end{subequations}
-over the domain~\eqref{eq:decvars}. The floor~\eqref{eq:floor} states what an
-operator promises: a rate per subscriber below which service is not
-delivered. Without it, maximising the sum abandons weak users; in the
-floor-free scenario of Section~\ref{sec:exp}, every solver left the worst user
-at zero on every instance. The value comes from IMT-2020: the minimum
-fifth-percentile uplink spectral efficiency in the rural test environment is
-0.045~bit/s/Hz~\cite{itu2410}, which at $B = 100$~MHz gives
-$r_{\min} = 4.5$~Mbps.
+with the variables in~\eqref{eq:decvars}. Constraint~\eqref{eq:floor} is
+what an operator promises to each user. Without it, a large sum can leave
+weak users with almost nothing. We take the value from IMT-2020: in the rural
+test environment, 95\,\% of the users must reach at least 0.045~bit/s/Hz in
+the uplink~\cite{itu2410}. This gives $r_{\min} = 4.5$~Mbps at
+$B = 100$~MHz. We require it for every user, which is stricter.
 
-\paragraph{Search score.}
-On a poor instance no decision may meet every floor. Rather than return
-nothing, the solver maximises
+\paragraph{Score used by the algorithms.}
+For some channels, no decision meets all minimum rates. Instead of returning
+nothing, the algorithms maximize
 \begin{equation}
 J =
 \begin{cases}
@@ -323,72 +283,81 @@ J =
 \end{cases}
 \label{eq:score}
 \end{equation}
-Every feasible decision outranks every infeasible one, and infeasible
-decisions are ordered by their total shortfall in Mbps, so the search is
-pushed towards feasibility first and towards throughput second.
+Every feasible decision scores higher than every infeasible one. Among
+infeasible decisions, a smaller total shortfall in Mbps is better. Therefore,
+the search is guided first towards feasibility and then towards a high
+throughput.
 
-\paragraph{Properties.}
-\emph{(i)}~Mixed variables: $U(A+1)$ binary switches and $U$ continuous
-dials, i.e.\ $2^{U(A+1)}$ association patterns ($2^{110}$ already at
-$A = U = 10$). \emph{(ii)}~Non-convex and strongly coupled through
-\eqref{eq:interf}. \emph{(iii)}~A hard constraint whose feasibility varies by
-instance. \emph{(iv)}~Cheap, deterministic evaluation (Section~\ref{sec:cost}).
-\emph{(v)}~Recurring: the channel changes as users move and the satellite
-passes, so the problem is solved again and again, and the instances of a
-given network size come from one distribution. Properties (i)--(iii) call for
-a metaheuristic; (iv) makes a population-based one affordable; (v) is what
-HMT exploits.
+\paragraph{Properties of the problem.}
+There are $U(A+1)$ binary and $U$ continuous variables, so already $2^{110}$
+association patterns at 10 APs and 10 users. The problem is not convex, and
+whether the constraint can be met depends on the channel. One evaluation of
+$J$ is fast (Section~\ref{sec:cost}). The channel changes as users
+move~\cite{zheng2024mobile} and the satellite passes~\cite{alhourani2021handover}, so the
+problem is solved again and again. Channels of
+one network size follow the same distribution, and OPS-DE uses this.
 
-% =====================================================================
+%---------------------------------------------------------------------
 \section{Proposed Method}
 \label{sec:method}
-% =====================================================================
 
-The method has two layers. A configurable DE solves one instance
-(Sections~\ref{sec:repr}--\ref{sec:de}); HMT decides, once per network size,
-which DE configuration to use (Sections~\ref{sec:mismatch}--\ref{sec:hmt}).
-Section~\ref{sec:cost} gives the complexity.
+The method has two levels. A DE with adjustable parameters solves the
+problem for one channel (Sections~\ref{sec:repr} and~\ref{sec:de}). OPS-DE
+selects these parameters once per network size (Sections~\ref{sec:mismatch}
+and~\ref{sec:ops}). Section~\ref{sec:cost} states its properties.
 
-\subsection{Solution Representation and Objective Evaluation}
+\subsection{Solution Representation and Score Computation}
 \label{sec:repr}
 
 \paragraph{Representation.}
-A candidate solution is one real vector $\boldsymbol{\psi} \in [0,1]^{D}$
-with $D = U(A + 2)$, laid out as
+A solution is a vector $\boldsymbol{\psi} \in [0,1]^{D}$ with
+$D = U(A + 2)$:
 \begin{equation}
 \boldsymbol{\psi} = \bigl(\underbrace{\psi_1,\dots,\psi_U}_{\text{satellite switches}},\
 \underbrace{\psi_{U+1},\dots,\psi_{U+AU}}_{\text{AP switches}},\
-\underbrace{\psi_{U+AU+1},\dots,\psi_{D}}_{\text{power dials}}\bigr).
+\underbrace{\psi_{U+AU+1},\dots,\psi_{D}}_{\text{power levels}}\bigr).
 \label{eq:layout}
 \end{equation}
-A switch is on when its entry is at least $0.5$, and a dial is used as is:
-$z_u = [\psi_u \ge 0.5]$, $y_{au} = [\psi_{U+(u-1)A+a} \ge 0.5]$ (the AP
-switches are stored user by user) and $\eta_u = \psi_{U+AU+u}$. A real-valued DE thus handles the mixed problem
-without special operators. The largest networks studied have $D = 30{,}600$.
+A switch is on when its entry is at least $0.5$, and a power level is used as
+it is: $z_u = [\psi_u \ge 0.5]$, $y_{au} = [\psi_{U+(u-1)A+a} \ge 0.5]$ and
+$\eta_u = \psi_{U+AU+u}$. Thus, a real-valued DE handles both kinds of variables
+without special operators. Our largest networks have $D = 30{,}600$.
 
-\paragraph{Objective evaluation.}
-Algorithm~\ref{alg:eval} turns a vector into its score: decode, form
-\eqref{eq:signal}--\eqref{eq:noise}, compute the rates~\eqref{eq:rate}, and
-apply~\eqref{eq:score}. The ground part of~\eqref{eq:interf} for all pairs
-$(u,u')$ is one product of two $U \times A$ matrices,
-$(\mathbf{Y}^{\!\top}\!\circ\boldsymbol{\kappa}^{\!\top})(\mathbf{Y}\circ\boldsymbol{\omega})$,
-where $\circ$ is the elementwise product.
+\paragraph{Score computation.}
+Algorithm~\ref{alg:eval} computes $J$: it decodes the vector, computes
+\eqref{eq:signal}--\eqref{eq:noise} and the rates~\eqref{eq:rate}, and
+applies~\eqref{eq:score}. The interference does not need all user pairs at
+the APs. We first add up, for every AP, the received power of the users it
+serves,
+\begin{equation}
+L_a = \sum_{u'=1}^{U} q_{u'}\, y_{au'}\, \omega_{au'},
+\label{eq:apload}
+\end{equation}
+and then obtain
+\begin{equation}
+\sum_{u'=1}^{U} q_{u'} I_{uu'} = z_u \sum_{u'=1}^{U} q_{u'} z_{u'} \beta_{uu'}
+ + W\sum_{a=1}^{A} y_{au}\,\kappa_{au}\, L_a .
+\label{eq:interf_fast}
+\end{equation}
 
 \begin{algorithm}[t]
-\caption{Evaluating the score $J$ of a solution vector}
+\caption{Computing the score $J$ of a solution vector}
 \label{alg:eval}
 \Description{Pseudocode: decode the vector into switches and powers, compute
-signal, noise and pairwise interference, compute the rates, and return the
-sum rate if every user meets the floor, otherwise minus the total shortfall.}
+signal and noise, add up the load of every AP, compute the interference of
+every user from these loads, compute the rates, and return
+the sum rate if every user meets the minimum rate, otherwise minus the total
+shortfall.}
 \begin{algorithmic}[1]
-\REQUIRE $\boldsymbol{\psi} \in [0,1]^{D}$; instance constants
+\REQUIRE vector $\boldsymbol{\psi} \in [0,1]^{D}$; channel numbers
          $\alpha, \beta, \kappa, \omega, \nu_{\mathrm s}, \nu_{\mathrm g}$
 \ENSURE score $J(\boldsymbol{\psi})$
 \STATE $z_u \gets [\psi_u \ge 0.5]$,\ $y_{au} \gets [\psi_{U+(u-1)A+a} \ge 0.5]$,\
        $q_u \gets \psi_{U+AU+u}\, q_{\max}$ \COMMENT{$O(UA)$}
 \STATE $S_u$, $N_u$ for all $u$ by \eqref{eq:signal}, \eqref{eq:noise} \COMMENT{$O(UA)$}
-\STATE $I_{uu'}$ for all $u, u'$ by \eqref{eq:interf} \COMMENT{$O(U^2A)$}
-\STATE $\Gamma_u$ and $\mathcal{R}_u$ for all $u$ by \eqref{eq:rate} \COMMENT{$O(U^2)$}
+\STATE AP loads $L_a$ for all $a$ by \eqref{eq:apload} \COMMENT{$O(UA)$}
+\STATE interference of every user by \eqref{eq:interf_fast} \COMMENT{$O(UA + U^2)$}
+\STATE $\Gamma_u$ and $\mathcal{R}_u$ for all $u$ by \eqref{eq:rate} \COMMENT{$O(U)$}
 \IF{$\mathcal{R}_u \ge r_{\min}$ for all $u$}
   \STATE \textbf{return} $\sum_u \mathcal{R}_u$
 \ELSE
@@ -397,365 +366,461 @@ sum rate if every user meets the floor, otherwise minus the total shortfall.}
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Configurable DE and MetaDE}
+\subsection{DE and MetaDE}
 \label{sec:de}
 
-\paragraph{DE.}
-We use the parameterised DE of MetaDE~\cite{chen2025metade}, whose behaviour
-is set by a configuration
+\paragraph{DE with adjustable parameters.}
+We use the DE of MetaDE~\cite{chen2025metade}. Its behavior is set by the
+parameters
 \begin{equation}
 \boldsymbol{\theta} = (F,\ C_r,\ v_1,\ v_2,\ m,\ \chi).
 \label{eq:theta}
 \end{equation}
-For each member $\boldsymbol{\psi}_i$ of a population of size $n$ it builds
-the mutant
+For each member $\boldsymbol{\psi}_i$ of a population of $n$ vectors, it
+creates the mutant vector
 \begin{equation}
 \boldsymbol{\psi}_{v_1}
  + F\Bigl(\boldsymbol{\psi}_{v_2} - \boldsymbol{\psi}_{v_1}
    + \sum_{j=1}^{m}\bigl(\boldsymbol{\psi}_{r_j} - \boldsymbol{\psi}_{r'_j}\bigr)\Bigr),
 \label{eq:mutate}
 \end{equation}
-clipped to $[0,1]^D$, where $F, C_r \in [0,1]$ are the scale factor and the
-crossover rate, each base vector $v_1, v_2$ is a random member, the best
-member, a random member of the top 10\,\% or $\boldsymbol{\psi}_i$ itself,
-$m \in \{1,\dots,4\}$ is the number of random difference pairs, and $\chi$
-selects binomial, exponential or arithmetic crossover with
-$\boldsymbol{\psi}_i$. The trial replaces $\boldsymbol{\psi}_i$ if it scores
-at least as well. The discrete entries alone give 192 variants, which include
-the classic DE strategies. We write
-$\mathrm{DE}(\boldsymbol{\theta}, \Xi, \mathcal{P}, G)$ for the best score
-reached on instance $\Xi$ after $G$ generations from initial population
-$\mathcal{P}$; the run costs $n(G+1)$ evaluations.
+clipped to $[0,1]^D$. Here $F \in [0,1]$ is the scale factor. Each base
+vector $v_1$, $v_2$ is a random member, the best member, a random member of
+the best 10\,\%, or $\boldsymbol{\psi}_i$ itself. $m \in \{1,\dots,4\}$ is
+the number of random difference vectors. $\chi$ chooses binomial,
+exponential or arithmetic crossover, with crossover rate $C_r \in [0,1]$.
+The new vector replaces $\boldsymbol{\psi}_i$ at once if its score is at
+least as high. The discrete choices alone give 192 DE variants, including the
+classic ones. We write $\mathrm{DE}(\boldsymbol{\theta}, \Xi, \mathcal{P}, G)$
+for the best score found on channel $\Xi$ after $G$ generations from
+population $\mathcal{P}$. This run uses $n(G+1)$ evaluations.
 
-\paragraph{MetaDE.}
-MetaDE chooses $\boldsymbol{\theta}$ with an outer DE over $\mu$
-configurations. Each candidate is graded by one inner DE run of $G_0$
-generations on the instance at hand, all inner runs starting from one shared
-population; the last of $T$ iterations grades over $\varpi G_0$ generations.
-It returns the best configuration $\boldsymbol{\theta}^\star$ and the best
-solution found, at a cost of
+\paragraph{MetaDE\@.}
+MetaDE searches for good parameters with an outer DE over $\mu$ candidate
+settings. Each candidate is tested by one DE run of $G_0$ generations on the
+current channel, and all these runs start from the same population. In the
+last of its $T$ iterations, the test runs are $\varpi G_0$ generations long.
+MetaDE returns the best setting $\boldsymbol{\theta}^\star$ and the best
+solution found. One MetaDE run uses
 \begin{equation}
 \Phi_{\mathrm{MD}} = \mu\, n\,\bigl[T(G_0 + 1) + \varpi G_0 + 1\bigr]
  = 365{,}040
 \label{eq:phimd}
 \end{equation}
-evaluations for $\mu = 12$, $T = 20$, $n = 20$, $G_0 = 60$, $\varpi = 5$. We
-call this unmodified procedure, run anew per instance, \emph{fresh MetaDE}.
-Running DE with a known configuration for the deployment horizon $G = 300$
-would take only 6,020 evaluations (1.6\,\%); the rest of the budget is
-spent on choosing the configuration.
+evaluations for $\mu = 12$, $T = 20$, $n = 20$, $G_0 = 60$ and $\varpi = 5$.
+We call MetaDE, run from scratch on every channel, \emph{full MetaDE}. With a
+known setting, one DE run of $G = 300$ generations needs only 6,020
+evaluations (1.6\,\%). The rest is spent on finding the setting.
 
-\subsection{Why Naive Transfer Fails: Horizon Mismatch}
+\subsection{Why Short Test Runs Are Not Enough}
 \label{sec:mismatch}
 
-To save that cost, one can run MetaDE once on each of $S$ \emph{source}
-instances of a network size, keep the library
-$\mathcal{L} = \{\boldsymbol{\theta}^\star_1,\dots,\boldsymbol{\theta}^\star_S\}$,
-and reuse a member on new instances. Which member? MetaDE ranks
-configurations after $G_0 = 60$ generations on one instance, whereas
-deployment runs for $G = 300$ generations on unseen instances. We measured
-how rankings carry over (5 library configurations, 20 target instances per
-size, the 17 sizes of scenario S1 in Section~\ref{sec:exp};
-Figure~\ref{fig:mismatch}):
-\begin{itemize}
-\item \emph{Short versus long, same instance.} The ranking after 30
-generations and that after 300 generations on the same instance have a mean
-Spearman correlation between $-0.67$ and $+0.48$, negative in 10 of 17 sizes.
-A race that runs all five for 30 generations and keeps the leader picks the
-configuration that is best at generation 300 on 3.1 of 20 instances on
-average, below a random pick (4 of 20).
-\item \emph{Source versus target, same long horizon.} The mean rank after 300
-generations on the sources and that on the targets correlate at $+0.70$ or
-more in 15 of 17 sizes.
-\end{itemize}
-Configuration quality therefore does transfer between instances, but only when
-it is measured at the horizon at which the configuration will run. This is
-why HMT can solve the transfer problem: it measures exactly that quantity, on
-the sources, before deployment.
+To avoid this cost on every channel, we can run MetaDE once on each of $S$
+\emph{training channels} of a network size. This gives $S$ candidate
+settings $\boldsymbol{\theta}^\star_1,\dots,\boldsymbol{\theta}^\star_S$, and
+one of them is reused on new channels. The question is which one.
+
+\paragraph{The choice matters.}
+Figure~\ref{fig:sens} shows, for each size of Section~\ref{sec:exp}, on how
+many of 20 test channels each candidate meets the minimum rate. At 8 of 21
+sizes, the best and the worst candidate differ by 5 channels or more, for
+example 16 against 1 at 80/200.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_mismatch.pdf}
-\caption{Horizon mismatch (scenario S1). Spearman correlation between
-rankings of the five library configurations: after 30 versus 300 generations
-on the same instance (mean over 20 targets), and on the sources versus on the
-targets, both after 300 generations.}
-\Description{Two lines over 17 network sizes. The source-versus-target
-correlation at 300 generations lies between 0.5 and 1.0 for all sizes but
-the smallest. The 30-versus-300-generation correlation on the same instance
+\includegraphics[width=\columnwidth]{fig_sens.pdf}
+\caption{Test channels (of 20) on which each of the five candidate settings
+meets the minimum rate after 300 generations. Gray bar: range over the five
+candidates; circles: the other candidates; square: the setting chosen by OPS-DE
+(Section~\ref{sec:ops}).}
+\Description{Range plot over 21 network sizes. For small sizes the five
+candidates meet the minimum rate on almost the same number of channels. For
+sizes such as 50/70, 100/100, 80/200, 90/250 and 100/300 the range is wide,
+for example from 1 to 16 channels at 80/200. The chosen setting is at the
+top of the range at 18 of the 21 sizes.}
+\label{fig:sens}
+\end{figure}
+
+\paragraph{Short runs mislead.}
+MetaDE judges its settings mostly with runs of $G_0 = 60$ generations. A
+cheap way to choose on a new channel is to run each candidate there for a
+few generations and continue the best one. We check whether short and long
+runs agree on the 17 sizes of scenario S1 (Figure~\ref{fig:mismatch}).
+\emph{Short versus long run, same channel:} the rankings after 30 and
+after 300 generations have a mean Spearman correlation between $-0.67$ and
+$+0.48$, negative at 10 of 17 sizes. Keeping the best after 30 generations
+finds the best setting after 300 generations on only 3.1 of 20 channels,
+fewer than a random pick (4).
+\emph{Training versus test channels, both after 300 generations:} the
+average ranks agree, with a correlation of at least $+0.70$ at 15 of 17
+sizes. Therefore, a setting that is good on the training channels is also good on new
+channels, if it is judged with runs as long as the final run. OPS-DE does
+exactly this.
+
+\begin{figure}[b]
+\centering
+\includegraphics[width=\columnwidth]{fig_mismatch.pdf}
+\caption{Ranking agreement in scenario S1 (Spearman correlation of the
+rankings of the five candidate settings). Triangles: after 30 versus after
+300 generations on the same channel (mean over 20 test channels). Squares:
+training versus test channels, both after 300 generations.}
+\Description{Two lines over 17 network sizes. The training-versus-test
+correlation after 300 generations lies between 0.5 and 1.0 for all sizes but
+the smallest. The 30-versus-300-generation correlation on the same channel
 scatters between minus 0.67 and plus 0.48 and is negative for 10 sizes.}
 \label{fig:mismatch}
 \end{figure}
 
-\subsection{Horizon-Matched Transfer}
-\label{sec:hmt}
+\subsection{OPS-DE: DE with Offline Parameter Selection}
+\label{sec:ops}
 
-HMT has an offline phase per network size and an online phase per instance
-(Figure~\ref{fig:hmt}, Algorithm~\ref{alg:hmt}).
+OPS-DE works in two steps (Figure~\ref{fig:ops}).
+First, once per network size, it selects a setting on a few training
+channels. Then it solves every new channel with this setting.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_hmt.pdf}
-\caption{HMT. The offline phase runs once per network size; the online phase
-is a single DE run on each new instance.}
-\Description{Flow diagram. Offline block: fresh MetaDE on each source gives a
-library; every library member is scored on every source for G generations;
-the member with the best mean rank is kept. An arrow hands it to the online
-block, where a new instance is solved by one DE run with that configuration.}
-\label{fig:hmt}
+\includegraphics[width=\columnwidth]{fig_hmt.pdf}
+\caption{OPS-DE. The selection on the training channels runs once per
+network size and uses $S\,\Phi_{\mathrm{MD}} + S^{2}n(G+1)$ evaluations.
+Each new channel is then solved by one DE run of $n(G+1)$ evaluations.}
+\Description{Flowchart with standard symbols. Left, once per network size:
+start; input of the training channels; MetaDE on each training channel gives
+the candidate settings; every candidate is run with DE on every training
+channel for G generations; the candidate with the best average rank is
+chosen. Right, for each new channel: input of the channel; one DE run with
+the chosen setting; output of the best solution; if another channel comes,
+repeat, otherwise end.}
+\label{fig:ops}
 \end{figure}
 
-\paragraph{Offline.}
-\emph{Library:} run fresh MetaDE, unchanged, on each source $\Xi_s$ and keep
-$\boldsymbol{\theta}^\star_s$. \emph{Horizon-matched scoring:} run every
-library member on every source for the deployment horizon,
+\paragraph{Selection on the training channels (once per network size).}
+\emph{Step 1, candidates:} OPS-DE runs MetaDE, unchanged, on each training
+channel $\Xi_s$ and keeps its setting $\boldsymbol{\theta}^\star_s$.
+\emph{Step 2, long test runs:} it runs every candidate on every training
+channel for the full $G$ generations,
 \begin{equation}
 v_s(\boldsymbol{\theta}) = \mathrm{DE}(\boldsymbol{\theta}, \Xi_s, \mathcal{P}_s, G),
-\qquad \boldsymbol{\theta} \in \mathcal{L},\ s = 1,\dots,S,
+\qquad s = 1,\dots,S.
 \label{eq:score_src}
 \end{equation}
-with one shared initial population $\mathcal{P}_s$ per source, so that
-differences on a source come from $\boldsymbol{\theta}$ alone.
-\emph{Rank aggregation:} with $\pi_s(\boldsymbol{\theta})$ the rank of
-$v_s(\boldsymbol{\theta})$ within $\mathcal{L}$ on source $s$ (1 is best,
-ties averaged), keep
+All candidates start from the same population $\mathcal{P}_s$ on channel
+$s$, so the differences come only from the parameters. \emph{Step 3,
+selection:} on each training channel, it ranks the candidates by $v_s$
+(rank 1 is the best; equal values share the average rank). It chooses the
+candidate with the best average rank,
 \begin{equation}
-\hat{\boldsymbol{\theta}} = \arg\min_{\boldsymbol{\theta}\in\mathcal{L}}
+\hat{\boldsymbol{\theta}} = \arg\min_{\boldsymbol{\theta}}
   \ \frac{1}{S}\sum_{s=1}^{S}\pi_s(\boldsymbol{\theta}),
 \label{eq:select}
 \end{equation}
-breaking ties by the larger mean score. Ranks are used because the scale
-of~\eqref{eq:score} differs enormously between instances (a shortfall of a
-few Mbps against a sum of thousands); averaging raw scores would let one
-source decide alone. The rule estimates the ideal choice
-$\arg\max_{\boldsymbol{\theta}\in\mathcal{L}}
-\mathbb{E}_{\Xi}[\mathrm{DE}(\boldsymbol{\theta}, \Xi, \mathcal{P}, G)]$
-with the sources as a sample, and it differs from a race in two respects
-only: the horizon ($G$ instead of a short probe) and the evidence (all sources
-instead of the new instance alone). The library is restricted to the $S$
-outputs of MetaDE on purpose: scoring the whole final outer populations
-($\mu S = 60$ configurations) nearly doubles the offline cost for a gain that
-Section~\ref{sec:results} finds insignificant.
+where $\pi_s(\boldsymbol{\theta})$ is the rank on channel $s$. Ties are
+broken by the higher mean score. We use ranks, not scores, because $J$ has
+very different scales on different channels. It can be a shortfall of a few
+Mbps on one channel and a sum of thousands of Mbps on another. A mean of scores would be
+decided by a single channel. We test only the $S$ settings returned by
+MetaDE. Testing all 60 settings of the final MetaDE populations almost
+doubles the cost and is better at only 3 of the 21 sizes
+(Section~\ref{sec:results}).
 
-\paragraph{Online.}
-On each new instance of the same size, run DE once with
-$\hat{\boldsymbol{\theta}}$ for $G$ generations and return its best solution.
-There is no racing, restarting or per-instance tuning. MetaDE itself, its
-configuration space and its ranges are untouched; HMT changes only which of
-MetaDE's outputs is deployed and how that choice is made.
+\paragraph{Solving a new channel.}
+For each new channel of the same network size, OPS-DE runs DE once with
+$\hat{\boldsymbol{\theta}}$ for $G$ generations and returns the best
+solution. There is no further tuning or restart. MetaDE and its parameter
+ranges are not changed; OPS-DE only decides which setting is used and how it
+is chosen.
 
-\begin{algorithm}[t]
-\caption{HMT for one network size}
-\label{alg:hmt}
-\Description{Pseudocode: run MetaDE on each source to build the library,
-score every library member on every source for G generations from a shared
-initial population, keep the member with the best mean rank, and solve each
-new instance with one DE run using it.}
-\begin{algorithmic}[1]
-\REQUIRE sources $\Xi_1,\dots,\Xi_S$; horizon $G$; population size $n$
-\ENSURE $\hat{\boldsymbol{\theta}}$ (offline); one solution per new instance (online)
-\FOR{$s = 1$ \TO $S$}
-  \STATE $\boldsymbol{\theta}^\star_s \gets \textsc{MetaDE}(\Xi_s)$
-         \COMMENT{$\Phi_{\mathrm{MD}}$ evaluations}
-\ENDFOR
-\STATE $\mathcal{L} \gets \{\boldsymbol{\theta}^\star_1,\dots,\boldsymbol{\theta}^\star_S\}$
-\FOR{$s = 1$ \TO $S$}
-  \STATE draw one initial population $\mathcal{P}_s$ of $n$ vectors
-  \FORALL{$\boldsymbol{\theta} \in \mathcal{L}$}
-    \STATE $v_s(\boldsymbol{\theta}) \gets
-           \mathrm{DE}(\boldsymbol{\theta}, \Xi_s, \mathcal{P}_s, G)$
-           \COMMENT{$n(G+1)$ evaluations}
-  \ENDFOR
-  \STATE $\pi_s(\cdot) \gets$ ranks of $v_s(\cdot)$ over $\mathcal{L}$
-\ENDFOR
-\STATE $\hat{\boldsymbol{\theta}} \gets$ minimiser of the mean rank
-       \eqref{eq:select}; ties by larger mean $v_s$
-\FORALL{new instance $\Xi$ of this size}
-  \STATE \textbf{output} best solution of
-         $\mathrm{DE}(\hat{\boldsymbol{\theta}}, \Xi, \mathcal{P}, G)$,
-         random $\mathcal{P}$ \COMMENT{$n(G+1)$ evaluations}
-\ENDFOR
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{Complexity, Cost and Convergence}
+\subsection{Analysis: Score, Cost, Selection and Convergence}
 \label{sec:cost}
 
-\paragraph{Per evaluation.}
-Building the instance constants costs $O(UN^3 + U^2N^2)$ once per instance
-(a matrix inverse per user at the satellite and the pairwise satellite
-couplings). Algorithm~\ref{alg:eval} then costs $O(U^2A)$, dominated by the
-interference of all user pairs, and decoding costs $O(D) = O(UA)$. Measured on
-the machine of Section~\ref{sec:impl}, one evaluation takes 0.05~ms at
-$A = U = 10$ and 1.0~ms at 100~APs and 300~users.
+The proofs are in the supplementary material. We assume $r_{\min} > 0$ and
+$\nu_{\mathrm s}, \nu_{\mathrm g} > 0$.
 
-\paragraph{Per run and per method.}
-A DE run of $G$ generations performs $n(G+1)$ evaluations and $O(nGD)$
-arithmetic for the variation operators, so it costs $O(nG\,U^2A)$ time. HMT
-spends online
+\begin{proposition}[Score]
+\label{prop:score}
+\emph{(a)} $J > 0$ for a feasible decision and $J < 0$ for an infeasible one.
+\emph{(b)} If problem~\eqref{eq:problem} has an optimal decision, then a
+decision maximizes $J$ if and only if it is optimal for~\eqref{eq:problem}.
+\emph{(c)} If no decision is feasible, a decision maximizes $J$ if and only if
+it minimizes the total shortfall $\sum_u \max(0, r_{\min} - \mathcal{R}_u)$.
+\end{proposition}
+
+\begin{lemma}[Score in $O(UA + U^2)$]
+\label{lem:eval}
+Identity~\eqref{eq:interf_fast} holds for every user, so
+Algorithm~\ref{alg:eval} returns $J$ exactly in $O(UA + U^2)$ time,
+independent of $N$.
+\end{lemma}
+
+A direct evaluation would cost $O(U^2A)$. The channel numbers are computed
+once per channel, in $O(UA + UN^3 + U^2N^2)$ time. One evaluation takes
+0.05~ms at 10/10 and 1.0~ms at 100/300 on our computer.
+
+\paragraph{Cost of the method.}
+A DE run makes $n(G+1)$ evaluations and takes $O(nG\,(UA + U^2))$ time,
+since $D = U(A+2)$. OPS-DE uses $\Phi_{\mathrm{new}} = n(G + 1)$ evaluations
+per new channel. Its selection, once per network size, uses
 \begin{equation}
-\Phi_{\mathrm{on}} = n(G + 1) = 6{,}020
-\label{eq:phion}
+\Phi_{\mathrm{sel}} = S\,\Phi_{\mathrm{MD}} + S^{2} n(G+1)
+\label{eq:phisel}
 \end{equation}
-evaluations per instance for $n = 20$ and $G = 300$, which is
-$\Phi_{\mathrm{MD}}/\Phi_{\mathrm{on}} = 60.6$ times fewer than fresh MetaDE,
-and offline, once per size,
+evaluations: $S$ MetaDE runs, and $S$ candidates tested on $S$ channels.
+
+\begin{proposition}[Cost over $R$ channels]
+\label{prop:cost}
+For $R$ channels of one network size, OPS-DE uses
+$\Phi_{\mathrm{sel}} + R\,\Phi_{\mathrm{new}}$ evaluations and full MetaDE
+uses $R\,\Phi_{\mathrm{MD}}$. OPS-DE uses fewer if and only if
 \begin{equation}
-\Phi_{\mathrm{off}} = S\,\Phi_{\mathrm{MD}} + S^{2} n(G+1)
- = 1{,}825{,}200 + 150{,}500 = 1{,}975{,}700
-\label{eq:phioff}
-\end{equation}
-for $S = 5$; the scoring adds 8.2\,\% to building the library. Over $R$
-instances HMT is cheaper than fresh MetaDE once
-\begin{equation}
-R > R^\star = \frac{\Phi_{\mathrm{off}}}{\Phi_{\mathrm{MD}} - \Phi_{\mathrm{on}}} = 5.5,
+R > R^\star = \frac{\Phi_{\mathrm{sel}}}{\Phi_{\mathrm{MD}} - \Phi_{\mathrm{new}}},
 \label{eq:payback}
 \end{equation}
-i.e.\ from the sixth instance on; the saving is $3.5\times$ at $R = 20$,
-$14\times$ at $R = 100$, and tends to $60.6\times$. A GA run per instance
-needs no offline phase and is cheaper in total until about 800 instances, so
-against GAs we compare solution quality at an equal or smaller per-instance
-budget.
+and the saving factor
+$\rho(R) = R\,\Phi_{\mathrm{MD}} / (\Phi_{\mathrm{sel}} + R\,\Phi_{\mathrm{new}})$
+increases strictly with $R$ towards $\Phi_{\mathrm{MD}}/\Phi_{\mathrm{new}}$.
+\end{proposition}
 
-\paragraph{Convergence.}
-Selection keeps a trial only if it scores at least as well, so the best score
-in the population never decreases. Since $J$ is bounded above on the compact
-domain $[0,1]^D$ (each $\mathcal{R}_u$ is finite), the sequence of best scores
-of an HMT run converges. Like any DE on a non-convex problem, convergence to a
-global optimum is not guaranteed; Section~\ref{sec:exp} measures the quality
-reached empirically.
+For $n = 20$, $G = 300$ and $S = 5$: $\Phi_{\mathrm{new}} = 6{,}020$,
+$\Phi_{\mathrm{sel}} = 1{,}975{,}700$, $R^\star = 5.5$ and
+$\rho(R) \to 60.6$. A GA needs no selection, so we compare OPS-DE with the
+GAs at the same number of evaluations per channel.
 
-% =====================================================================
+\paragraph{Choosing the setting.}
+Let $\Theta$ be a set of $C \ge 2$ candidate settings. A \emph{test case}
+$\xi$ is a channel with a starting population and the random numbers of the
+runs. Let $\pi^{H}_{\xi}(\boldsymbol{\theta})$ be the rank of
+$\boldsymbol{\theta}$ among the candidates after $H$ generations on $\xi$
+(rank 1 is the best). Its \emph{expected rank} is
+\begin{equation}
+r_H(\boldsymbol{\theta}) = \mathbb{E}_{\xi}\bigl[\pi^{H}_{\xi}(\boldsymbol{\theta})\bigr].
+\label{eq:exprank}
+\end{equation}
+We want $\boldsymbol{\theta}^{\circ} \in \arg\min r_G$, the best on average
+after the $G$ generations that are actually run. With test runs of $H$
+generations, rule~\eqref{eq:select} picks $\hat{\boldsymbol{\theta}}_H$.
+OPS-DE uses $H = G$.
+
+\begin{proposition}[Selection with full-length test runs]
+\label{prop:select}
+Let the test cases $\xi_1,\dots,\xi_S$ be independent, drawn from the same
+distribution as new channels, and independent of $\Theta$. Then for every
+$\varepsilon > 0$,
+\begin{equation}
+\Pr\bigl[r_G(\hat{\boldsymbol{\theta}}_G) - r_G(\boldsymbol{\theta}^{\circ}) \ge \varepsilon\bigr]
+ \le 2C\exp\!\Bigl(-\frac{S\varepsilon^{2}}{2(C-1)^{2}}\Bigr).
+\label{eq:selbound}
+\end{equation}
+\end{proposition}
+
+\begin{corollary}[Short test runs]
+\label{cor:short}
+Let $H < G$, and let $r_H$ have a unique minimizer $\boldsymbol{\theta}'$.
+Under the assumptions of Proposition~\ref{prop:select},
+$r_G(\hat{\boldsymbol{\theta}}_H) \to r_G(\boldsymbol{\theta}')$ in
+probability as $S \to \infty$. The excess
+$r_G(\boldsymbol{\theta}') - r_G(\boldsymbol{\theta}^{\circ}) \ge 0$ does not
+depend on $S$. It is zero only if $\boldsymbol{\theta}'$ also minimizes $r_G$.
+\end{corollary}
+
+Hence, with full-length test runs, a wrong choice becomes exponentially
+rare as training channels are added. For $S = 5$, the bound is loose, so
+Section~\ref{sec:results} checks the choice directly. With short
+test runs, more channels only make the choice more certain of
+$\boldsymbol{\theta}'$, which Section~\ref{sec:mismatch} shows is often not
+$\boldsymbol{\theta}^{\circ}$. The candidates come from the training channels
+themselves, so independence holds only approximately; we therefore also test
+on unseen channels.
+
+\begin{proposition}[Monotone population scores]
+\label{prop:monotone}
+Let $J^{(g)}_{(1)} \ge \dots \ge J^{(g)}_{(n)}$ be the sorted scores of the
+$n$ members after generation $g$ of a DE run. Then
+$J^{(g+1)}_{(k)} \ge J^{(g)}_{(k)}$ for every rank $k$ and generation $g$.
+The scores are bounded above, so each sequence $(J^{(g)}_{(k)})_{g \ge 0}$
+converges, in particular the best score.
+\end{proposition}
+
+Therefore, no member, and in particular not the best solution, gets worse during a
+run. No DE can promise the global optimum of a non-convex problem; the
+quality reached is measured in Section~\ref{sec:exp}.
+
+%---------------------------------------------------------------------
 \section{Experimental Results}
 \label{sec:exp}
-% =====================================================================
-% Numbers: python/results/16_paper/PAPER_RESULTS.md (Report_Paper, 28/11/2026).
 
-We answer three questions. \textbf{RQ1:} does HMT match or beat the solvers
-published for this problem, at an equal or smaller budget? \textbf{RQ2:} how
-close is it to fresh MetaDE, which costs 60.6 times more per instance?
-\textbf{RQ3:} which of its design choices matter?
+In this section, we answer three questions. \textbf{RQ1:} Is OPS-DE at least as
+good as the algorithms published for this problem, with the same number of
+evaluations? \textbf{RQ2:} How close is it to full MetaDE, which uses 60.6
+times more evaluations per channel? \textbf{RQ3:} Which parts of OPS-DE
+matter?
 
-\subsection{Implementation and Hardware}
+\subsection{Implementation and Computer}
 \label{sec:impl}
 
-All algorithms, the channel generator and the objective are implemented in
-Python~3.13.7 with NumPy~2.3.3 and SciPy~1.16.2 (statistics); every run is
-single-threaded. The experiments ran on a MacBook Pro with an Apple~M1
-processor (8 cores: 4 performance, 4 efficiency) and 16~GB of memory under
-macOS~26.1, with up to seven runs in parallel. The closed-form objective was
-checked against a Monte-Carlo simulation of the received signals under the
-same receiver assumption (deviation at most 1.1\,\% in sum rate). The code and all raw results will be released
-with the paper.
-% TODO camera-ready: repository link (anonymised for review).
+All algorithms, the channel generator and the score are written in
+Python~3.13.7 with NumPy~2.3.3; the tests use SciPy~1.16.2. Each run uses one
+thread. We use a MacBook Pro with an Apple~M1 processor (8 cores) and
+16~GB of memory, under macOS~26.1, with up to eight runs at the same time.
+For random decisions on three network sizes, the closed-form throughput
+differs by at most 1.1\,\% from a Monte-Carlo simulation of the received
+signals. The code and all results will be made public with the paper.
 
-\subsection{Data: Instances and Their Coverage}
+\subsection{Data: How the Channels Are Generated}
 \label{sec:data}
 
-\paragraph{How an instance is built.}
-An instance is one channel realisation. APs and users are placed uniformly at
-random in a square area; the satellite flies at 400~km altitude. From the
-positions we draw the satellite channel (Rician, factor 6.8, correlated array
-of $N = 100$ antennas, 2.7~dB shadowing) and the ground large-scale gains
-$\omega_{au}$ (3GPP urban-macro path loss), then compute the constants of
-Section~\ref{sec:system}. The remaining settings are $W = 2$, a 20~GHz
-carrier, $B = 100$~MHz, $\ell_c = 10^4$ and $q_{\max} = 3.16$~W. Every
-instance is identified by its random seed: per network size, seeds 8000--8004
-give the $S = 5$ sources, 8100--8119 the 20 \emph{target} instances, and
-8200--8219 20 \emph{new} instances that play no part in any choice.
+\paragraph{One channel.}
+A problem instance is one channel realization. We place the APs and the
+users uniformly at random in a square area. We draw the satellite and
+ground channels with the parameters of Table~\ref{tab:params} and compute
+the numbers of Section~\ref{sec:system}. Most parameters are those of the
+code of~\cite{chien2024gecco}, so our channels follow the model of the
+earlier works. Each channel is identified by its random seed. For every
+network size, seeds 8000--8004 give the $S = 5$ training channels, seeds
+8100--8119 the 20 \emph{test} channels, and seeds 8200--8219 the 20
+\emph{unseen} channels, which no choice uses.
+
+\begin{table}[t]
+\caption{Channel parameters. Source: [C] code of~\cite{chien2024gecco};
+[T] \cite{chien2025taes}; [I] \cite{itu2410}; [O] our choice.}
+\label{tab:params}
+\Description{Two-column table of the physical parameters used to generate
+the channels, each with a tag giving its source.}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Value & Src. \\
+\midrule
+Carrier, bandwidth $B$, block $\ell_c$ & 20~GHz, 100~MHz, $10^4$ symbols & [C] \\
+Satellite & 400~km altitude, offset (300, 300)~km & [C] \\
+Satellite array & $N = 100$ ($10 \times 10$), gain 26.9~dBi & [C] \\
+Satellite link & Rician factor 6.8, shadowing 2.7~dB & [C] \\
+APs & $W = 2$ antennas & [O] \\
+AP link & 3GPP urban macro, AP 35~m, user 1.5~m & [C] \\
+Noise figure & 7~dB (AP), 1.2~dB (satellite) & [C] \\
+Maximum power $q_{\max}$ & 5~dBW (3.16~W) & [C] \\
+Area & 15~km$^2$ & [T] \\
+Minimum rate $r_{\min}$ & 4.5~Mbps & [I] \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Scenarios.}
 \emph{S1} (main) is problem~\eqref{eq:problem} on a 15~km$^2$ square with
-$r_{\min} = 4.5$~Mbps and 17 sizes $A/U$: 10/10, 20/20, 30/30, 40/40, 50/50,
-70/70, 100/100; 30/24, 30/60, 50/70, 70/50, 50/100, 70/150; and 60/125,
-80/200, 90/250, 100/300, near the edge of feasibility. \emph{S2} maximises the
-plain sum throughput (no floor) on 400~km$^2$ with $A \in \{10,15\}$ and
-$U \in \{50,100,150,200\}$ (8 sizes).
+$r_{\min} = 4.5$~Mbps. It has 17 network sizes $A/U$: 10/10, 20/20, 30/30,
+40/40, 50/50, 70/70 and 100/100; 30/24, 30/60, 50/70, 70/50, 50/100 and
+70/150; and 60/125, 80/200, 90/250 and 100/300. In the last four the minimum
+rate is hard to meet. \emph{S1-small} is the same problem on four small
+sizes of earlier works: 3/5, 4/5, 5/5 and 15/15.
 
-\paragraph{Coverage of prior instance sets.}
-Table~\ref{tab:coverage} compares our instances with those of the works whose
-solvers we compare against or whose system we share. S1 contains the largest
-network of each of these works (50/70, 70/50 and 30/60) as well as 30/24 and
-10/10; both areas of~\cite{chien2024gecco,chien2025taes,thu2026tcom} are
-present; and our largest network has 4.3 times as many users as the largest
-prior one.
-% GAP (PAPER_ONLY.md, Sec. 5): not covered yet -- the small exhaustive-search
-% cases of chien2024gecco, A = U = 5 and 15 and the 20 km^2 area of
-% thu2026gecco. Run them before submission to claim full coverage.
+\paragraph{Comparison with the data of earlier works.}
+Table~\ref{tab:coverage} lists the sizes and areas of the works we compare
+with. S1 and S1-small contain all their sizes except the 20~km$^2$ area
+of~\cite{thu2026gecco}. Our largest network has 4.3 times more users than
+the largest earlier one.
 
 \begin{table}[t]
-\caption{Instance sets of prior work on this system and of this paper.}
+\caption{Network sizes and areas of earlier works on this system and of this
+paper.}
 \label{tab:coverage}
-\Description{Table with one row per prior work and one for this paper,
-listing the network sizes (access points over users), the largest size, and
-the area. This paper covers 25 sizes up to 100 access points and 300 users on
-15 and 400 square kilometres.}
+\Description{Table with one row per earlier work and one row per scenario of
+this paper, listing network sizes (access points over users) and the area.
+This paper covers 21 sizes, from 3 access points and 5 users up to 100 access
+points and 300 users, on 15 square kilometers.}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Work & Sizes $A/U$ & Area \\
 \midrule
-\cite{chien2024gecco} (GA) & small cases, 30/24, 50/70 & 400 km$^2$ \\
+\cite{chien2024gecco} (GA) & 3/5--5/5, 10/10--50/50, 30/24, 50/70 & 400 km$^2$ \\
 \cite{chien2025taes} (GA, HGA) & up to 50/70 & 15 km$^2$ \\
 \cite{thu2026tcom} (improved DE) & 70/50 & 15 km$^2$ \\
-\cite{thu2026gecco} (QPSO-DE) & $A{=}U \in\{5,10,15\}$, up to 30/60 & 20 km$^2$ \\
+\cite{thu2026gecco} (PSO with DE) & $A{=}U \in\{5,10,15\}$, up to 30/60 & 20 km$^2$ \\
 \midrule
 This paper, S1 & 17 sizes, 10/10 to 100/300 & 15 km$^2$ \\
-This paper, S2 & 8 sizes, 10/50 to 15/200 & 400 km$^2$ \\
+This paper, S1-small & 3/5, 4/5, 5/5, 15/15 & 15 km$^2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Algorithms and Protocol}
+\subsection{Compared Algorithms and Evaluation}
 \label{sec:protocol}
 
 \paragraph{Algorithms.}
-HMT uses $S = 5$, $n = 20$ and $G = 300$ (6,020 evaluations per instance).
-Fresh MetaDE (365,040) is the quality reference. GA~\cite{chien2024gecco} and
-HGA~\cite{chien2025taes} run with the operators and default parameters of
-their code (one-point, two-point or uniform crossover and bit-flip mutation
-on the switches; simulated binary crossover and polynomial mutation on the
-dials; an all-ones member in the initial population; HGA always mutates the
-best member) for 8,500 evaluations, 41\,\% more than HMT; they are not tuned
-for our scenarios. Two ablations isolate the design of HMT: \emph{Race} races
-the five library members online for 30 generations and continues the leader
-to 300 (8,500 evaluations), and \emph{Pool} is HMT with the library enlarged
-to the final outer populations of MetaDE ($\mu S = 60$ configurations).
+OPS-DE uses $S = 5$, $n = 20$ and $G = 300$, that is 6,020 evaluations per
+channel. Full MetaDE (365,040 evaluations) is the reference for quality.
+GA~\cite{chien2024gecco} and HGA~\cite{chien2025taes} use the operators and
+default parameters of their code. The population has 20 individuals, one of
+them with all switches on and full power. Each generation creates 16
+children by crossover and 4 by mutation, from tournament parents (size 3),
+and keeps the best 20. The switches use one-point, two-point or uniform
+crossover and bit-flip mutation (0.02). The powers use simulated binary
+crossover ($\eta_c = 15$) and polynomial mutation ($\eta_m = 20$). HGA also
+always mutates the best individual. Both run 300 generations (6,020
+evaluations). The original DE~\cite{storn1997de} uses DE/rand/1/bin with
+the usual setting $F = 0.5$ and $C_r = 0.9$. L-SHADE~\cite{tanabe2014lshade}
+adapts $F$ and $C_r$ during the run, like the improved DE
+of~\cite{thu2026tcom}. It uses the settings of its authors,
+except the size of the first population. Its authors use $18D$ members,
+which is already 2,160 at 10/10 and 550,800 at 100/300, far above the budget
+of 6,020 evaluations. Therefore, L-SHADE starts with 20 members and shrinks to 4.
+Both start from the same population as OPS-DE.
 
-\paragraph{Protocol and statistics.}
-Every algorithm solves every instance once, with its own seed, and all
-comparisons are paired by instance. Per size we apply the two-sided Wilcoxon
-signed-rank test to the 20 paired scores, correct the $p$-values with Holm's
-method over the sizes of a scenario, and report the Vargha--Delaney effect
-size $\hat A_{12}$, the probability that the first algorithm scores higher on
-a random pair. A size counts as a win or a loss when the corrected $p < 0.05$,
-in the direction of $\hat A_{12}$.
+Two reduced versions show which parts of OPS-DE matter. \emph{Short-run
+pick} runs the five candidates on the new channel for 30 generations and
+continues the best one to 300 generations (8,500 evaluations).
+\emph{All-candidates} tests all 60 settings of the final MetaDE populations.
+Two simple references show how hard the problem is: \emph{all links, full
+power}, and \emph{random search}, the best of 6,020 random vectors.
+
+\paragraph{Evaluation.}
+Each algorithm solves each channel once with its own seed, and comparisons
+are paired by channel. For each network size we apply the two-sided Wilcoxon
+signed-rank test to the 20 pairs of scores. We also report the effect size
+$\hat A_{12}$, the probability that the first algorithm scores higher on a
+random pair. A size is a win or a loss when $p < 0.05$. Each size is tested
+on its own, without correction, because each size is a separate network.
+About one verdict in twenty can then be due to chance.
 
 \begin{table}[t]
-\caption{Wins/ties/losses over network sizes (Holm-corrected Wilcoxon,
-$\alpha = 0.05$). ``Target'': the 20 target instances; ``new'': 20 instances
-never used for any choice. Evaluations per instance: HMT and Pool 6,020;
-Race, GA and HGA 8,500; fresh MetaDE 365,040.}
+\caption{Wins/ties/losses of each method (row) against each opponent
+(column) over the network sizes (two-sided Wilcoxon test per size,
+$p < 0.05$). Test: the 20 test channels; unseen: 20 channels not used for
+any choice. Evaluations per channel: OPS-DE, All-candidates, GA, HGA,
+L-SHADE and the original DE (Orig.\ DE) 6,020; Short-run pick 8,500; full
+MetaDE 365,040.}
 \label{tab:wtl}
-\Description{Table of win, tie and loss counts. Rows: HMT, Race and Pool on
-target and on new instances. Columns: against GA, HGA and fresh MetaDE in
-scenario S1 (17 sizes) and in scenario S2 (8 sizes). HMT has no loss against
-GA or HGA in any cell of the table.}
+\Description{Table of win, tie and loss counts in two blocks, scenario S1
+(17 sizes) and scenario S1-small (4 sizes). Rows: OPS-DE, Short-run pick and
+All-candidates on test and on unseen channels. Columns: against GA, HGA,
+L-SHADE, the original DE and full MetaDE. OPS-DE has no loss against GA, HGA,
+L-SHADE or the original DE anywhere in the table.}
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}llcccccc@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
- & & \multicolumn{3}{c}{S1: 15 km$^2$, floor (17)} & \multicolumn{3}{c}{S2: 400 km$^2$ (8)} \\
-\cmidrule(lr){3-5}\cmidrule(l){6-8}
-Method & Inst. & GA & HGA & fresh & GA & HGA & fresh \\
+Method & Chan. & GA & HGA & L-SHADE & Orig.\ DE & MetaDE \\
 \midrule
-HMT  & target & 4/13/0 & 5/12/0 & 3/14/0 & 2/6/0 & 1/7/0 & 0/7/1 \\
-     & new    & 3/14/0 & 4/13/0 & --     & 2/6/0 & 1/7/0 & --    \\
-Race & target & 2/12/3 & 2/14/1 & 0/12/5 & 0/8/0 & 0/7/1 & 0/0/8 \\
-     & new    & 2/14/1 & 3/12/2 & --     & 0/8/0 & 0/5/3 & --    \\
-Pool & target & 5/12/0 & 7/10/0 & 4/12/1 & 6/2/0 & 1/7/0 & 0/7/1 \\
-     & new    & 5/12/0 & 5/12/0 & --     & 3/5/0 & 2/6/0 & --    \\
+\multicolumn{7}{@{}l}{\emph{S1 (17 sizes)}} \\
+OPS-DE & test & 11/6/0 & 10/7/0 & 17/0/0 & 17/0/0 & 8/8/1 \\
+ & unseen & 14/3/0 & 14/3/0 & 17/0/0 & 17/0/0 & -- \\
+\addlinespace[1pt]
+Short-run & test & 5/7/5 & 5/8/4 & 6/7/4 & 14/3/0 & 0/9/8 \\
+pick & unseen & 3/12/2 & 4/11/2 & 4/12/1 & 15/2/0 & -- \\
+\addlinespace[1pt]
+All- & test & 12/5/0 & 10/7/0 & 16/1/0 & 17/0/0 & 8/8/1 \\
+candidates & unseen & 14/3/0 & 13/4/0 & 16/1/0 & 17/0/0 & -- \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{S1-small (4 sizes)}} \\
+OPS-DE & test & 4/0/0 & 4/0/0 & 2/2/0 & 4/0/0 & 0/1/3 \\
+ & unseen & 4/0/0 & 4/0/0 & 3/1/0 & 4/0/0 & -- \\
+\addlinespace[1pt]
+Short-run & test & 3/1/0 & 4/0/0 & 3/1/0 & 4/0/0 & 0/0/4 \\
+pick & unseen & 4/0/0 & 4/0/0 & 3/1/0 & 4/0/0 & -- \\
+\addlinespace[1pt]
+All- & test & 3/1/0 & 2/2/0 & 2/2/0 & 2/2/0 & 0/1/3 \\
+candidates & unseen & 4/0/0 & 4/0/0 & 3/1/0 & 3/1/0 & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -763,104 +828,202 @@ Pool & target & 5/12/0 & 7/10/0 & 4/12/1 & 6/2/0 & 1/7/0 & 0/7/1 \\
 \subsection{Results}
 \label{sec:results}
 
-\paragraph{RQ1: against the published solvers.}
-HMT never loses significantly to GA or HGA, in either scenario and on target
-as well as new instances (Table~\ref{tab:wtl}), although it uses fewer
-evaluations. Its wins concentrate on the largest networks
-(Figure~\ref{fig:gap}): from 70/150 upwards it beats both GAs on the target
-instances with $\hat A_{12} \ge 0.77$, and on new instances it beats both at
-80/200, 90/250 and 100/300 with $\hat A_{12} \ge 0.81$. These are the sizes at
-which the floor is hard to meet. At 90/250 and 100/300, GA and HGA meet it on
-at most 2 of 20 target instances, HMT on 16 and 9. Over the 340 instances of
-S1, HMT misses the floor on 67 target and 58 new instances, against 126 and
-128 for GA and 137 and 129 for HGA; on a missed instance usually a single
-user is short. In S2 all methods stay within 15\,\% of fresh MetaDE, and HMT
-wins at 10/100 and 10/150.
+\paragraph{RQ1: comparison with the published algorithms.}
+OPS-DE is never significantly worse than GA or HGA, in S1 and S1-small, on
+test and unseen channels (Table~\ref{tab:wtl}). In S1, it is better than GA
+at 11 of 17 sizes and than HGA at 10 on the test channels, and than both at
+14 on the unseen channels. The gain grows with the network
+(Figure~\ref{fig:floor}). From 70/150 upwards, it beats both GAs with
+$\hat A_{12} \ge 0.81$. At 90/250
+and 100/300, GA and HGA meet it on no test channel, and OPS-DE on 16 and 9,
+respectively. Over
+the 340 channels of S1, OPS-DE misses it on 67 test and 58 unseen channels.
+GA misses it on 135 test and 137 unseen channels, and HGA on 148 and 136,
+respectively. The simple references show
+that the problem is hard. All links at full power meet the minimum rate on 5
+of 420 test channels, random search on 63. OPS-DE beats random search at all
+21 sizes. The original DE loses to OPS-DE at all 21 sizes, on test and
+unseen channels. In S1, it meets the minimum rate on 187 of 340 test
+channels, fewer than GA and HGA. L-SHADE, which adapts its parameters
+during the run, is stronger and meets it on 237. However, it never beats OPS-DE,
+which is better at 19 of 21 sizes on test channels and at 20 on unseen
+ones. Therefore, the gain of OPS-DE comes from its parameters, not from DE itself.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_gap_floor45.pdf}
-\caption{S1: mean score of each method over the 20 target instances,
-relative to fresh MetaDE (dashed line at 0), sizes sorted by $U$. Values
-above $+60\,\%$ are drawn on the top edge: at 100/300 HMT reaches
-$+354\,\%$, because fresh MetaDE meets the floor on only 2 of 20 instances
-there.}
-\Description{Dot plot over 17 network sizes. Up to 100 users the methods
-scatter between about minus 70 and plus 20 percent of fresh MetaDE. From 125
-users on, GA and HGA drop to between minus 40 and minus 100 percent, while
-HMT stays near zero or above it, up to the top edge at 90/250 and 100/300.}
-\label{fig:gap}
-\end{figure}
+\includegraphics[width=\textwidth]{fig_floor_base.pdf}
+\caption{Number of test channels (of 20) on which each method meets the
+minimum rate of every user. The 21 network sizes of S1-small and S1 are
+sorted by the number of users $U$. Full MetaDE uses 365,040 evaluations per
+channel, the other methods 6,020.}
+\Description{Dot plot over 21 network sizes. Up to 100 users OPS-DE, GA, HGA
+and full MetaDE meet the minimum rate on most channels, with OPS-DE close to
+full MetaDE. From 125 users on, GA and HGA fall to between 0 and 11
+channels, while OPS-DE stays between 9 and 18; at 90/250 and 100/300 GA and
+HGA meet it on no channel. L-SHADE lies between OPS-DE and the GAs at most
+large sizes, for example 11 channels at 80/200. The original DE is close
+to GA and HGA up to 100 users and falls to between 0 and 7 channels from 125
+users on.}
+\label{fig:floor}
+\end{figure*}
 
-\paragraph{RQ2: against fresh MetaDE.}
-With 60.6 times fewer evaluations per instance, HMT is never significantly
-worse than fresh MetaDE in S1 (3 wins, 14 ties) and loses in one of the 8
-sizes of S2, where its mean stays within $-7.4\,\%$ to $-0.3\,\%$ of fresh
-MetaDE. In S1 it trails at three small sizes (10/10, 20/20 and 30/60, by
-23--35\,\% in the mean, none significant) and is ahead at 70/150, 90/250 and
-100/300, where fresh MetaDE itself meets the floor on only 17, 11 and 2 of 20
-instances (Figure~\ref{fig:gap}). Figure~\ref{fig:conv} shows a large size:
-HMT passes the final mean of fresh MetaDE after about 3,600 evaluations,
-while the GAs are still below 5,000~Mbps after 8,500. In wall-clock time, one
-HMT run takes 0.3~s at 10/10 and 6.2~s at 100/300 on our machine.
+\paragraph{Small networks of earlier works (S1-small).}
+OPS-DE beats both GAs at all four sizes, on test and unseen channels. It
+misses the minimum rate on 7 of 80 test channels, each GA on 19. Full MetaDE
+is better at 3/5, 5/5 and 15/15, by 2.8 to 12.7\,\% in the mean. Short runs
+mislead less here, so Short-run pick also beats the GAs at 3 or 4 of the
+4 sizes.
 
-\begin{figure}[t]
+\paragraph{RQ2: comparison with full MetaDE\@.}
+With 60.6 times fewer evaluations per channel, OPS-DE is better than full
+MetaDE at 8 of 17 sizes of S1 and worse only at 10/10. Its mean is lower at
+10/10, 20/20 and 30/60, by 23--35\,\%. It is higher at 70/150, 90/250 and
+100/300, where full MetaDE meets the minimum rate on only 17, 11 and 2 of 20
+channels, respectively. Figure~\ref{fig:conv} shows the search at six sizes. At 5/5 and
+10/10, OPS-DE stays below full MetaDE but far above the GAs. At 30/30 and
+70/70, the GAs rise faster at first, but OPS-DE ends highest. At 70/150 and
+100/300, OPS-DE passes full MetaDE after about 3,500 and 4,000 evaluations,
+respectively.
+L-SHADE is second at 5/5, 10/10 and 70/150. The original DE ends near or
+below the GAs, except at 10/10.
+One OPS-DE run takes about 0.4~s on small networks and 6.6~s at 100/300. With the same number
+of evaluations, the GAs are as fast on small networks and up to 1.7 times
+faster on large ones. Full MetaDE takes 27 to 77 times longer than OPS-DE.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_conv_70_150.pdf}
-\caption{S1, 70 APs and 150 users: best score against evaluations, mean over
-the 20 target instances. Dashed: final mean of fresh MetaDE (365,040
-evaluations).}
-\Description{Convergence curves. HMT rises from about 1,500 evaluations,
-passes the fresh MetaDE line near 3,600 and ends above 8,000 Mbps at 6,020.
-Race starts rising only after its 3,100-evaluation race and ends slightly
-below HMT at 8,500. GA and HGA climb slowly to about 5,000 and 4,000 Mbps.}
+\includegraphics[width=\textwidth]{fig_conv6.pdf}
+\caption{Best score versus number of evaluations at six network sizes, mean
+over the 20 test channels. All methods are shown up to 6,020 evaluations.
+Dashed: final mean of full MetaDE (365,040 evaluations). A negative score
+means that the minimum rate is not met (Eq.~\eqref{eq:score}).}
+\Description{Six convergence panels. At 5/5 and 10/10, OPS-DE is far above
+GA and HGA but below the full MetaDE line. At 30/30 it overtakes both GAs
+after about 2,500 evaluations. At 70/70 HGA leads most of the run and
+OPS-DE ends slightly above it. At 70/150 OPS-DE rises steeply after 1,500
+evaluations, passes full MetaDE near 3,500 and ends near 8,300 Mbps, while
+the GAs end near 4,400 and 3,100 Mbps. At 100/300 the GAs stay near zero and
+OPS-DE climbs to about 6,500 Mbps, far above full MetaDE. The original DE
+ends near or below the GAs at every size except 10/10, where it is slightly
+above them. L-SHADE is second at 5/5, 10/10 and 70/150, and close to or below
+the GAs at the other sizes.}
 \label{fig:conv}
-\end{figure}
+\end{figure*}
 
-\paragraph{RQ3: ablations.}
-\emph{Race} confirms Section~\ref{sec:mismatch}: choosing among the same five
-configurations by a 30-generation online race loses to GA in 3 sizes and to
-fresh MetaDE in 5 sizes of S1, loses to fresh MetaDE in all 8 sizes of S2,
-and misses the floor on 105 target and 110 new instances. Selecting from the
-same library at the deployment horizon removes all losses to the GAs and all
-but one of the losses to fresh MetaDE. \emph{Pool} wins against the GAs
-slightly more often than HMT (Table~\ref{tab:wtl}), but compared directly the
-two differ significantly in only one size per scenario (one each way), pick
-the same configuration in 8 of 17 sizes of S1, and miss the floor about
-equally often (62 and 60 instances for Pool). Since Pool nearly doubles the
-offline cost, HMT keeps the smaller library. Finally, reusing
-$\hat{\boldsymbol\theta}$ from one of the two nearest sizes never lost to GA
-or HGA in S1 (34 pairs, uncorrected tests) but lost to HGA in 4 of 16 pairs
-in S2, so $\hat{\boldsymbol\theta}$ should be selected per size.
+\paragraph{The solutions.}
+Table~\ref{tab:system} looks inside the solutions. At 70/150, OPS-DE meets
+the minimum rate on 18 of 20 test channels, GA on 11 and HGA on 7. Its
+smallest user rate is 4.44~Mbps on average, compared with 3.40 and 3.04 for
+GA and HGA, respectively, and its
+sum rate is also the highest. L-SHADE comes next, with 15 channels and
+3.88~Mbps. At 50/50, the sum rates are close, but OPS-DE
+gives the weakest user 7.95~Mbps, compared with 6.15 and 6.76 for GA and HGA,
+respectively. All methods use a
+similar number of APs per user. They serve about half of the users through
+the satellite, except the GAs at 50/50 (64 and 60\,\%) and the original DE
+at 10/10 (69\,\%).
 
-% =====================================================================
+\begin{table}[t]
+\caption{Solutions on the 20 test channels at three network sizes, 6,020
+evaluations per channel. Met: channels where the minimum rate is met. Sum:
+mean sum rate (Mbps) over those channels. Min: smallest user rate (Mbps),
+mean over the 20 channels. Sat.: users served by the satellite (\%). APs:
+serving APs per user. Time: median run time per channel (s), all methods
+measured under the same load. Best Met, Sum and Min in bold.}
+\label{tab:system}
+\Description{Table with five rows per network size (10/10, 50/50, 70/150)
+for OPS-DE, GA, HGA, L-SHADE and the original DE. OPS-DE meets the minimum
+rate on the most channels at 10/10 and 70/150 and has the highest smallest
+user rate at all three sizes.}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+$A/U$ & Method & Met & Sum & Min & Sat. & APs & Time \\
+\midrule
+10/10  & OPS-DE      & \textbf{14} & 453 & \textbf{4.13} & 48 & 3.8 & 0.3 \\
+       & GA          & 9 & 425 & 3.63 & 47 & 3.2 & 0.4 \\
+       & HGA         & 7 & \textbf{459} & 3.80 & 49 & 3.0 & 0.4 \\
+       & L-SHADE     & 12 & 423 & 3.33 & 57 & 4.4 & 0.4 \\
+       & Original DE & 10 & 412 & 3.24 & 69 & 4.2 & 0.3 \\
+\midrule
+50/50  & OPS-DE      & 19 & \textbf{4,525} & \textbf{7.95} & 52 & 25.8 & 0.7 \\
+       & GA          & 19 & 4,486 & 6.15 & 64 & 28.6 & 0.6 \\
+       & HGA         & \textbf{20} & 4,385 & 6.76 & 60 & 26.4 & 0.6 \\
+       & L-SHADE     & \textbf{20} & 4,240 & 5.18 & 51 & 25.4 & 0.7 \\
+       & Original DE & 19 & 3,963 & 5.44 & 54 & 25.5 & 0.6 \\
+\midrule
+70/150 & OPS-DE      & \textbf{18} & \textbf{9,229} & \textbf{4.44} & 50 & 35.4 & 2.3 \\
+       & GA          & 11 & 7,947 & 3.40 & 51 & 35.3 & 1.3 \\
+       & HGA         & 7 & 8,730 & 3.04 & 53 & 34.7 & 1.3 \\
+       & L-SHADE     & 15 & 8,138 & 3.88 & 50 & 35.0 & 1.9 \\
+       & Original DE & 2 & 8,331 & 1.96 & 51 & 35.0 & 1.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{RQ3: which parts matter.}
+\emph{Short-run pick} chooses among the same five candidates with
+30-generation runs on the new channel. In S1 it is worse than GA at 5 sizes,
+although it uses more evaluations, and worse than full MetaDE at 8. It
+misses the minimum rate on 105 test channels. Choosing with long runs, as
+OPS-DE does, removes all losses to the GAs. It also removes two thirds of
+the losses to full MetaDE (12 to 4 sizes, S1 and S1-small).
+
+The ranks on the test channels agree with Proposition~\ref{prop:select} and
+Corollary~\ref{cor:short}. After 300 generations, the OPS-DE setting has a
+mean rank of 1.90 among the five candidates, over the 21 sizes. The best
+single setting, known only afterwards, has 1.78, and OPS-DE picks it at 15
+sizes. The Short-run pick setting has 3.24, worse than a random choice
+(3.00). In Figure~\ref{fig:sens}, the OPS-DE setting meets the minimum rate
+most often at 18 of 21 sizes. In total it meets it on 346 of 420 channels,
+against 353 for the best candidate in hindsight and 237 for the worst.
+
+The chosen settings share a pattern. All 21 use binomial crossover with
+$C_r = 0.12$ to $0.69$, below the usual 0.9. At the four sizes of S1-small, $F$ is
+large (0.65 to 0.94). At 6 of the 12 sizes of S1 with 50 users or more,
+$F \le 0.15$. At 50/50 and 90/250, $F = 0$, so the mutant is a random member
+and the new vector takes only a few of its entries. Such small changes may
+keep users that already meet the minimum rate above it.
+
+On the test channels, \emph{All-candidates} is better than OPS-DE at 3 of
+the 21 sizes and worse at 1. On the unseen channels, it is never better.
+Its selection costs almost twice as much.
+Finally, the setting chosen for one of the two nearest sizes never lost to GA
+or HGA in S1 (34 pairs).
+
+\paragraph{Repeated runs.}
+We run OPS-DE, GA and HGA ten more times on each test channel and compare
+the median score per channel; here GA and HGA use 8,500 evaluations. OPS-DE
+is still better than GA at 8 and than HGA at 9 of the 17 sizes of S1, and
+than both at all 4 sizes of S1-small. It is never worse.
+
+%---------------------------------------------------------------------
 \section{Conclusion}
 \label{sec:conclusion}
-% =====================================================================
 
-We solved joint user association and power control on a
-satellite--terrestrial cell-free network, under a guaranteed rate per user,
-with a DE whose configuration is transferred between problem instances.
-Configurations evolved by MetaDE do not transfer when ranked at a short
-horizon, yet rankings at the deployment horizon agree well across instances.
-HMT exploits this: it selects one configuration per network size on a few
-source instances at the deployment horizon and solves each new instance with
-one plain DE run. This costs 60.6 times fewer evaluations per instance than
-fresh MetaDE, is never significantly worse than fresh MetaDE under the floor,
-never loses to the published GA baselines on 25 sizes that include the
-largest prior instances, and halves the number of instances on which the floor is
-missed.
+This paper studies joint user association and power control in a
+satellite--terrestrial cell-free network with a minimum rate per user. We
+show that DE settings evolved by MetaDE must be compared with runs as long
+as the final run. Rankings after short runs do not predict rankings after
+long runs. OPS-DE therefore selects one setting per network size with long
+runs on a few training channels, and reuses it. It uses 60.6 times fewer
+evaluations per channel than full MetaDE. It is better than full MetaDE at 8
+of 21 sizes and worse at 4 small ones. With the same number of evaluations,
+it never loses to the published GAs, the original DE or L-SHADE. It beats
+the GAs at 15 and 14 of 21 sizes and misses the minimum rate on half as many
+channels.
 
 \paragraph{Limitations.}
-\emph{(i)}~The throughput model follows~\cite{chien2024gecco,thu2026tcom} in
-letting a receiver see only the users it serves. When every user reaches
-every receiver, throughput is lower and the floor must be re-checked; HMT
-itself treats $J$ as a black box, but the numbers above would change.
-\emph{(ii)}~GA and HGA were run with their published settings, not tuned for
-these scenarios. \emph{(iii)}~Each instance is solved once, so the spread is
-measured over instances rather than over runs. \emph{(iv)}~The configuration
-is chosen per network size; choosing it across sizes, and grading at the
-deployment horizon inside MetaDE itself, are natural next steps.
+\emph{(i)}~As in~\cite{chien2024gecco,thu2026tcom}, a receiver hears only the
+users that it serves. If every user reached every receiver, the throughput
+would be lower and our numbers would change. OPS-DE treats $J$ as a black box
+and needs no change. \emph{(ii)}~The choice is only as good as the training
+channels. At 10/10, the rankings on training and test channels agree poorly
+(correlation $+0.10$, Figure~\ref{fig:mismatch}), and OPS-DE is worse than
+full MetaDE. \emph{(iii)}~The parameters are selected per network size.
+Selecting them across sizes, and using long test runs inside MetaDE, are
+left for future work.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
